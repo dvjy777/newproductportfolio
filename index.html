@@ -2266,7 +2266,7 @@
     },
     {
       slug:'netflix', company:'Netflix', tagline:'Product design · 2026 · COMING SOON',
-      title:'Watch Together', word:'Netflix',
+      title:'Netflix: Watch Together', word:'Netflix',
       inProgress:true,
       accent:'#E50914',
       // Netflix's own palette: #141414 background, #E50914 red, a red glow rising from the bottom like the title screens
@@ -2614,7 +2614,7 @@
         (p.blurb ? '<div class="thumb-hover"><p>'+p.blurb+'</p><span>View case study →</span></div>' : '')+
         '<span class="tag">'+p.company+'</span></div>'+
       cardCaption(p);
-    a.setAttribute('aria-label', p.company + ': ' + p.title);
+    a.setAttribute('aria-label', p.title.indexOf(p.company) === 0 ? p.title : p.company + ': ' + p.title);
     grid.appendChild(a);
   });
 
@@ -3533,7 +3533,7 @@
     // preview: a project's card tints the bar while hovered (mouse only; touch screens never send the leave event)
     if(window.matchMedia && matchMedia('(hover: hover)').matches) document.querySelectorAll('.work-grid .card').forEach(function(card){
       var slug = (card.getAttribute('href') || '').replace('#work/', ''), p = projects.filter(function(x){ return x.slug === slug; })[0];
-      function on(){ if(!COLORS[slug]) return; hovering = slug; paint(COLORS[slug]); mid.textContent = (p ? p.company.replace(' x AStudio', '') + ' · ' + p.title : slug); }
+      function on(){ if(!COLORS[slug]) return; hovering = slug; paint(COLORS[slug]); mid.textContent = (p ? (p.title.indexOf(p.company.replace(' x AStudio', '')) === 0 ? p.title : p.company.replace(' x AStudio', '') + ' · ' + p.title) : slug); }
       function off(){ hovering = null; rest(); }
       card.addEventListener('mouseenter', on); card.addEventListener('mouseleave', off);
       card.addEventListener('focus', on); card.addEventListener('blur', off);
