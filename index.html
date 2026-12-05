@@ -186,7 +186,7 @@
   .side-nav a:hover{ color:var(--text); }
   .side-nav a.on{ color:var(--accent); }
   /* phones: the mascot's hint bubble hangs below the header, so the nav row starts under it */
-  @media (max-width:640px){ .side-nav{ margin-top:8px; } }
+  @media (max-width:640px){ .side-nav{ margin-top:44px; } }
   @media (min-width:1024px){
     body{ padding-inline:24px; }
     /* one grid column = (page width - 11 gutters) / 12; percentages here are of the page width */
@@ -1655,7 +1655,7 @@
     <div class="role">PRODUCT DESIGNER + PROTOTYPER</div>
   </a>
   <div class="menu-wrap">
-    <p class="hold-hint" id="holdHint" hidden><span class="hh-text"><span class="hh-idle"><span class="hh-verb">Click</span></span><span class="hh-busy"></span></span><span class="hh-arrow" aria-hidden="true"></span></p>
+    <p class="hold-hint" id="holdHint"><span class="hh-text"><span class="hh-idle"><span class="hh-verb">Hold</span> for creative work</span><span class="hh-busy">Keep holding…</span></span><span class="hh-arrow" aria-hidden="true">→</span></p>
     <button class="menu-btn quiet" id="menuBtn" aria-label="Press and hold for my design and branding work"><span class="dot"><span class="eye eye-l"></span><span class="eye eye-r"></span></span></button>
   </div>
 </header>
@@ -2265,7 +2265,7 @@
       ]
     },
     {
-      slug:'netflix', company:'Netflix', tagline:'Product design · 2026 · IN PROGRESS',
+      slug:'netflix', company:'Netflix', tagline:'Product design · 2026 · COMING SOON',
       title:'Watch Together', word:'Netflix',
       inProgress:true,
       accent:'#E50914',
@@ -2277,7 +2277,7 @@
           '<span class="nf-title">Watch<br>Together</span>' +
           '<span class="nf-bar"><i class="nf-fill"></i><b class="nf-p a"></b><b class="nf-p b"></b></span>' +
         '</div>',
-      blurb:'Work in progress. The case study is coming soon.',
+      blurb:'The case study is coming soon.',
       heroNote:'Personal concept · not affiliated with Netflix',
       meta:[
         ['Role', 'Product Designer'],
@@ -2286,7 +2286,7 @@
         ['Project type', 'Mobile product design, Smart TV'],
         ['Keywords', 'Entertainment, Streaming']
       ],
-      overview:'Work in progress. The full case study is coming soon.'
+      overview:'The full case study is coming soon.'
     },
     {
       slug:'inyun', company:'INYUN', tagline:'PRODUCT DESIGN · 2026',
@@ -2610,7 +2610,7 @@
         (p.logo && !devices ? '<div class="thumb-logo">'+p.logo+'</div>' : '')+
         '</div>'+
         (devices && !p.cardFloat ? '<div class="thumb-stage front">'+devices+'</div>' : '')+
-        (p.inProgress ? '<span class="progress-pill">In progress</span>' : '')+
+        (p.inProgress ? '<span class="progress-pill">Coming soon</span>' : '')+
         (p.blurb ? '<div class="thumb-hover"><p>'+p.blurb+'</p><span>View case study →</span></div>' : '')+
         '<span class="tag">'+p.company+'</span></div>'+
       cardCaption(p);
@@ -2633,7 +2633,7 @@
     kind = kind.replace(/\b(ai|ar|vr|ux|ui)\b/g, function(w){ return w.toUpperCase(); });
     kind = kind.charAt(0).toUpperCase() + kind.slice(1);
     var yr = (p.tagline.match(/\b(19|20)\d{2}\b/) || [])[0];
-    var when = yr ? ' '+yr : (p.inProgress ? ', in progress' : '');
+    var when = yr ? ' '+yr : (p.inProgress ? ', coming soon' : '');
     return '<div class="card-cap"><span class="nm">'+p.company+'</span><span class="sl">/</span><span class="mt">'+kind+when+'</span></div>';
   }
 
@@ -3962,9 +3962,6 @@
   var heldLong = false;
 
   var holdHint = document.getElementById('holdHint');
-  if(window.matchMedia && window.matchMedia('(hover: none)').matches){
-    holdHint.querySelector('.hh-verb').textContent = 'Tap';
-  }
   // on phones the bubble steps aside once you start scrolling
   window.addEventListener('scroll', function(){
     holdHint.classList.toggle('away', window.scrollY > 120);
