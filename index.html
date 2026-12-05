@@ -453,6 +453,21 @@
   .hero h1 .w{ display:inline-block; white-space:nowrap; }
   .hero h1 .ch{ display:inline-block; transition:transform .35s cubic-bezier(.34,1.56,.64,1); will-change:transform; }
   .hero h1.split .w{ animation:wordIn .8s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i) * 70ms + 150ms); }
+  /* two headlines take turns in the same spot: the shared opening ("I'm David, a product designer who")
+     stays put, and only the ending words drift out and the other ending drifts in */
+  .hero h1.rot{ display:grid; }
+  .hero h1.rot > .hl{ grid-area:1 / 1; }
+  .hero h1.rot > .hl.idle{ visibility:hidden; }
+  .hero h1.rot > .hl:not(.on){ pointer-events:none; }
+  .hero h1.split > .hl.idle .w{ animation:none; }
+  .hero h1.split > .hl.off .w{ animation:wordOut .45s cubic-bezier(.4,0,.6,1) both; animation-delay:calc((var(--i) - var(--s,0)) * 30ms); }
+  .hero h1.split > .hl.off .w.same{ animation:none; visibility:hidden; }
+  .hero h1.split > .hl.on.swap .w{ animation-delay:calc((var(--i) - var(--s,0)) * 60ms + 420ms); }
+  .hero h1.split > .hl.on.swap .w.same{ animation:none; }
+  @keyframes wordOut{
+    from{ opacity:1; transform:none; filter:blur(0); }
+    to{ opacity:0; transform:translateY(-.35em); filter:blur(6px); }
+  }
   /* the two keywords: "AI" resolves out of noise, "spatial" is a turning 3D object */
   .hero h1 .kw-ai .ch{ text-align:center; transition:color .3s ease; }
   .hero h1 .kw-ai.thinking .ch{ color:var(--accent); opacity:.85; }
@@ -477,6 +492,8 @@
   @keyframes livePulse{ 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
   @media (prefers-reduced-motion: reduce){
     .hero h1.split .w, .hero-sub, .hero-sub .live{ animation:none; }
+    .hero h1.rot > .hl{ transition:opacity .6s ease; }
+    .hero h1.rot > .hl.off{ opacity:0; }
     .hero h1 .ch{ transition:none; }
   }
   @keyframes rise{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none; } }
@@ -1681,7 +1698,7 @@
     <div class="hero-row">
       <img class="hero-photo" src="images/headshot.jpg" alt="David Yang" width="112" height="112">
       <div class="hero-text">
-        <h1 class="serif" id="heroTitle">I'm David, a product designer who turns complex problems into <span class="hint-anchor">simple solutions</span>.</h1>
+        <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who turns complex problems into simple solutions."><span class="hl on">I'm David, a product designer who turns complex problems into <span class="hint-anchor">simple solutions</span>.</span><span class="hl idle">I'm David, a product designer who <em>builds</em> AI and spatial experiences.</span></h1>
       </div>
     </div>
     <!-- the bar motif from the branding site: its colors follow the time in New York, shift to a project when you
@@ -3897,9 +3914,8 @@
   // (which lift gently toward the cursor as it passes over them).
   var heroTitle = document.getElementById('heroTitle');
   if(!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
-    heroTitle.setAttribute('aria-label', heroTitle.textContent);
     var wordIndex = 0;
-    (function split(node){
+    function split(node){
       Array.prototype.slice.call(node.childNodes).forEach(function(child){
         if(child.nodeType === 1){ split(child); return; }
         if(child.nodeType !== 3) return;
@@ -3921,7 +3937,15 @@
         });
         node.replaceChild(frag, child);
       });
-    })(heroTitle);
+    }
+    var heroLines = heroTitle.querySelectorAll('.hl');
+    Array.prototype.forEach.call(heroLines, function(hl){ wordIndex = 0; split(hl); });
+    // words both headlines start with stay in place during the swap
+    var wordsA = heroLines[0].querySelectorAll('.w'), wordsB = heroLines[1].querySelectorAll('.w'), same = 0;
+    while(same < wordsA.length && same < wordsB.length && wordsA[same].textContent === wordsB[same].textContent){
+      wordsA[same].classList.add('same'); wordsB[same].classList.add('same'); same++;
+    }
+    Array.prototype.forEach.call(heroLines, function(hl){ hl.style.setProperty('--s', same); });
     heroTitle.classList.add('split');
 
   }
@@ -3930,8 +3954,28 @@
   workHint.className = 'work-hint';
   workHint.href = '#work';
   workHint.innerHTML = '<svg viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l4 4 4-4M2 8l4 4 4-4"/></svg><span>See selected works</span>';
-  var hintAnchor = heroTitle.querySelector('.hint-anchor, em');
-  if(hintAnchor) hintAnchor.appendChild(workHint);
+  Array.prototype.forEach.call(heroTitle.querySelectorAll('.hint-anchor, em'), function(anchor, i){
+    anchor.appendChild(i ? workHint.cloneNode(true) : workHint);
+  });
+
+  // every few seconds the headline swaps with the other one; it waits while
+  // you're pointing at it (so the "See selected works" shortcut stays put) or the tab is hidden
+  (function(){
+    var lines = heroTitle.querySelectorAll('.hl');
+    if(lines.length < 2) return;
+    var cur = 0, HOLD = 5000, OUT = 900, hovering = false;
+    heroTitle.addEventListener('mouseenter', function(){ hovering = true; });
+    heroTitle.addEventListener('mouseleave', function(){ hovering = false; });
+    function swap(){
+      if(hovering || document.hidden || heroTitle.querySelector('.work-hint:focus-visible')){ setTimeout(swap, 1200); return; }
+      var from = lines[cur], to = lines[cur = 1 - cur];
+      from.classList.remove('on', 'swap'); from.classList.add('off');
+      to.classList.remove('idle'); to.classList.add('on', 'swap');
+      setTimeout(function(){ from.classList.remove('off'); from.classList.add('idle'); }, OUT);
+      setTimeout(swap, HOLD + OUT);
+    }
+    setTimeout(swap, HOLD + 1800);
+  })();
 
   var overlay = document.getElementById('overlay');
   var menuBtn = document.getElementById('menuBtn');
