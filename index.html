@@ -331,7 +331,7 @@
   /* on phones there's no room beside the name, so the hint becomes a small bubble under the mascot */
   @media (max-width:640px){
     .hold-hint{
-      position:absolute; right:4px; top:calc(100% + 6px); width:min(230px, calc(100vw - 40px));
+      position:absolute; right:4px; top:calc(100% + 6px); width:max-content; max-width:calc(100vw - 40px);
       background:var(--bg); border:1px solid rgba(29,95,255,.28); border-radius:10px; padding:8px 11px;
       box-shadow:0 8px 22px rgba(29,95,255,.14); font-size:10px; z-index:2;
     }
@@ -1655,7 +1655,7 @@
     <div class="role">PRODUCT DESIGNER + PROTOTYPER</div>
   </a>
   <div class="menu-wrap">
-    <p class="hold-hint" id="holdHint"><span class="hh-text"><span class="hh-idle"><span class="hh-verb">Hold</span> for creative work</span><span class="hh-busy">Keep holding…</span></span><span class="hh-arrow" aria-hidden="true">→</span></p>
+    <p class="hold-hint" id="holdHint"><span class="hh-text"><span class="hh-idle"><span class="hh-verb">Click and hold</span> for creative work</span><span class="hh-busy">Keep holding…</span></span><span class="hh-arrow" aria-hidden="true">→</span></p>
     <button class="menu-btn quiet" id="menuBtn" aria-label="Press and hold for my design and branding work"><span class="dot"><span class="eye eye-l"></span><span class="eye eye-r"></span></span></button>
   </div>
 </header>
@@ -3962,6 +3962,9 @@
   var heldLong = false;
 
   var holdHint = document.getElementById('holdHint');
+  if(window.matchMedia && window.matchMedia('(hover: none)').matches){
+    holdHint.querySelector('.hh-verb').textContent = 'Touch and hold';
+  }
   // on phones the bubble steps aside once you start scrolling
   window.addEventListener('scroll', function(){
     holdHint.classList.toggle('away', window.scrollY > 120);
