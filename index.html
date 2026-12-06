@@ -160,7 +160,14 @@
   .lb-player.open{ max-height:200px; opacity:1; transform:none; margin-top:12px; }
   .lb-player iframe{ display:block; width:100%; height:175px; border:0; border-radius:12px; overflow:hidden; background:transparent; opacity:0; transition:opacity .4s ease; }
   .lb-player iframe.ready{ opacity:1; }
-  .lb-aura{ position:absolute; z-index:-1; top:50%; left:var(--aura-l, 0px); width:var(--aura-w, 100%); height:min(560px, 70vh); overflow:hidden; transform:translateY(-50%) scaleY(.35);
+  /* the wave: the bar's spectrum grows out past its edges, tall above it with a short reflection below */
+  .lb-wave{ position:absolute; z-index:-1; left:0; width:100%; top:var(--bar-c, 50%); height:var(--wave-h, 320px); transform:translateY(-50%);
+    pointer-events:none; opacity:0; transition:opacity 1s ease; }
+  body.listening:not(:has(#case-view.active)) .lb-wave{ opacity:1; }
+  /* while it plays, the bar steps down to give the wave room above it */
+  .live-bar{ transition:margin-top .9s cubic-bezier(.32,.72,0,1); }
+  body.listening:not(:has(#case-view.active)) .live-bar{ margin-top:clamp(96px, 13vw, 150px); }
+  .lb-aura{ position:absolute; z-index:-1; top:var(--bar-c, 50%); left:var(--aura-l, 0px); width:var(--aura-w, 100%); height:min(560px, 70vh); overflow:hidden; transform:translateY(-50%) scaleY(.35);
     pointer-events:none; opacity:0; transition:opacity 1.6s ease, transform 1.8s cubic-bezier(.32,.72,0,1); }
   .lb-aura i{ position:absolute; inset:0; filter:blur(48px) saturate(1.2);
     background:
@@ -1711,6 +1718,7 @@
          hover its card, and open into a strip of links to every project when you hover or tap it -->
     <div class="lb-wrap">
       <div class="lb-aura" aria-hidden="true"><i></i></div>
+      <canvas class="lb-wave" id="lbWave" aria-hidden="true"></canvas>
     <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Open the Apple Music player for So Close (feat. Georgia Ku)">
       <span class="lb-flow" aria-hidden="true"></span>
       <span class="lb-all" aria-hidden="true"></span>
@@ -3575,7 +3583,8 @@
     }
     // the light spill spans the window edge to edge, wherever the bar sits
     var wrap = bar.parentNode;
-    function fitAura(){ var r = wrap.getBoundingClientRect(); wrap.style.setProperty('--aura-l', (-r.left) + 'px'); wrap.style.setProperty('--aura-w', document.documentElement.clientWidth + 'px'); }
+    function fitAura(){ var r = wrap.getBoundingClientRect(); wrap.style.setProperty('--aura-l', (-r.left) + 'px'); wrap.style.setProperty('--aura-w', document.documentElement.clientWidth + 'px');
+      wrap.style.setProperty('--bar-c', (bar.offsetTop + bar.offsetHeight / 2) + 'px'); }
     fitAura(); window.addEventListener('resize', fitAura);
     // imitation beat: a kick on every beat that lights the low end, with slower swells across the rest
     function beatLevels(n, t){
@@ -3590,6 +3599,7 @@
     }
     var viz = document.getElementById('lbViz'), vctx = viz.getContext('2d'), levels = [];
     function meter(){
+      wrap.style.setProperty('--bar-c', (bar.offsetTop + bar.offsetHeight / 2) + 'px');   // the bar moves while it makes room
       drawViz((performance.now() - beatT0) / 1000);
       meterRaf = requestAnimationFrame(meter);
     }
@@ -3606,6 +3616,33 @@
         vctx.fillStyle = 'rgba(255,255,255,' + (.22 + Math.min(1, lv * 1.5) * .3).toFixed(3) + ')';
         vctx.fillRect(k * (bw + gap) + gap / 2, h - bh, bw, bh);
       }
+      drawWave(n, bw, gap, h);
+    }
+    // the same bars, drawn big outside the bar: up to UP px above it and a reflection DOWN px below,
+    // colored with the bar's gradient and fading out toward their tips
+    var wave = document.getElementById('lbWave'), wctx = wave.getContext('2d'), waveCols = null, waveTick = 0;
+    function drawWave(n, bw, gap, barH){
+      var dpr = Math.min(2, window.devicePixelRatio || 1), W = wave.clientWidth, H = wave.clientHeight;
+      if(wave.width !== Math.round(W * dpr) || wave.height !== Math.round(H * dpr)){ wave.width = Math.round(W * dpr); wave.height = Math.round(H * dpr); }
+      if(!waveCols || (waveTick++ % 30) === 0){ var cs = getComputedStyle(document.documentElement); waveCols = [cs.getPropertyValue('--lb1').trim(), cs.getPropertyValue('--lb2').trim(), cs.getPropertyValue('--lb3').trim()]; }
+      var mid = H / 2, top = mid - barH / 2, bot = mid + barH / 2, UP = Math.max(0, Math.min(top - 4, parseFloat(getComputedStyle(bar).marginTop) - 14)), DOWN = (H - bot) * .45;
+      wctx.setTransform(dpr, 0, 0, dpr, 0, 0); wctx.clearRect(0, 0, W, H); wctx.globalCompositeOperation = 'source-over'; wctx.fillStyle = '#fff';
+      for(var k = 0; k < n; k++){
+        var lv = Math.min(1, (levels[k] || 0) * 1.5); if(lv < .02) continue;
+        var x = k * (bw + gap) + gap / 2, up = lv * UP, dn = lv * DOWN, r = Math.min(bw / 2, 3);
+        wctx.beginPath(); if(wctx.roundRect){ wctx.roundRect(x, top - up, bw, up, [r, r, 0, 0]); wctx.roundRect(x, bot, bw, dn, [0, 0, r, r]); } else { wctx.rect(x, top - up, bw, up); wctx.rect(x, bot, bw, dn); }
+        wctx.fill();
+      }
+      // color them with the bar's gradient, left to right
+      wctx.globalCompositeOperation = 'source-in';
+      var gx = wctx.createLinearGradient(0, 0, W, 0); gx.addColorStop(.1, waveCols[0]); gx.addColorStop(.5, waveCols[1]); gx.addColorStop(.9, waveCols[2]);
+      wctx.fillStyle = gx; wctx.fillRect(0, 0, W, H);
+      // and fade them toward their tips (the reflection fades faster)
+      wctx.globalCompositeOperation = 'destination-in';
+      var gy = wctx.createLinearGradient(0, 0, 0, H);
+      gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(Math.max(0, top / H - .02), 'rgba(0,0,0,.95)'); gy.addColorStop(bot / H, 'rgba(0,0,0,.6)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+      wctx.fillStyle = gy; wctx.fillRect(0, 0, W, H);
+      wctx.globalCompositeOperation = 'source-over';
     }
     var motionOk = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function play(){
@@ -3627,7 +3664,7 @@
       // removing the player is what actually stops the song
       setTimeout(function(){ if(!playing) player.innerHTML = ''; }, 500);
       cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = [];
-      vctx.clearRect(0, 0, viz.width, viz.height);
+      vctx.clearRect(0, 0, viz.width, viz.height); setTimeout(function(){ if(!playing) wctx.clearRect(0, 0, wave.width, wave.height); }, 1000);
       playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Open the Apple Music player for So Close (feat. Georgia Ku)');
       document.body.classList.remove('listening'); ctrlT.textContent = 'Listen';
     }
