@@ -145,12 +145,12 @@
   /* while the music plays the site switches to a dark theme, and eases back when it stops */
   body{ transition:background-color .9s ease, color .9s ease; }
   /* the dark theme carries into the case studies too; the big wave stays on the home page */
-  body.listening{ --bg:#0b0c10; --surface:#14161c; --text:#e6e9ee; --text-muted:#8b95a3; --border:#252a33; --accent:#5fdde4; --accent-soft:#0f2b30; }
+  :root, body{ color-scheme:dark; --bg:#0b0c10; --surface:#14161c; --text:#e6e9ee; --text-muted:#8b95a3; --border:#252a33; --accent:#5fdde4; --accent-soft:#0f2b30; }
   /* the case studies' light panels keep their light look in the dark theme, so their text keeps the light theme's colors */
-  body.listening .case-nav :is(.cn-min, .cn-depth button:not(.on)){ color:rgb(230 233 238 / .82); }
-  body.listening #case-view :is(.ov-art, .ov-card, .pm-stage, .way, .quotes, .voice, .heard-card, .hc-said, .ev-stage, button.pick, .pick.fix, .link-card, .pm-opt:not([aria-pressed="true"]), .case-pull){
+  body .case-nav :is(.cn-min, .cn-depth button:not(.on)){ color:rgb(230 233 238 / .82); }
+  body #case-view :is(.ov-art, .ov-card, .pm-stage, .way, .quotes, .voice, .heard-card, .hc-said, .ev-stage, button.pick, .pick.fix, .link-card, .pm-opt:not([aria-pressed="true"]), .case-pull){
     --bg:#ffffff; --surface:#ffffff; --text:#32404f; --text-muted:#647384; --border:#e2e8ee; --accent:#0b97a5; --accent-soft:#e0f5f6; color:var(--text); }
-  body.listening .label, body.listening .side-nav a, body.listening hr{ transition:color .9s ease, border-color .9s ease; }
+  body .label, body .side-nav a, body hr{ transition:color .9s ease, border-color .9s ease; }
   /* while playing, the bar's light spills out past its edges and across the page, full width */
   .lb-wrap{ position:relative; }
   /* the Apple Music player slides out under the bar while it's open */
@@ -275,7 +275,7 @@
     background:linear-gradient(180deg, rgb(255 255 255 / .28) 0, rgb(255 255 255 / .08) 5px, rgb(255 255 255 / 0) 14px); }
   @media (min-width:1024px){ body.listening:has(#case-view.active) .case-nav{ max-height:calc(100vh - 420px) !important; } }
   /* the section menu turns to dark glass with the dark theme */
-  body.listening .case-nav{ background:linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03)), rgb(20 22 28 / .72);
+  body .case-nav{ background:linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03)), rgb(20 22 28 / .72);
     box-shadow:inset 0 1px 0 rgb(255 255 255 / .06), 0 14px 28px -8px rgb(0 0 0 / .5); transition:background .9s ease, opacity .35s ease, transform .4s cubic-bezier(.32,.72,.24,1); }
   @media (max-width:1023px){ .lb-mini{ left:16px; right:16px; width:auto; bottom:calc(84px + env(safe-area-inset-bottom, 0px)); } }
   /* liquid glass: softly rounded, the colored light seen through tinted glass, a bright rim along the top,
