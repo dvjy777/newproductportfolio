@@ -89,7 +89,9 @@
   @property --lbx2{ syntax:'<percentage>'; inherits:false; initial-value:50%; }
   @property --lbx3{ syntax:'<percentage>'; inherits:false; initial-value:70%; }
   .live-bar{ position:relative; height:clamp(36px,4.6vw,58px); margin-top:clamp(28px,4vw,44px); overflow:hidden; background:#000;
-    transition:--lb1 2.4s ease-in-out, --lb2 2.4s ease-in-out, --lb3 2.4s ease-in-out; }
+    }
+  /* the colors fade on the page root; the bar, glow and wave all inherit them, so they always match */
+  :root{ transition:--lb1 var(--lb-t, 2s) ease-in-out, --lb2 var(--lb-t, 2s) ease-in-out, --lb3 var(--lb-t, 2s) ease-in-out; }
   .lb-flow{ position:absolute; inset:-40% -2%;
     -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
   .lb-flow{
@@ -3557,7 +3559,7 @@
       return { h:h, m:mm, text:f.format(d) };
     }
     function timePalette(h){ var t = TIMES[TIMES.length - 1]; TIMES.forEach(function(x){ if(h >= x[0]) t = x; }); if(h < 5) t = TIMES[TIMES.length - 1]; return t; }
-    function paint(c){ [bar, document.documentElement].forEach(function(el){ el.style.setProperty('--lb1', c[0]); el.style.setProperty('--lb2', c[1]); el.style.setProperty('--lb3', c[2]); }); }
+    function paint(c){ [document.documentElement].forEach(function(el){ el.style.setProperty('--lb1', c[0]); el.style.setProperty('--lb2', c[1]); el.style.setProperty('--lb3', c[2]); }); }
     var hovering = null, period = 'night';
     // one color at a time: each color becomes a single-hue set (itself, a lighter and a deeper shade),
     // and the bar drifts slowly from one color to the next
@@ -3566,14 +3568,15 @@
       return '#' + ('000000' + out.toString(16)).slice(-6); }
     function mono(c){ return [c, mixHex(c, '#ffffff', .38), mixHex(c, '#000000', .42)]; }
     var cycleTimer = null, restKey = null, cycleMotion = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function fade(sec){ document.documentElement.style.setProperty('--lb-t', sec + 's'); }
     function cycle(list, ms){
-      clearInterval(cycleTimer); var i = 0; paint(list[0]);
+      clearInterval(cycleTimer); var i = 0; fade(ms / 1000); paint(list[0]);
       if(cycleMotion && list.length > 1) cycleTimer = setInterval(function(){ i = (i + 1) % list.length; paint(list[i]); }, ms);
     }
     function rest(){
       if(hovering) return;
       var n = nyNow(), t = timePalette(n.h);
-      if(restKey !== t[1]){ restKey = t[1]; cycle(t[2].map(mono), 9000); }
+      if(restKey !== t[1]){ restKey = t[1]; cycle(t[2].map(mono), 12000); }
       mid.textContent = n.text; right.textContent = t[1];
       prog.style.width = ((n.h * 60 + n.m) / 1440 * 100).toFixed(2) + '%';   // how far through the day, like a song
       period = t[1];
@@ -3581,7 +3584,7 @@
     // preview: a project's card tints the bar while hovered (mouse only; touch screens never send the leave event)
     if(window.matchMedia && matchMedia('(hover: hover)').matches) document.querySelectorAll('.work-grid .card').forEach(function(card){
       var slug = (card.getAttribute('href') || '').replace('#work/', ''), p = projects.filter(function(x){ return x.slug === slug; })[0];
-      function on(){ if(!COLORS[slug]) return; hovering = slug; clearInterval(cycleTimer); restKey = null; paint(COLORS[slug]); mid.textContent = (p ? (p.title.indexOf(p.company.replace(' x AStudio', '')) === 0 ? p.title : p.company.replace(' x AStudio', '') + ' · ' + p.title) : slug); }
+      function on(){ if(!COLORS[slug]) return; hovering = slug; clearInterval(cycleTimer); restKey = null; fade(1.2); paint(COLORS[slug]); mid.textContent = (p ? (p.title.indexOf(p.company.replace(' x AStudio', '')) === 0 ? p.title : p.company.replace(' x AStudio', '') + ' · ' + p.title) : slug); }
       function off(){ hovering = null; rest(); }
       card.addEventListener('mouseenter', on); card.addEventListener('mouseleave', off);
       card.addEventListener('focus', on); card.addEventListener('blur', off);
@@ -3589,8 +3592,8 @@
     rest(); setInterval(rest, 30000);
     // hovering the bar itself walks through every project's color, one at a time
     if(window.matchMedia && matchMedia('(hover: hover)').matches){
-      bar.addEventListener('mouseenter', function(){ hovering = 'bar'; restKey = null; cycle(Object.keys(COLORS).map(function(k){ return COLORS[k]; }), 2600); });
-      bar.addEventListener('mouseleave', function(){ hovering = null; rest(); });
+      bar.addEventListener('mouseenter', function(){ hovering = 'bar'; restKey = null; cycle(Object.keys(COLORS).map(function(k){ return COLORS[k]; }), 4500); });
+      bar.addEventListener('mouseleave', function(){ hovering = null; fade(2); rest(); });
     }
 
     // The soundtrack: an Apple Music embed that slides out under the bar. Apple's player has to be started
@@ -3625,7 +3628,7 @@
       f.setAttribute('sandbox', 'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');
       f.addEventListener('load', function(){ f.classList.add('ready'); });
       var count = document.createElement('span'); count.className = 'lb-pl-count'; count.setAttribute('aria-live', 'polite');
-      function step(d){ songIdx = (songIdx + d + SONGS.length) % SONGS.length; loadSong(f); }
+      function step(d){ songIdx = (songIdx + d + SONGS.length) % SONGS.length; loadSong(f); guess(false); }
       prev.addEventListener('click', function(){ step(-1); }); next.addEventListener('click', function(){ step(1); });
       wrapEl.appendChild(prev); wrapEl.appendChild(f); wrapEl.appendChild(next); wrapEl.appendChild(count);
       player.appendChild(wrapEl); loadSong(f);
@@ -3647,12 +3650,32 @@
       for(var k = 0; k < n; k++){
         var x = k / n, low = Math.max(0, 1 - x * 2.2) * kick;
         var swell = .28 + .22 * Math.sin(t * 1.3 + x * 9) * Math.sin(t * .7 + x * 4 + 1) + .12 * Math.sin(t * 5.1 + x * 23);
-        raw[k] = Math.max(0, Math.min(1, low * .9 + swell * (.55 + kick * .25) * (1 - x * .35)));
+        var lively = Math.max(0, Math.min(1, low * .9 + swell * (.55 + kick * .25) * (1 - x * .35)));
+        var calm = .06 + .05 * Math.sin(t * .9 + x * 6);   // a slow, low breath while nothing is playing
+        raw[k] = calm + (lively - calm) * energy;
       }
-      return { raw:raw, amp:.25 + kick * .55 };
+      return { raw:raw, amp:.12 + (.13 + kick * .55) * energy };
     }
+    // Smart guess at play / pause: Apple's player doesn't say when a song plays, but a click inside it moves
+    // the page's focus into the player, which we can notice. Each click in the card flips the guess; the wave
+    // also settles after 90 s (the preview length), on a song change, and when the player closes.
+    var energy = 0, guessOn = false, guessTimer = null;
+    function guess(on){
+      guessOn = on; clearTimeout(guessTimer);
+      if(on) guessTimer = setTimeout(function(){ guess(false); }, 90000);
+    }
+    var focusBack = document.createElement('span'); focusBack.tabIndex = -1; focusBack.setAttribute('aria-hidden', 'true'); focusBack.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;';
+    window.addEventListener('blur', function(){
+      setTimeout(function(){
+        if(!playing || !document.activeElement || document.activeElement.tagName !== 'IFRAME' || !player.contains(document.activeElement)) return;
+        guess(!guessOn);
+        // take focus back (quietly) so the next click in the card is noticed too
+        setTimeout(function(){ if(!focusBack.parentNode) player.appendChild(focusBack); focusBack.focus({ preventScroll:true }); }, 300);
+      }, 0);
+    });
     var viz = document.getElementById('lbViz'), vctx = viz.getContext('2d'), levels = [];
     function meter(){
+      energy += ((guessOn ? 1 : 0) - energy) * (guessOn ? .04 : .02);
       wrap.style.setProperty('--bar-c', (bar.offsetTop + bar.offsetHeight / 2) + 'px');   // the bar moves while it makes room
       drawViz((performance.now() - beatT0) / 1000);
       meterRaf = requestAnimationFrame(meter);
@@ -3678,7 +3701,7 @@
     function drawWave(n, bw, gap, barH){
       var dpr = Math.min(2, window.devicePixelRatio || 1), W = wave.clientWidth, H = wave.clientHeight;
       if(wave.width !== Math.round(W * dpr) || wave.height !== Math.round(H * dpr)){ wave.width = Math.round(W * dpr); wave.height = Math.round(H * dpr); }
-      if(!waveCols || (waveTick++ % 30) === 0){ var cs = getComputedStyle(document.documentElement); waveCols = [cs.getPropertyValue('--lb1').trim(), cs.getPropertyValue('--lb2').trim(), cs.getPropertyValue('--lb3').trim()]; }
+      if(!waveCols || (waveTick++ % 6) === 0){ var cs = getComputedStyle(document.documentElement); waveCols = [cs.getPropertyValue('--lb1').trim(), cs.getPropertyValue('--lb2').trim(), cs.getPropertyValue('--lb3').trim()]; }
       var mid = H / 2, top = mid - barH / 2, bot = mid + barH / 2, UP = Math.max(0, Math.min(top - 4, parseFloat(getComputedStyle(bar).marginTop) - 14)), DOWN = (H - bot) * .45;
       wctx.setTransform(dpr, 0, 0, dpr, 0, 0); wctx.clearRect(0, 0, W, H); wctx.globalCompositeOperation = 'source-over'; wctx.fillStyle = '#fff';
       for(var k = 0; k < n; k++){
@@ -3702,11 +3725,12 @@
     function play(){
       if(!player.firstChild) buildPlayer();
       player.classList.add('open');
-      fitAura(); beatT0 = performance.now(); lastBeat = -1; if(motionOk) meter();
+      fitAura(); beatT0 = performance.now(); lastBeat = -1; energy = 0; guess(false); if(motionOk) meter();
       playing = true; bar.classList.add('playing'); bar.setAttribute('aria-pressed', 'true'); bar.setAttribute('aria-label', 'Close the Apple Music player');
       document.body.classList.add('listening'); ctrlT.textContent = 'Close';
     }
     function stop(){
+      guess(false);
       player.classList.remove('open');
       // removing the player is what actually stops the song
       setTimeout(function(){ if(!playing) player.innerHTML = ''; }, 500);
