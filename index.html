@@ -146,6 +146,9 @@
   body{ transition:background-color .9s ease, color .9s ease; }
   /* the dark theme carries into the case studies too; the big wave stays on the home page */
   body.listening{ --bg:#0b0c10; --surface:#14161c; --text:#e6e9ee; --text-muted:#8b95a3; --border:#252a33; --accent:#7fa4ff; --accent-soft:#1a2340; }
+  /* the case studies' light panels keep their light look in the dark theme, so their text keeps the light theme's colors */
+  body.listening #case-view :is(.ov-art, .ov-card, .pm-stage, .way, .quotes, .voice, .heard-card, .hc-said, .ev-stage, .pick.fix){
+    --bg:#ffffff; --surface:#ffffff; --text:#32404f; --text-muted:#647384; --border:#e2e8ee; --accent:#1d5fff; --accent-soft:#e8eefc; color:var(--text); }
   body.listening .label, body.listening .side-nav a, body.listening hr{ transition:color .9s ease, border-color .9s ease; }
   /* while playing, the bar's light spills out past its edges and across the page, full width */
   .lb-wrap{ position:relative; }
@@ -226,28 +229,50 @@
   .lb-player.open{ max-height:0; margin-top:6px; }
   .lb-player .lb-results{ left:0; right:auto; top:0; width:min(440px, 100%); font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
   /* inside a case study the music keeps going in a mini bar in the left column */
-  .lb-mini{ position:fixed; z-index:38; left:24px; bottom:24px; width:max(220px, calc((100vw - 224px) / 12 * 2 + 16px)); height:44px; border-radius:14px; overflow:hidden;
-    display:flex; align-items:center; gap:6px; padding:0 6px; background:#000; color:#fff; font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    box-shadow:0 14px 30px -10px rgba(0,0,0,.6); opacity:0; pointer-events:none; transform:translateY(12px);
-    transition:opacity .4s ease, transform .5s cubic-bezier(.32,.72,0,1); }
+  .lb-mini{ position:fixed; z-index:38; left:24px; bottom:24px; width:calc((100vw - 224px) / 12 * 2 + 16px); box-sizing:border-box;
+    display:flex; flex-direction:column; gap:9px; padding:10px 8px 15px; border-radius:22px; color:#fff; font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background:rgb(12 13 18 / .3); box-shadow:inset 0 1px 1px rgb(255 255 255 / .45), inset 0 10px 18px rgb(255 255 255 / .08), 0 14px 30px -10px rgb(0 0 0 / .6);
+    opacity:0; pointer-events:none; transform:translateY(12px); transition:opacity .4s ease, transform .5s cubic-bezier(.32,.72,0,1); }
   body.listening:has(#case-view.active) .lb-mini{ opacity:1; pointer-events:auto; transform:none; }
-  .lb-mini-flow{ position:absolute; inset:-40% -2%; background:linear-gradient(90deg, var(--lb1) 10%, var(--lb2) 50%, var(--lb3) 90%);
-    filter:blur(10px) saturate(1.2) brightness(calc(1 + var(--amp, 0) * .5)); }
-  .lb-mini > :not(.lb-mini-flow){ position:relative; }
-  .lb-mini button{ width:30px; height:30px; flex:none; border-radius:50%; border:0; padding:0; display:grid; place-items:center; cursor:pointer; color:#fff;
-    background:rgba(0,0,0,.32); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); transition:transform .2s ease, background .2s ease; }
-  .lb-mini button:hover{ background:rgba(0,0,0,.45); }
-  .lb-mini button:focus-visible{ outline:2px solid #fff; outline-offset:1px; }
-  .lb-mini .lb-mini-pp{ background:#fff; color:#000; }
+  .lb-mini-bg{ position:absolute; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none; }
+  .lb-mini-flow{ position:absolute; inset:-30% 0; background:linear-gradient(90deg, var(--lb1) 10%, var(--lb2) 50%, var(--lb3) 90%);
+    filter:blur(3px) saturate(1.25) brightness(calc(1 + var(--amp, 0) * .5)); opacity:.88; }
+  .lb-mini-top, .lb-mini-row{ position:relative; z-index:2; }
+  /* row one: the cover and the song */
+  .lb-mini-top{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .lb-mini-cov{ width:38px; height:38px; flex:none; border-radius:8px; object-fit:cover; background:rgba(0,0,0,.3); box-shadow:0 2px 10px rgba(0,0,0,.3); }
+  .lb-mini-info{ min-width:0; line-height:1.2; text-shadow:0 1px 6px rgba(0,0,0,.45); }
+  .lb-mini-info b, .lb-mini-info span{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-mini-info b{ font-size:13px; font-weight:600; letter-spacing:-.01em; }
+  .lb-mini-info span{ font-size:12px; opacity:.85; }
+  /* row two: play controls, search, the Apple Music link and stop */
+  .lb-mini-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 3px; }
+  .lb-mini-btns, .lb-mini-s, .lb-mini-end, .lb-mini-q{ background:rgba(0,0,0,.32); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .lb-mini-btns, .lb-mini-end{ display:flex; align-items:center; padding:2px; border-radius:999px; flex:none; }
+  .lb-mini-end{ margin-left:auto; }
+  .lb-mini-row button, .lb-mini-am{ width:26px; height:26px; flex:none; border-radius:50%; border:0; padding:0; display:grid; place-items:center; cursor:pointer; color:#fff;
+    background:none; text-decoration:none; transition:transform .2s ease, background .2s ease; }
+  .lb-mini .lb-mini-s{ background:rgba(0,0,0,.32); }
+  .lb-mini-row button:hover, .lb-mini-am:hover{ background:rgba(255,255,255,.16); }
+  .lb-mini-row button:focus-visible, .lb-mini-am:focus-visible{ outline:2px solid #fff; outline-offset:1px; }
+  .lb-mini .lb-mini-pp{ background:#fff; color:#000; box-shadow:0 2px 8px rgba(0,0,0,.25); }
   .lb-mini .lb-mini-pp:hover{ background:#fff; transform:scale(1.06); }
-  .lb-mini svg{ width:12px; height:12px; }
-  .lb-mini-song{ flex:1; min-width:0; padding:5px 10px; border-radius:999px; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    background:rgba(0,0,0,.32); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
-  .lb-mini-song b{ font-weight:600; }
-  .lb-mini-song span{ opacity:.82; }
-  .lb-mini-prog{ position:absolute !important; left:0; right:0; bottom:0; height:2px; background:rgba(255,255,255,.2); }
+  .lb-mini-row svg{ width:12px; height:12px; }
+  .lb-mini-q{ display:none; flex:1 1 0; min-width:0; height:32px; align-items:center; gap:7px; padding:0 2px 0 10px; border-radius:999px; cursor:text; box-shadow:0 0 0 1.5px rgba(255,255,255,.5); }
+  .lb-mini.searching .lb-mini-q{ display:flex; }
+  .lb-mini.searching{ z-index:41; }   /* above the section menu, so the results list isn't hidden behind it */
+  .lb-mini.searching .lb-mini-btns, .lb-mini.searching .lb-mini-s, .lb-mini.searching .lb-mini-end{ display:none; }
+  .lb-mini-q > svg{ flex:none; color:rgba(255,255,255,.85); }
+  .lb-mini-q input{ flex:1; min-width:0; border:0; outline:0; background:none; color:#fff; font:inherit; font-size:13px; -webkit-appearance:none; appearance:none; }
+  .lb-mini-q input::placeholder{ color:rgba(255,255,255,.75); }
+  .lb-mini-q input::-webkit-search-cancel-button{ -webkit-appearance:none; }
+  .lb-mini-prog{ position:absolute; z-index:2; left:14px; right:14px; bottom:6px; height:2px; border-radius:2px; overflow:hidden; background:rgba(255,255,255,.2); }
   .lb-mini-prog i{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,255,255,.85); transition:width .25s linear; }
-  @media (min-width:1024px){ body.listening:has(#case-view.active) .case-nav{ max-height:calc(100vh - 360px) !important; } }
+  /* results open upward, since the mini player sits at the bottom of the screen */
+  .lb-mini .lb-results{ left:0; right:0; top:auto; bottom:calc(100% + 8px); margin:0; min-width:260px; max-height:min(286px, 50vh); font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .lb-mini::before{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit;
+    background:linear-gradient(180deg, rgb(255 255 255 / .28) 0, rgb(255 255 255 / .08) 5px, rgb(255 255 255 / 0) 14px); }
+  @media (min-width:1024px){ body.listening:has(#case-view.active) .case-nav{ max-height:calc(100vh - 420px) !important; } }
   /* the section menu turns to dark glass with the dark theme */
   body.listening .case-nav{ background:linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03)), rgb(20 22 28 / .72);
     box-shadow:inset 0 1px 0 rgb(255 255 255 / .06), 0 14px 28px -8px rgb(0 0 0 / .5); transition:background .9s ease, opacity .35s ease, transform .4s cubic-bezier(.32,.72,.24,1); }
@@ -270,12 +295,6 @@
     background:linear-gradient(180deg, rgb(255 255 255 / .26) 0%, rgb(255 255 255 / .06) 42%, rgb(255 255 255 / 0) 55%),
       radial-gradient(60% 120% at 18% -30%, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 60%); mix-blend-mode:screen; }
   .live-bar::after{ border-radius:inherit; }
-  .lb-mini{ border-radius:12px; background:rgb(12 13 18 / .62);
-    box-shadow:inset 0 1px 1px rgb(255 255 255 / .45), inset 0 10px 18px rgb(255 255 255 / .1), inset 0 -10px 18px rgb(255 255 255 / .06), 0 14px 30px -10px rgb(0 0 0 / .6); }
-  .lb-mini::before{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit;
-    background:linear-gradient(180deg, rgb(255 255 255 / .24) 0%, rgb(255 255 255 / .05) 45%, rgb(255 255 255 / 0) 58%); mix-blend-mode:screen; }
-  .lb-mini-flow{ opacity:.88; }
-  .lb-mini-prog{ left:14px !important; right:14px !important; bottom:4px !important; border-radius:2px; overflow:hidden; }
   /* while it plays, the glass clears so the wave behind it shows through, blurred and bent by the glass */
   .live-bar.playing{ background:rgb(12 13 18 / .55); -webkit-backdrop-filter:none; backdrop-filter:none; }
   .live-bar.playing .lb-flow{ opacity:.12; }
@@ -786,6 +805,7 @@
   .case-hero .hero-logo svg{ width:clamp(90px,16vw,170px); height:auto; }
   .case-block.planned p{ color:var(--text-muted); font-style:italic; }
   .case-hero .hero-logo ~ .hero-note{ color:rgba(61,57,41,.62); }
+  .case-hero[style*="#141414"] .hero-logo ~ .hero-note{ color:rgba(255,255,255,.5); }   /* the Netflix hero is dark */
   @media (prefers-reduced-motion: reduce){ .card:hover .thumb-logo svg{ transform:none; } }
 
   /* ---------- about / fun ---------- */
@@ -3767,16 +3787,31 @@
           '<button type="button" class="lb-x" aria-label="Stop the music" tabindex="-1">' + ICON.close + '</button></div>';
       bar.appendChild(deck);
       mini = document.createElement('div'); mini.className = 'lb-mini'; mini.setAttribute('role', 'group'); mini.setAttribute('aria-label', 'Music');
-      mini.innerHTML = '<span class="lb-mini-flow" aria-hidden="true"></span>' +
-        '<button type="button" class="lb-mini-pp" aria-label="Pause">' + ICON.pause + '</button>' +
-        '<span class="lb-mini-song"><b></b><span></span></span>' +
-        '<button type="button" class="lb-mini-next" aria-label="Next song">' + ICON.next + '</button>' +
-        '<button type="button" class="lb-mini-x" aria-label="Stop the music">' + ICON.close + '</button>' +
-        '<span class="lb-mini-prog" aria-hidden="true"><i></i></span>';
+      mini.innerHTML = '<span class="lb-mini-bg" aria-hidden="true"><span class="lb-mini-flow"></span></span>' +
+        '<div class="lb-mini-top"><img class="lb-mini-cov" alt=""><div class="lb-mini-info" aria-live="polite"><b></b><span></span></div></div>' +
+        '<div class="lb-mini-row">' +
+          '<div class="lb-mini-btns"><button type="button" class="lb-mini-prev" aria-label="Previous song">' + ICON.prev + '</button>' +
+            '<button type="button" class="lb-mini-pp" aria-label="Pause">' + ICON.pause + '</button>' +
+            '<button type="button" class="lb-mini-next" aria-label="Next song">' + ICON.next + '</button></div>' +
+          '<button type="button" class="lb-mini-s" aria-label="Search a song">' + ICON.search + '</button>' +
+          '<label class="lb-mini-q">' + ICON.search + '<input type="search" placeholder="Search a song" aria-label="Search Apple Music for a song" autocomplete="off" spellcheck="false">' +
+            '<button type="button" class="lb-mini-qx" aria-label="Close search">' + ICON.close + '</button></label>' +
+          '<div class="lb-mini-end"><a class="lb-mini-am" target="_blank" rel="noopener" aria-label="Listen on Apple Music" title="Listen on Apple Music">' + ICON.out + '</a>' +
+            '<button type="button" class="lb-mini-x" aria-label="Stop the music">' + ICON.close + '</button></div>' +
+        '</div>' +
+        '<span class="lb-mini-prog" aria-hidden="true"><i></i></span>' +
+        '<ul class="lb-results" hidden></ul>';
       document.body.appendChild(mini);
       mini.querySelector('.lb-mini-pp').addEventListener('click', function(){ if(!current) return; audio.paused ? audio.play() : audio.pause(); });
+      mini.querySelector('.lb-mini-prev').addEventListener('click', function(){ step(-1); });
       mini.querySelector('.lb-mini-next').addEventListener('click', function(){ step(1); });
       mini.querySelector('.lb-mini-x').addEventListener('click', function(){ stop(); });
+      var mIn = mini.querySelector('.lb-mini-q input'), mRes = mini.querySelector('.lb-results');
+      function closeMini(quiet){ mRes.hidden = true; mIn.value = ''; mini.classList.remove('searching'); if(!quiet && document.activeElement === mIn) mIn.blur(); }
+      mini.querySelector('.lb-mini-s').addEventListener('click', function(){ mini.classList.add('searching'); setTimeout(function(){ mIn.focus(); }, 30); });
+      mini.querySelector('.lb-mini-qx').addEventListener('click', function(e){ e.preventDefault(); closeMini(); });
+      mIn.addEventListener('blur', function(){ setTimeout(function(){ if(!mini.contains(document.activeElement) && mRes.hidden) closeMini(true); }, 180); });
+      wireSearch(mIn, mRes, closeMini, [mini]);
       // clicks and keys inside the bar's player stay there (the bar's own click starts the music)
       deck.addEventListener('click', function(e){ e.stopPropagation(); if(!e.target.closest('button, a, label')) tapBar(); });
       deck.addEventListener('keydown', function(e){ e.stopPropagation(); });
@@ -3792,41 +3827,44 @@
       ui.pp.addEventListener('click', function(){ if(!current) return; audio.paused ? audio.play() : audio.pause(); });
       deck.querySelector('.lb-prev').addEventListener('click', function(){ step(-1); });
       deck.querySelector('.lb-next').addEventListener('click', function(){ step(1); });
-      // search: waits until you pause typing, then asks Apple Music
+      wireSearch(ui.input, ui.results, closeSearch, [player, deck]);
+    }
+    // search: waits until you pause typing, then asks Apple Music (the bar and the mini player each have one)
+    function wireSearch(input, results, close, inside){
       var t = null, seq = 0;
-      ui.input.addEventListener('input', function(){
-        clearTimeout(t); var q = ui.input.value.trim();
-        if(q.length < 2){ ui.results.hidden = true; return; }
+      input.addEventListener('input', function(){
+        clearTimeout(t); var q = input.value.trim();
+        if(q.length < 2){ results.hidden = true; return; }
         t = setTimeout(function(){ search(q, ++seq); }, 350);
       });
-      ui.input.addEventListener('keydown', function(e){
-        if(e.key === 'Escape'){ closeSearch(); }
-        if(e.key === 'Enter'){ var f0 = ui.results.querySelector('button'); if(f0 && !ui.results.hidden){ e.preventDefault(); f0.click(); } }
-        if(e.key === 'ArrowDown'){ var f = ui.results.querySelector('button'); if(f){ e.preventDefault(); f.focus(); } }
+      input.addEventListener('keydown', function(e){
+        if(e.key === 'Escape'){ close(); }
+        if(e.key === 'Enter'){ var f0 = results.querySelector('button'); if(f0 && !results.hidden){ e.preventDefault(); f0.click(); } }
+        if(e.key === 'ArrowDown'){ var f = results.querySelector('button'); if(f){ e.preventDefault(); f.focus(); } }
       });
-      ui.results.addEventListener('keydown', function(e){
+      results.addEventListener('keydown', function(e){
         var b = document.activeElement; if(!b || b.tagName !== 'BUTTON') return;
         var li = b.parentNode;
         if(e.key === 'ArrowDown' && li.nextElementSibling){ e.preventDefault(); li.nextElementSibling.querySelector('button').focus(); }
-        if(e.key === 'ArrowUp'){ e.preventDefault(); (li.previousElementSibling ? li.previousElementSibling.querySelector('button') : ui.input).focus(); }
-        if(e.key === 'Escape'){ closeSearch(); }
+        if(e.key === 'ArrowUp'){ e.preventDefault(); (li.previousElementSibling ? li.previousElementSibling.querySelector('button') : input).focus(); }
+        if(e.key === 'Escape'){ close(); }
       });
-      document.addEventListener('click', function(e){ if(ui && !player.contains(e.target) && !deck.contains(e.target)){ ui.results.hidden = true; if(!ui.input.value) closeSearch(true); } });
+      document.addEventListener('click', function(e){ if(!inside.some(function(el){ return el.contains(e.target); })){ results.hidden = true; if(!input.value) close(true); } });
       function search(q, my){
         fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&entity=song&limit=25&country=us')
           .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
           .then(function(d){
             if(my !== seq) return;
             var seen = {}; var list = (d.results || []).filter(function(r){ var k = (r.trackName + '|' + r.artistName).toLowerCase(); if(!r.previewUrl || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 7).map(trackFrom);
-            ui.results.innerHTML = list.length ? list.map(function(tr, i){
+            results.innerHTML = list.length ? list.map(function(tr, i){
               return '<li><button type="button" data-i="' + i + '"><img src="' + esc(tr.art) + '" alt="" loading="lazy"><span class="lb-r-tx"><b>' + esc(tr.name) + '</b><span>' + esc(tr.artist) + '</span></span></button></li>';
             }).join('') : '<li class="lb-note">No songs found.</li>';
-            Array.prototype.forEach.call(ui.results.querySelectorAll('button'), function(btn){
-              btn.addEventListener('click', function(){ closeSearch(); setTrack(list[+btn.dataset.i], true); });
+            Array.prototype.forEach.call(results.querySelectorAll('button'), function(btn){
+              btn.addEventListener('click', function(){ close(); setTrack(list[+btn.dataset.i], true); });
             });
-            ui.results.hidden = false;
+            results.hidden = false;
           })
-          .catch(function(){ if(my !== seq) return; ui.results.innerHTML = '<li class="lb-note">Search is busy right now. Try again in a minute.</li>'; ui.results.hidden = false; });
+          .catch(function(){ if(my !== seq) return; results.innerHTML = '<li class="lb-note">Search is busy right now. Try again in a minute.</li>'; results.hidden = false; });
       }
     }
     function fmt(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
@@ -3879,7 +3917,7 @@
       coverColors(tr.art).then(function(c){ if(!c || current !== tr || !playing) return; albumCols = [c[1], c[0], c[2]]; rest(); });   // the main color sits in the middle, where the light is brightest
       if(ui){ ui.title.textContent = tr.name; ui.artist.textContent = ' · ' + tr.artist; if(tr.link) ui.link.href = tr.link;
         deck.querySelector('.lb-cov').src = tr.art; deck.querySelector('.lb-info b').textContent = tr.name; deck.querySelector('.lb-info span').textContent = tr.artist;
-        mini.querySelector('.lb-mini-song b').textContent = tr.name; mini.querySelector('.lb-mini-song span').textContent = ' · ' + tr.artist; mini.title = tr.name + ' · ' + tr.artist; } if(playing) prog.style.width = '0%';
+        mini.querySelector('.lb-mini-cov').src = tr.art; mini.querySelector('.lb-mini-info b').textContent = tr.name; mini.querySelector('.lb-mini-info span').textContent = tr.artist; if(tr.link) mini.querySelector('.lb-mini-am').href = tr.link; } if(playing) prog.style.width = '0%';
       ensureAudio(); audio.src = tr.preview;
       if(autoplay){ if(ac && ac.state === 'suspended') ac.resume(); var pr = audio.play(); if(pr && pr.catch) pr.catch(function(){ setPP(); }); }
       setPP();
