@@ -248,6 +248,12 @@
       inset 0 10px 22px rgb(255 255 255 / .1), inset 0 -12px 22px rgb(255 255 255 / .06),
       0 18px 40px -16px rgb(0 0 0 / .55), 0 2px 8px rgb(0 0 0 / .12); }
   .live-bar .lb-flow{ opacity:.88; }
+  /* clear glass, not frosted: no blur through the glass, no grain, and the colored light inside stays crisper */
+  .live-bar{ -webkit-backdrop-filter:none; backdrop-filter:none; background:rgb(12 13 18 / .3); }
+  .live-bar::after{ display:none; }
+  .live-bar:not(.playing) .lb-flow{ filter:blur(3px) saturate(1.25); -webkit-mask-image:none; mask-image:none; inset:-40% 0; }
+  .live-bar::before{ background:linear-gradient(180deg, rgb(255 255 255 / .28) 0, rgb(255 255 255 / .08) 5px, rgb(255 255 255 / 0) 14px),
+      radial-gradient(40% 70% at 14% -20%, rgb(255 255 255 / .22), rgb(255 255 255 / 0) 70%); }
   .live-bar::before{ content:""; position:absolute; inset:0; z-index:2; pointer-events:none; border-radius:inherit;
     background:linear-gradient(180deg, rgb(255 255 255 / .26) 0%, rgb(255 255 255 / .06) 42%, rgb(255 255 255 / 0) 55%),
       radial-gradient(60% 120% at 18% -30%, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 60%); mix-blend-mode:screen; }
