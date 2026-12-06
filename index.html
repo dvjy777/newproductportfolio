@@ -154,6 +154,12 @@
   body.listening .label, body.listening .side-nav a, body.listening hr{ transition:color .9s ease, border-color .9s ease; }
   /* while playing, the bar's light spills out past its edges and across the page, full width */
   .lb-wrap{ position:relative; }
+  /* the Apple Music player slides out under the bar while it's open */
+  .lb-player{ max-height:0; opacity:0; overflow:hidden; transform:translateY(-6px);
+    transition:max-height .5s cubic-bezier(.2,.7,.2,1), opacity .35s ease, transform .5s cubic-bezier(.2,.7,.2,1), margin .5s ease; }
+  .lb-player.open{ max-height:200px; opacity:1; transform:none; margin-top:12px; }
+  .lb-player iframe{ display:block; width:100%; height:175px; border:0; border-radius:12px; overflow:hidden; background:transparent; opacity:0; transition:opacity .4s ease; }
+  .lb-player iframe.ready{ opacity:1; }
   .lb-aura{ position:absolute; z-index:-1; top:50%; left:var(--aura-l, 0px); width:var(--aura-w, 100%); height:min(560px, 70vh); overflow:hidden; transform:translateY(-50%) scaleY(.35);
     pointer-events:none; opacity:0; transition:opacity 1.6s ease, transform 1.8s cubic-bezier(.32,.72,0,1); }
   .lb-aura i{ position:absolute; inset:0; filter:blur(48px) saturate(1.2);
@@ -1705,7 +1711,7 @@
          hover its card, and open into a strip of links to every project when you hover or tap it -->
     <div class="lb-wrap">
       <div class="lb-aura" aria-hidden="true"><i></i></div>
-    <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Play an ambient soundtrack for this time of day in New York">
+    <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Open the Apple Music player for So Close (feat. Georgia Ku)">
       <span class="lb-flow" aria-hidden="true"></span>
       <span class="lb-all" aria-hidden="true"></span>
       <canvas class="lb-viz" id="lbViz" aria-hidden="true"></canvas>
@@ -1715,6 +1721,7 @@
       <span class="lb-right" id="lbRight"></span>
       <span class="lb-prog" aria-hidden="true"><i id="lbProg"></i></span>
     </div>
+    <div class="lb-player" id="lbPlayer"></div>
     </div>
   </section>
 
@@ -3557,59 +3564,42 @@
     });
     rest(); setInterval(rest, 30000);
 
-    // The soundtrack: a soft ambient pad generated in the browser (no recording), with a few slow plucked notes on top.
-    // Its chord follows the part of the day. Nothing plays until the bar is clicked.
-    var CHORDS = { 'dawn':[48,52,55,62], 'day':[53,57,60,64], 'golden hour':[50,54,57,61], 'dusk':[45,48,52,59], 'night':[39,43,46,50] };
-    var SCALES = { 'dawn':[60,62,64,67,69,72], 'day':[65,67,69,72,74,76], 'golden hour':[62,64,66,69,71,74], 'dusk':[57,60,62,64,67,69], 'night':[58,62,63,65,67,70] };
-    var ac = null, master = null, analyser = null, voices = [], pluckTimer = null, meterRaf = 0, playing = false;
+    // The soundtrack: an Apple Music embed that slides out under the bar. Apple's player has to be started
+    // with its own play button, and its audio can't be read by the page, so the bars and glow follow an
+    // imitation beat while the player is open.
+    var SONG = 'https://embed.music.apple.com/us/album/so-close-feat-georgia-ku/1581647342?i=1581648401&theme=dark';
+    var player = document.getElementById('lbPlayer');
+    var meterRaf = 0, playing = false, beatT0 = 0, lastBeat = -1, BPM = 120;
     var ctrlT = document.getElementById('lbCtrlT');
-    var hz = function(n){ return 440 * Math.pow(2, (n - 69) / 12); };
-    function startPad(){
-      var notes = CHORDS[period] || CHORDS.night;
-      voices = notes.map(function(n, i){
-        var o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
-        o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = hz(n); o.detune.value = (i - 1.5) * 4;
-        f.type = 'lowpass'; f.frequency.value = 900; f.Q.value = .4;
-        lfo.frequency.value = .05 + i * .02; lg.gain.value = 380; lfo.connect(lg); lg.connect(f.frequency);
-        g.gain.value = .0001; g.gain.exponentialRampToValueAtTime(.16, ac.currentTime + 3 + i * .4);
-        o.connect(f); f.connect(g); g.connect(master); o.start(); lfo.start();
-        return { o:o, g:g, lfo:lfo };
-      });
-    }
-    function pluck(){
-      var sc = SCALES[period] || SCALES.night, n = sc[Math.floor(Math.random() * sc.length)];
-      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-      o.type = 'sine'; o.frequency.value = hz(n);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 2.6);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.7);
-      pluckTimer = setTimeout(pluck, 900 + Math.random() * 1800);
+    function ripple(){ /* used by the light-spill try-outs, which aren't on the live site */
     }
     // the light spill spans the window edge to edge, wherever the bar sits
     var wrap = bar.parentNode;
     function fitAura(){ var r = wrap.getBoundingClientRect(); wrap.style.setProperty('--aura-l', (-r.left) + 'px'); wrap.style.setProperty('--aura-w', document.documentElement.clientWidth + 'px'); }
     fitAura(); window.addEventListener('resize', fitAura);
+    // imitation beat: a kick on every beat that lights the low end, with slower swells across the rest
+    function beatLevels(n, t){
+      var beat = 60 / BPM, ph = (t % beat) / beat, kick = Math.exp(-ph * 5), bi = Math.floor(t / beat), raw = [];
+      if(bi !== lastBeat){ lastBeat = bi; if(bi % 2 === 0) ripple(); }
+      for(var k = 0; k < n; k++){
+        var x = k / n, low = Math.max(0, 1 - x * 2.2) * kick;
+        var swell = .28 + .22 * Math.sin(t * 1.3 + x * 9) * Math.sin(t * .7 + x * 4 + 1) + .12 * Math.sin(t * 5.1 + x * 23);
+        raw[k] = Math.max(0, Math.min(1, low * .9 + swell * (.55 + kick * .25) * (1 - x * .35)));
+      }
+      return { raw:raw, amp:.25 + kick * .55 };
+    }
     var viz = document.getElementById('lbViz'), vctx = viz.getContext('2d'), levels = [];
     function meter(){
-      var buf = new Uint8Array(analyser.fftSize); analyser.getByteTimeDomainData(buf);
-      var sum = 0; for(var i = 0; i < buf.length; i++){ var v = (buf[i] - 128) / 128; sum += v * v; }
-      var amp = Math.min(1, Math.sqrt(sum / buf.length) * 6).toFixed(3); bar.style.setProperty('--amp', amp); document.documentElement.style.setProperty('--amp', amp);
-      drawViz();
+      drawViz((performance.now() - beatT0) / 1000);
       meterRaf = requestAnimationFrame(meter);
     }
-    // frequency bars from 80 Hz to 1.3 kHz (where this music lives) on a log scale, so the pad's low notes and the plucks spread across the full width
-    function drawViz(){
+    function drawViz(t){
       var dpr = Math.min(2, window.devicePixelRatio || 1), w = viz.clientWidth, h = viz.clientHeight;
       if(viz.width !== Math.round(w * dpr) || viz.height !== Math.round(h * dpr)){ viz.width = Math.round(w * dpr); viz.height = Math.round(h * dpr); }
-      var freq = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(freq);
-      var binHz = ac.sampleRate / analyser.fftSize, n = Math.max(24, Math.floor(w / 6)), gap = 2, bw = w / n - gap;
-      vctx.setTransform(dpr, 0, 0, dpr, 0, 0); vctx.clearRect(0, 0, w, h); var raw = [];
+      var n = Math.max(24, Math.floor(w / 6)), gap = 2, bw = w / n - gap, b = beatLevels(n, t), raw = b.raw;
+      var amp = b.amp.toFixed(3); bar.style.setProperty('--amp', amp); document.documentElement.style.setProperty('--amp', amp);
+      vctx.setTransform(dpr, 0, 0, dpr, 0, 0); vctx.clearRect(0, 0, w, h);
       for(var k = 0; k < n; k++){
-        var f0 = 80 * Math.pow(16, k / n), f1 = 80 * Math.pow(16, (k + 1) / n);
-        var i0 = Math.floor(f0 / binHz), i1 = Math.max(i0 + 1, Math.ceil(f1 / binHz)), peak = 0;
-        for(var j = i0; j < i1; j++) peak = Math.max(peak, freq[j] || 0);
-        raw[k] = Math.pow(peak / 255, 1.3);
-      }
-      for(k = 0; k < n; k++){
         var target = ((raw[k-2]||0) + (raw[k-1]||0) * 2 + raw[k] * 3 + (raw[k+1]||0) * 2 + (raw[k+2]||0)) / 9, lv = levels[k] || 0;
         lv += (target - lv) * (target > lv ? .5 : .12); levels[k] = lv;
         var bh = Math.max(2, Math.min(1, lv * 1.5) * h * .92);
@@ -3617,24 +3607,34 @@
         vctx.fillRect(k * (bw + gap) + gap / 2, h - bh, bw, bh);
       }
     }
+    var motionOk = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function play(){
-      var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
-      if(!ac){ ac = new AC(); master = ac.createGain(); analyser = ac.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .82; master.connect(analyser); analyser.connect(ac.destination); }
-      ac.resume(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(.0001, ac.currentTime); master.gain.exponentialRampToValueAtTime(.35, ac.currentTime + 1.5);
-      fitAura(); startPad(); pluckTimer = setTimeout(pluck, 1500); meter();
-      playing = true; bar.classList.add('playing'); bar.setAttribute('aria-pressed', 'true'); document.body.classList.add('listening'); ctrlT.textContent = 'Pause';
+      if(!player.firstChild){
+        var f = document.createElement('iframe');
+        f.src = SONG; f.title = 'Apple Music player: So Close (feat. Georgia Ku)';
+        f.setAttribute('allow', 'autoplay *; encrypted-media *; clipboard-write');
+        f.setAttribute('sandbox', 'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');
+        f.addEventListener('load', function(){ f.classList.add('ready'); });
+        player.appendChild(f);
+      }
+      player.classList.add('open');
+      fitAura(); beatT0 = performance.now(); lastBeat = -1; if(motionOk) meter();
+      playing = true; bar.classList.add('playing'); bar.setAttribute('aria-pressed', 'true'); bar.setAttribute('aria-label', 'Close the Apple Music player');
+      document.body.classList.add('listening'); ctrlT.textContent = 'Close';
     }
     function stop(){
-      if(!ac) return;
-      var t = ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.exponentialRampToValueAtTime(.0001, t + 1.2);
-      var old = voices; voices = []; setTimeout(function(){ old.forEach(function(v){ try{ v.o.stop(); v.lfo.stop(); }catch(e){} }); }, 1300);
-      clearTimeout(pluckTimer); cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = [];
-      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); document.body.classList.remove('listening'); ctrlT.textContent = 'Play';
+      player.classList.remove('open');
+      // removing the player is what actually stops the song
+      setTimeout(function(){ if(!playing) player.innerHTML = ''; }, 500);
+      cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = [];
+      vctx.clearRect(0, 0, viz.width, viz.height);
+      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Open the Apple Music player for So Close (feat. Georgia Ku)');
+      document.body.classList.remove('listening'); ctrlT.textContent = 'Listen';
     }
+    ctrlT.textContent = 'Listen';
     function toggle(){ playing ? stop() : play(); }
     bar.addEventListener('click', toggle);
     bar.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
-    document.addEventListener('visibilitychange', function(){ if(document.hidden && playing) stop(); });
   })();
 
   // Home cards as glass squircles. The outline is a superellipse (|x/a|^4 + |y/b|^4 = 1), and the artwork is
