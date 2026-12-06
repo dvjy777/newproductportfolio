@@ -158,8 +158,8 @@
   .lb-player{ max-height:0; opacity:0; overflow:hidden; transform:translateY(-6px);
     transition:max-height .5s cubic-bezier(.2,.7,.2,1), opacity .35s ease, transform .5s cubic-bezier(.2,.7,.2,1), margin .5s ease; }
   .lb-player.open{ max-height:200px; opacity:1; transform:none; margin-top:12px; }
-  .lb-player .lb-pl{ display:grid; grid-template-columns:36px 1fr 36px; align-items:center; gap:10px; }
-  .lb-player .lb-pl.single{ grid-template-columns:1fr; }
+  .lb-player .lb-pl{ display:grid; grid-template-columns:36px 280px 36px; justify-content:center; align-items:center; gap:12px; }
+  .lb-player .lb-pl.single{ grid-template-columns:280px; }
   .lb-player .lb-pl.single .lb-pl-btn{ display:none; }
   .lb-pl-btn{ width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:color-mix(in srgb, var(--surface) 70%, transparent);
     color:var(--text); display:grid; place-items:center; cursor:pointer; transition:background .2s ease, transform .2s ease; padding:0; }
@@ -168,8 +168,9 @@
   .lb-pl-btn svg{ width:14px; height:14px; }
   .lb-pl-count{ grid-column:1 / -1; justify-self:center; font-family:'Geist Mono', monospace; font-size:10px; letter-spacing:.1em; color:var(--text-muted); margin-top:2px; }
   .lb-player .lb-pl.single .lb-pl-count{ display:none; }
+  @media (max-width:420px){ .lb-player .lb-pl{ grid-template-columns:32px minmax(0, 280px) 32px; gap:6px; } .lb-player iframe{ width:100%; } .lb-pl-btn{ width:32px; height:32px; } }
   .lb-player.open{ max-height:240px; }
-  .lb-player iframe{ display:block; width:100%; height:175px; border:0; border-radius:12px; overflow:hidden; background:transparent; opacity:0; transition:opacity .4s ease; }
+  .lb-player iframe{ display:block; width:280px; height:150px; border:0; border-radius:12px; overflow:hidden; background:transparent; opacity:0; transition:opacity .4s ease; }
   .lb-player iframe.ready{ opacity:1; }
   /* the wave: the bar's spectrum grows out past its edges, tall above it with a short reflection below */
   .lb-wave{ position:absolute; z-index:-1; left:0; width:100%; top:var(--bar-c, 50%); height:var(--wave-h, 320px); transform:translateY(-50%);
@@ -4013,12 +4014,19 @@
     }
     var heroLines = heroTitle.querySelectorAll('.hl');
     Array.prototype.forEach.call(heroLines, function(hl){ wordIndex = 0; split(hl); });
-    // words both headlines start with stay in place during the swap
-    var wordsA = heroLines[0].querySelectorAll('.w'), wordsB = heroLines[1].querySelectorAll('.w'), same = 0;
-    while(same < wordsA.length && same < wordsB.length && wordsA[same].textContent === wordsB[same].textContent){
-      wordsA[same].classList.add('same'); wordsB[same].classList.add('same'); same++;
-    }
-    Array.prototype.forEach.call(heroLines, function(hl){ hl.style.setProperty('--s', same); });
+    // words both headlines start with stay in place during the swap, as long as they sit in the
+    // same spot in both (narrow screens can wrap the two headlines differently)
+    window.heroMarkSame = function(){
+      var wordsA = heroLines[0].querySelectorAll('.w'), wordsB = heroLines[1].querySelectorAll('.w'), same = 0;
+      Array.prototype.forEach.call(heroTitle.querySelectorAll('.w.same'), function(w){ w.classList.remove('same'); });
+      while(same < wordsA.length && same < wordsB.length && wordsA[same].textContent === wordsB[same].textContent){
+        var a = wordsA[same], b = wordsB[same];   // layout positions, ignoring the drift-in animation
+        if(Math.abs(a.offsetLeft - b.offsetLeft) > 1 || Math.abs(a.offsetTop - b.offsetTop) > 1) break;
+        wordsA[same].classList.add('same'); wordsB[same].classList.add('same'); same++;
+      }
+      Array.prototype.forEach.call(heroLines, function(hl){ hl.style.setProperty('--s', same); });
+    };
+    window.heroMarkSame();
     heroTitle.classList.add('split');
 
   }
@@ -4041,6 +4049,7 @@
     heroTitle.addEventListener('mouseleave', function(){ hovering = false; });
     function swap(){
       if(hovering || document.hidden || heroTitle.querySelector('.work-hint:focus-visible')){ setTimeout(swap, 1200); return; }
+      if(window.heroMarkSame) window.heroMarkSame();
       var from = lines[cur], to = lines[cur = 1 - cur];
       from.classList.remove('on', 'swap'); from.classList.add('off');
       to.classList.remove('idle'); to.classList.add('on', 'swap');
