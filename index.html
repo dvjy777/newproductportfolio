@@ -147,7 +147,8 @@
   /* the dark theme carries into the case studies too; the big wave stays on the home page */
   body.listening{ --bg:#0b0c10; --surface:#14161c; --text:#e6e9ee; --text-muted:#8b95a3; --border:#252a33; --accent:#7fa4ff; --accent-soft:#1a2340; }
   /* the case studies' light panels keep their light look in the dark theme, so their text keeps the light theme's colors */
-  body.listening #case-view :is(.ov-art, .ov-card, .pm-stage, .way, .quotes, .voice, .heard-card, .hc-said, .ev-stage, .pick.fix){
+  body.listening .case-nav :is(.cn-min, .cn-depth button:not(.on)){ color:rgb(230 233 238 / .82); }
+  body.listening #case-view :is(.ov-art, .ov-card, .pm-stage, .way, .quotes, .voice, .heard-card, .hc-said, .ev-stage, button.pick, .pick.fix, .link-card, .pm-opt:not([aria-pressed="true"]), .case-pull){
     --bg:#ffffff; --surface:#ffffff; --text:#32404f; --text-muted:#647384; --border:#e2e8ee; --accent:#1d5fff; --accent-soft:#e8eefc; color:var(--text); }
   body.listening .label, body.listening .side-nav a, body.listening hr{ transition:color .9s ease, border-color .9s ease; }
   /* while playing, the bar's light spills out past its edges and across the page, full width */
