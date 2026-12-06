@@ -148,7 +148,7 @@
   :root, body{ color-scheme:dark; --bg:#0b0c10; --surface:#14161c; --text:#e6e9ee; --text-muted:#8b95a3; --border:#252a33; --accent:#5fdde4; --accent-soft:#0f2b30; }
   /* the case studies' light panels keep their light look in the dark theme, so their text keeps the light theme's colors */
   body .case-nav :is(.cn-min, .cn-depth button:not(.on)){ color:rgb(230 233 238 / .82); }
-  body #case-view :is(.ov-art, .ov-card, .pm-stage, .way, .quotes, .voice, .heard-card, .hc-said, .ev-stage, button.pick, .pick.fix, .link-card, .pm-opt:not([aria-pressed="true"]), .case-pull){
+  body #case-view :is(.ov-art, .ov-card, .pm-stage, .way, .quotes, .voice, .heard-card, .hc-said, .ev-stage, button.pick, .pick.fix, .link-card, .pm-opt:not([aria-pressed="true"]), .case-pull, .case-hmw){
     --bg:#ffffff; --surface:#ffffff; --text:#32404f; --text-muted:#647384; --border:#e2e8ee; --accent:#0b97a5; --accent-soft:#e0f5f6; color:var(--text); }
   body .label, body .side-nav a, body hr{ transition:color .9s ease, border-color .9s ease; }
   /* while playing, the bar's light spills out past its edges and across the page, full width */
@@ -269,11 +269,20 @@
   .lb-mini-q input::-webkit-search-cancel-button{ -webkit-appearance:none; }
   .lb-mini-prog{ position:absolute; z-index:2; left:14px; right:14px; bottom:6px; height:2px; border-radius:2px; overflow:hidden; background:rgba(255,255,255,.2); }
   .lb-mini-prog i{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,255,255,.85); transition:width .25s linear; }
-  /* results open upward, since the mini player sits at the bottom of the screen */
+  /* results open upward when the mini player sits at the bottom of the screen (phones); downward on wide screens */
   .lb-mini .lb-results{ left:0; right:0; top:auto; bottom:calc(100% + 8px); margin:0; min-width:260px; max-height:min(286px, 50vh); font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
   .lb-mini::before{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit;
     background:linear-gradient(180deg, rgb(255 255 255 / .28) 0, rgb(255 255 255 / .08) 5px, rgb(255 255 255 / 0) 14px); }
-  @media (min-width:1024px){ body.listening:has(#case-view.active) .case-nav{ max-height:calc(100vh - 420px) !important; } }
+  /* inside a case study the site tabs step aside; on wide screens the mini player takes the section card's spot
+     and the card moves down below it */
+  body:has(#case-view.active) .side-nav{ display:none; }
+  @media (min-width:1024px){
+    body:has(#case-view.active) .lb-mini{ top:268px; bottom:auto; transform:translateY(-12px); }
+    body.listening:has(#case-view.active) .lb-mini{ transform:none; }
+    body:has(#case-view.active) .lb-mini .lb-results{ top:calc(100% + 8px); bottom:auto; }
+    body.listening:has(#case-view.active) .case-nav{ top:calc(268px + var(--mini-h, 96px) + 12px) !important;
+      max-height:calc(100vh - 292px - var(--mini-h, 96px) - 12px) !important; transition:top .5s cubic-bezier(.32,.72,0,1), background .9s ease, opacity .35s ease; }
+  }
   /* the section menu turns to dark glass with the dark theme */
   body .case-nav{ background:linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03)), rgb(20 22 28 / .72);
     box-shadow:inset 0 1px 0 rgb(255 255 255 / .06), 0 14px 28px -8px rgb(0 0 0 / .5); transition:background .9s ease, opacity .35s ease, transform .4s cubic-bezier(.32,.72,.24,1); }
@@ -289,7 +298,9 @@
   /* clear glass, not frosted: no blur through the glass, no grain, and the colored light inside stays crisper */
   .live-bar{ -webkit-backdrop-filter:none; backdrop-filter:none; background:rgb(12 13 18 / .3); }
   .live-bar::after{ display:none; }
-  .live-bar:not(.playing) .lb-flow{ filter:blur(3px) saturate(1.25); -webkit-mask-image:none; mask-image:none; inset:-40% 0; }
+  .live-bar:not(.playing) .lb-flow{ filter:blur(3px) saturate(1.45) brightness(1.08); -webkit-mask-image:none; mask-image:none; inset:-40% 0; opacity:1; }
+  /* resting: no dark tint under the color, so it lands at full strength */
+  .live-bar:not(.playing){ background:transparent; }
   .live-bar::before{ background:linear-gradient(180deg, rgb(255 255 255 / .28) 0, rgb(255 255 255 / .08) 5px, rgb(255 255 255 / 0) 14px),
       radial-gradient(40% 70% at 14% -20%, rgb(255 255 255 / .22), rgb(255 255 255 / 0) 70%); }
   .live-bar::before{ content:""; position:absolute; inset:0; z-index:2; pointer-events:none; border-radius:inherit;
@@ -1435,7 +1446,7 @@
   .pc-col .path-step.open{ font-size:22px; }
   .pc-arrow{ color:#7d9cf0; text-align:center; line-height:1; padding:6px 0; }
   /* reading time: pick 1, 5 or 10 minutes and the case study folds to fit */
-  .depth-panel{ margin:18px 0 26px; }
+  .depth-panel{ display:none; margin:18px 0 26px; } /* the "How much time do you have?" block is retired; the 1 / 5 / 10 min switch lives in the section card */
   .depth-panel .dp-label{ margin:0 0 10px; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); }
   /* liquid glass track; the selected time is a solid white thumb that slides between options */
   .depth-panel .dp-opts{ position:relative; display:inline-grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0; padding:5px; border-radius:999px;
@@ -3814,6 +3825,8 @@
       mini.querySelector('.lb-mini-qx').addEventListener('click', function(e){ e.preventDefault(); closeMini(); });
       mIn.addEventListener('blur', function(){ setTimeout(function(){ if(!mini.contains(document.activeElement) && mRes.hidden) closeMini(true); }, 180); });
       wireSearch(mIn, mRes, closeMini, [mini]);
+      // the section card sits just below the mini player on wide screens, so it tracks the player's height
+      if(window.ResizeObserver) new ResizeObserver(function(){ document.documentElement.style.setProperty('--mini-h', mini.offsetHeight + 'px'); }).observe(mini);
       // clicks and keys inside the bar's player stay there (the bar's own click starts the music)
       deck.addEventListener('click', function(e){ e.stopPropagation(); if(!e.target.closest('button, a, label')) tapBar(); });
       deck.addEventListener('keydown', function(e){ e.stopPropagation(); });
