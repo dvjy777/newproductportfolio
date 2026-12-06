@@ -258,6 +258,10 @@
     background:linear-gradient(180deg, rgb(255 255 255 / .24) 0%, rgb(255 255 255 / .05) 45%, rgb(255 255 255 / 0) 58%); mix-blend-mode:screen; }
   .lb-mini-flow{ opacity:.88; }
   .lb-mini-prog{ left:14px !important; right:14px !important; bottom:4px !important; border-radius:2px; overflow:hidden; }
+  /* while it plays, the glass clears so the wave behind it shows through, blurred and bent by the glass */
+  .live-bar.playing{ background:rgb(12 13 18 / .45); -webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(1.15); backdrop-filter:blur(14px) saturate(1.9) brightness(1.15); }
+  .live-bar.playing .lb-flow{ opacity:.35; }
+  .live-bar.playing .lb-viz{ opacity:.9; }
   /* the wave: the bar's spectrum grows out past its edges, tall above it with a short reflection below */
   .lb-wave{ position:absolute; z-index:-1; left:0; width:100%; top:var(--bar-c, 50%); height:var(--wave-h, 320px); transform:translateY(-50%);
     pointer-events:none; opacity:0; transition:opacity 1s ease; }
@@ -279,7 +283,6 @@
   @media (prefers-reduced-motion: reduce){ .lb-aura i{ animation:none; } }
   /* the spectrum: bars spread across the whole strip, drawn translucent so the gradient shows through */
   .lb-viz{ position:absolute; left:0; top:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:0; transition:opacity .8s ease; }
-  .live-bar.playing .lb-viz{ opacity:1; }
   @media (max-width:520px){ .live-bar{ font-size:9.5px; padding:0 12px; } }
   @media (prefers-reduced-motion: reduce){ .live-bar.playing .lb-eq b{ animation:none; height:70%; } }
   /* the mascot as a quiet mark */
@@ -3922,13 +3925,21 @@
         var swell = .62 + .26 * Math.sin(t * 1.05 - x2 * 7.5) + .12 * Math.sin(t * .47 + x2 * 3.2);
         shown[k2] = soft(norm * swell * 1.25) * energy + levels[k2] * 1.4 * (1 - energy);   // paused: just the quiet breath
       }
-      vctx.setTransform(dpr, 0, 0, dpr, 0, 0); vctx.clearRect(0, 0, w, h);
-      for(var k = 0; k < n; k++){
-        var sv = shown[k] || 0, bh = Math.max(2, sv * h * .92);
-        vctx.fillStyle = 'rgba(255,255,255,' + (.22 + sv * .3).toFixed(3) + ')';
-        vctx.fillRect(k * (bw + gap) + gap / 2, h - bh, bw, bh);
-      }
       drawWave(n, bw, gap, h);
+      // inside the glass: the wave carries on through the bar, a little wider and softly blurred,
+      // as if the glass were bending the light behind it
+      vctx.setTransform(dpr, 0, 0, dpr, 0, 0); vctx.clearRect(0, 0, w, h);
+      vctx.filter = 'blur(' + Math.max(2.5, bw * .8).toFixed(1) + 'px)';
+      for(var k = 0; k < n; k++){
+        var sv = shown[k] || 0, ch = h * (.3 + .95 * sv);
+        vctx.fillStyle = 'rgba(255,255,255,' + (.35 + sv * .55).toFixed(3) + ')';
+        vctx.fillRect(k * (bw + gap) + gap / 2 - bw * .2, (h - ch) / 2, bw * 1.4, ch);
+      }
+      vctx.filter = 'none';
+      vctx.globalCompositeOperation = 'source-in';
+      var gv = vctx.createLinearGradient(0, 0, w, 0); gv.addColorStop(.1, waveCols[0]); gv.addColorStop(.5, waveCols[1]); gv.addColorStop(.9, waveCols[2]);
+      vctx.fillStyle = gv; vctx.fillRect(0, 0, w, h);
+      vctx.globalCompositeOperation = 'source-over';
     }
     // the same bars, drawn big outside the bar: up to UP px above it and a reflection DOWN px below,
     // colored with the bar's gradient and fading out toward their tips
