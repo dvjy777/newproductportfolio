@@ -158,6 +158,17 @@
   .lb-player{ max-height:0; opacity:0; overflow:hidden; transform:translateY(-6px);
     transition:max-height .5s cubic-bezier(.2,.7,.2,1), opacity .35s ease, transform .5s cubic-bezier(.2,.7,.2,1), margin .5s ease; }
   .lb-player.open{ max-height:200px; opacity:1; transform:none; margin-top:12px; }
+  .lb-player .lb-pl{ display:grid; grid-template-columns:36px 1fr 36px; align-items:center; gap:10px; }
+  .lb-player .lb-pl.single{ grid-template-columns:1fr; }
+  .lb-player .lb-pl.single .lb-pl-btn{ display:none; }
+  .lb-pl-btn{ width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:color-mix(in srgb, var(--surface) 70%, transparent);
+    color:var(--text); display:grid; place-items:center; cursor:pointer; transition:background .2s ease, transform .2s ease; padding:0; }
+  .lb-pl-btn:hover{ background:var(--surface); transform:scale(1.06); }
+  .lb-pl-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .lb-pl-btn svg{ width:14px; height:14px; }
+  .lb-pl-count{ grid-column:1 / -1; justify-self:center; font-family:'Geist Mono', monospace; font-size:10px; letter-spacing:.1em; color:var(--text-muted); margin-top:2px; }
+  .lb-player .lb-pl.single .lb-pl-count{ display:none; }
+  .lb-player.open{ max-height:240px; }
   .lb-player iframe{ display:block; width:100%; height:175px; border:0; border-radius:12px; overflow:hidden; background:transparent; opacity:0; transition:opacity .4s ease; }
   .lb-player iframe.ready{ opacity:1; }
   /* the wave: the bar's spectrum grows out past its edges, tall above it with a short reflection below */
@@ -1719,7 +1730,7 @@
     <div class="lb-wrap">
       <div class="lb-aura" aria-hidden="true"><i></i></div>
       <canvas class="lb-wave" id="lbWave" aria-hidden="true"></canvas>
-    <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Open the Apple Music player for New York by Addison Rae">
+    <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Open the Apple Music player">
       <span class="lb-flow" aria-hidden="true"></span>
       <span class="lb-all" aria-hidden="true"></span>
       <canvas class="lb-viz" id="lbViz" aria-hidden="true"></canvas>
@@ -3575,7 +3586,36 @@
     // The soundtrack: an Apple Music embed that slides out under the bar. Apple's player has to be started
     // with its own play button, and its audio can't be read by the page, so the bars and glow follow an
     // imitation beat while the player is open.
-    var SONG = 'https://embed.music.apple.com/us/album/new-york/1809015416?i=1809015426&theme=dark';
+    // the mini playlist: add more songs here (Apple Music link path + song name + artist)
+    var SONGS = [
+      { path:'us/album/new-york/1809015416?i=1809015426', name:'New York', artist:'Addison Rae' },
+      { path:'us/album/into-you/1545270092?i=1545270163', name:'Into You', artist:'Ariana Grande' }
+    ];
+    var songIdx = 0;
+    function songLabel(i){ return SONGS[i].name + ' by ' + SONGS[i].artist; }
+    var ARROW = function(d){ return '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M9 2L4 7l5 5' : 'M5 2l5 5-5 5') + '"/></svg>'; };
+    function loadSong(f){
+      f.classList.remove('ready');
+      f.src = 'https://embed.music.apple.com/' + SONGS[songIdx].path + '&theme=dark';
+      f.title = 'Apple Music player: ' + songLabel(songIdx);
+      var c = player.querySelector('.lb-pl-count'); if(c) c.textContent = (songIdx + 1) + ' / ' + SONGS.length;
+    }
+    function buildPlayer(){
+      var wrapEl = document.createElement('div'); wrapEl.className = 'lb-pl' + (SONGS.length < 2 ? ' single' : '');
+      var prev = document.createElement('button'), next = document.createElement('button');
+      prev.className = next.className = 'lb-pl-btn'; prev.type = next.type = 'button';
+      prev.innerHTML = ARROW(-1); next.innerHTML = ARROW(1);
+      prev.setAttribute('aria-label', 'Previous song'); next.setAttribute('aria-label', 'Next song');
+      var f = document.createElement('iframe');
+      f.setAttribute('allow', 'autoplay *; encrypted-media *; clipboard-write');
+      f.setAttribute('sandbox', 'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');
+      f.addEventListener('load', function(){ f.classList.add('ready'); });
+      var count = document.createElement('span'); count.className = 'lb-pl-count'; count.setAttribute('aria-live', 'polite');
+      function step(d){ songIdx = (songIdx + d + SONGS.length) % SONGS.length; loadSong(f); }
+      prev.addEventListener('click', function(){ step(-1); }); next.addEventListener('click', function(){ step(1); });
+      wrapEl.appendChild(prev); wrapEl.appendChild(f); wrapEl.appendChild(next); wrapEl.appendChild(count);
+      player.appendChild(wrapEl); loadSong(f);
+    }
     var player = document.getElementById('lbPlayer');
     var meterRaf = 0, playing = false, beatT0 = 0, lastBeat = -1, BPM = 120;
     var ctrlT = document.getElementById('lbCtrlT');
@@ -3646,14 +3686,7 @@
     }
     var motionOk = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function play(){
-      if(!player.firstChild){
-        var f = document.createElement('iframe');
-        f.src = SONG; f.title = 'Apple Music player: New York by Addison Rae';
-        f.setAttribute('allow', 'autoplay *; encrypted-media *; clipboard-write');
-        f.setAttribute('sandbox', 'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');
-        f.addEventListener('load', function(){ f.classList.add('ready'); });
-        player.appendChild(f);
-      }
+      if(!player.firstChild) buildPlayer();
       player.classList.add('open');
       fitAura(); beatT0 = performance.now(); lastBeat = -1; if(motionOk) meter();
       playing = true; bar.classList.add('playing'); bar.setAttribute('aria-pressed', 'true'); bar.setAttribute('aria-label', 'Close the Apple Music player');
@@ -3665,7 +3698,7 @@
       setTimeout(function(){ if(!playing) player.innerHTML = ''; }, 500);
       cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = [];
       vctx.clearRect(0, 0, viz.width, viz.height); setTimeout(function(){ if(!playing) wctx.clearRect(0, 0, wave.width, wave.height); }, 1000);
-      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Open the Apple Music player for New York by Addison Rae');
+      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Open the Apple Music player');
       document.body.classList.remove('listening'); ctrlT.textContent = 'Listen';
     }
     ctrlT.textContent = 'Listen';
