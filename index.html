@@ -3740,7 +3740,7 @@
       audio.addEventListener('ended', function(){ step(1); });
       audio.addEventListener('timeupdate', function(){ if(!playing) return; var d = audio.duration || 30; prog.style.width = (audio.currentTime / d * 100) + '%'; });
       var AC = window.AudioContext || window.webkitAudioContext;
-      if(AC){ ac = new AC(); analyser = ac.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .8;
+      if(AC){ ac = new AC(); analyser = ac.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .88;
         ac.createMediaElementSource(audio).connect(analyser); analyser.connect(ac.destination); }
     }
     // the cover's colors: the main one, then the next two that differ clearly from it, lifted a little if
@@ -3818,17 +3818,32 @@
       }
       return { raw:raw, amp:.12 * (1 - energy) + amp * .85 };
     }
+    // soft ceiling: loud parts ease toward the top instead of slamming into it and flattening
+    function soft(x){ return .86 * (1 - Math.exp(-x * 1.8)) / (1 - Math.exp(-1.8)); }
+    var shown = [], runMax = .3, runMin = 0;
     function drawViz(t){
       var dpr = Math.min(2, window.devicePixelRatio || 1), w = viz.clientWidth, h = viz.clientHeight;
       if(viz.width !== Math.round(w * dpr) || viz.height !== Math.round(h * dpr)){ viz.width = Math.round(w * dpr); viz.height = Math.round(h * dpr); }
       var n = Math.max(24, Math.floor(w / 6)), gap = 2, bw = w / n - gap, b = audioLevels(n, t), raw = b.raw;
       var amp = b.amp.toFixed(3); bar.style.setProperty('--amp', amp); document.documentElement.style.setProperty('--amp', amp);
+      // a soft blur across neighbors, then a slow rise and a slower fall, so it flows instead of jumping
+      var fmin = 1, fmax = 0;
+      for(var k = 0; k < n; k++){
+        var target = 0, wsum = 0;
+        for(var o = -3; o <= 3; o++){ var wt = 4 - Math.abs(o); if(raw[k + o] != null){ target += raw[k + o] * wt; wsum += wt; } }
+        target /= wsum; var lv = levels[k] || 0;
+        lv += (target - lv) * (target > lv ? .18 : .06); levels[k] = lv;
+        if(lv < fmin) fmin = lv; if(lv > fmax) fmax = lv;
+      }
+      // scale to how loud the song has been lately, and lift the shape off its quietest part,
+      // so a loud song still has peaks and valleys instead of a flat wall
+      runMax += (fmax - runMax) * (fmax > runMax ? .04 : .008); runMin += (fmin - runMin) * .02;
+      var lo = runMin * .7, span = Math.max(.12, runMax - lo);
+      for(var k2 = 0; k2 < n; k2++) shown[k2] = soft(Math.max(0, (levels[k2] - lo) / span)) * energy + levels[k2] * 1.4 * (1 - energy);   // paused: just the quiet breath
       vctx.setTransform(dpr, 0, 0, dpr, 0, 0); vctx.clearRect(0, 0, w, h);
       for(var k = 0; k < n; k++){
-        var target = ((raw[k-2]||0) + (raw[k-1]||0) * 2 + raw[k] * 3 + (raw[k+1]||0) * 2 + (raw[k+2]||0)) / 9, lv = levels[k] || 0;
-        lv += (target - lv) * (target > lv ? .5 : .12); levels[k] = lv;
-        var bh = Math.max(2, Math.min(1, lv * 1.5) * h * .92);
-        vctx.fillStyle = 'rgba(255,255,255,' + (.22 + Math.min(1, lv * 1.5) * .3).toFixed(3) + ')';
+        var sv = shown[k] || 0, bh = Math.max(2, sv * h * .92);
+        vctx.fillStyle = 'rgba(255,255,255,' + (.22 + sv * .3).toFixed(3) + ')';
         vctx.fillRect(k * (bw + gap) + gap / 2, h - bh, bw, bh);
       }
       drawWave(n, bw, gap, h);
@@ -3843,7 +3858,7 @@
       var mid = H / 2, top = mid - barH / 2, bot = mid + barH / 2, UP = Math.max(0, Math.min(top - 4, parseFloat(getComputedStyle(bar).marginTop) - 14)), DOWN = (H - bot) * .45;
       wctx.setTransform(dpr, 0, 0, dpr, 0, 0); wctx.clearRect(0, 0, W, H); wctx.globalCompositeOperation = 'source-over'; wctx.fillStyle = '#fff';
       for(var k = 0; k < n; k++){
-        var lv = Math.min(1, (levels[k] || 0) * 1.5); if(lv < .02) continue;
+        var lv = Math.min(1, shown[k] || 0); if(lv < .02) continue;
         var x = k * (bw + gap) + gap / 2, up = lv * UP, dn = lv * DOWN, r = Math.min(bw / 2, 3);
         wctx.beginPath(); if(wctx.roundRect){ wctx.roundRect(x, top - up, bw, up, [r, r, 0, 0]); wctx.roundRect(x, bot, bw, dn, [0, 0, r, r]); } else { wctx.rect(x, top - up, bw, up); wctx.rect(x, bot, bw, dn); }
         wctx.fill();
@@ -3881,7 +3896,7 @@
       if(audio) audio.pause();
       if(ui) ui.results.hidden = true;
       player.classList.remove('open');
-      cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = [];
+      cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = []; shown = []; runMax = .3; runMin = 0;
       vctx.clearRect(0, 0, viz.width, viz.height); setTimeout(function(){ if(!playing) wctx.clearRect(0, 0, wave.width, wave.height); }, 1000);
       playing = false; bar.classList.remove('playing'); dayProg(nyNow()); albumCols = null; rest();
       bar.setAttribute('role', 'button'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('tabindex', '0'); bar.setAttribute('aria-label', 'Play music');
