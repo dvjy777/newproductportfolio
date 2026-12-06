@@ -152,21 +152,43 @@
   /* the Apple Music player slides out under the bar while it's open */
   .lb-player{ max-height:0; opacity:0; overflow:hidden; transform:translateY(-6px);
     transition:max-height .5s cubic-bezier(.2,.7,.2,1), opacity .35s ease, transform .5s cubic-bezier(.2,.7,.2,1), margin .5s ease; }
-  .lb-player.open{ max-height:200px; opacity:1; transform:none; margin-top:12px; }
-  .lb-player .lb-pl{ display:grid; grid-template-columns:36px 280px 36px; justify-content:center; align-items:center; gap:12px; }
-  .lb-player .lb-pl.single{ grid-template-columns:280px; }
-  .lb-player .lb-pl.single .lb-pl-btn{ display:none; }
-  .lb-pl-btn{ width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:color-mix(in srgb, var(--surface) 70%, transparent);
-    color:var(--text); display:grid; place-items:center; cursor:pointer; transition:background .2s ease, transform .2s ease; padding:0; }
-  .lb-pl-btn:hover{ background:var(--surface); transform:scale(1.06); }
-  .lb-pl-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-  .lb-pl-btn svg{ width:14px; height:14px; }
-  .lb-pl-count{ grid-column:1 / -1; justify-self:center; font-family:'Geist Mono', monospace; font-size:10px; letter-spacing:.1em; color:var(--text-muted); margin-top:2px; }
-  .lb-player .lb-pl.single .lb-pl-count{ display:none; }
-  @media (max-width:420px){ .lb-player .lb-pl{ grid-template-columns:32px minmax(0, 280px) 32px; gap:6px; } .lb-player iframe{ width:100%; } .lb-pl-btn{ width:32px; height:32px; } }
-  .lb-player.open{ max-height:240px; }
-  .lb-player iframe{ display:block; width:280px; height:150px; border:0; border-radius:12px; overflow:hidden; background:transparent; opacity:0; transition:opacity .4s ease; }
-  .lb-player iframe.ready{ opacity:1; }
+  .lb-player.open{ max-height:460px; opacity:1; transform:none; margin-top:12px; overflow:visible; }
+  /* the music player: search on top, then the song that's playing with its controls and a progress line */
+  .lb-mp{ position:relative; width:min(360px, 100%); margin:0 auto; padding:12px; border-radius:16px;
+    background:color-mix(in srgb, var(--surface) 82%, transparent); border:1px solid var(--border);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 14px 40px -18px rgba(0,0,0,.6); }
+  .lb-search{ display:flex; align-items:center; gap:8px; padding:0 10px; height:34px; border-radius:10px; background:color-mix(in srgb, var(--text) 7%, transparent); }
+  .lb-search svg{ width:14px; height:14px; flex:none; color:var(--text-muted); }
+  .lb-search input{ flex:1; min-width:0; border:0; outline:0; background:none; color:var(--text); font:inherit; font-size:13px; }
+  .lb-search input::placeholder{ color:var(--text-muted); }
+  .lb-search:focus-within{ box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .lb-results{ list-style:none; margin:6px 0 0; padding:4px; position:absolute; left:12px; right:12px; top:52px; z-index:5; max-height:286px; overflow:auto;
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 18px 40px -12px rgba(0,0,0,.55); }
+  .lb-results[hidden]{ display:none; }
+  .lb-results button{ display:flex; align-items:center; gap:10px; width:100%; padding:6px; border:0; border-radius:8px; background:none; color:var(--text); text-align:left; cursor:pointer; font:inherit; }
+  .lb-results button:hover, .lb-results button:focus-visible{ background:color-mix(in srgb, var(--text) 8%, transparent); outline:0; }
+  .lb-results img{ width:36px; height:36px; border-radius:6px; flex:none; object-fit:cover; background:color-mix(in srgb, var(--text) 10%, transparent); }
+  .lb-results b{ display:block; font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-results span{ display:block; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-results .lb-r-tx{ min-width:0; }
+  .lb-results .lb-note{ padding:10px; font-size:12px; color:var(--text-muted); }
+  .lb-now{ display:grid; grid-template-columns:56px 1fr auto; align-items:center; gap:12px; margin-top:12px; }
+  .lb-art{ width:56px; height:56px; border-radius:10px; object-fit:cover; background:color-mix(in srgb, var(--text) 10%, transparent); }
+  .lb-meta{ min-width:0; }
+  .lb-meta b{ display:block; font-size:14px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-meta span{ display:block; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-meta a{ display:inline-block; margin-top:3px; font-family:'Geist Mono', monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); text-decoration:none; }
+  .lb-meta a:hover{ text-decoration:underline; }
+  .lb-ctl{ display:flex; align-items:center; gap:4px; }
+  .lb-ctl button{ width:32px; height:32px; border-radius:50%; border:0; background:none; color:var(--text); display:grid; place-items:center; cursor:pointer; padding:0; transition:background .2s ease, transform .2s ease; }
+  .lb-ctl button:hover{ background:color-mix(in srgb, var(--text) 9%, transparent); }
+  .lb-ctl button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .lb-ctl .lb-pp{ width:38px; height:38px; background:var(--text); color:var(--bg); }
+  .lb-ctl .lb-pp:hover{ background:var(--text); transform:scale(1.06); }
+  .lb-ctl svg{ width:14px; height:14px; }
+  .lb-time{ position:relative; height:3px; margin-top:12px; border-radius:2px; background:color-mix(in srgb, var(--text) 12%, transparent); overflow:hidden; }
+  .lb-time i{ position:absolute; left:0; top:0; bottom:0; width:0; background:var(--text); border-radius:2px; }
+  .lb-foot{ display:flex; justify-content:space-between; margin-top:6px; font-family:'Geist Mono', monospace; font-size:10px; letter-spacing:.06em; color:var(--text-muted); }
   /* the wave: the bar's spectrum grows out past its edges, tall above it with a short reflection below */
   .lb-wave{ position:absolute; z-index:-1; left:0; width:100%; top:var(--bar-c, 50%); height:var(--wave-h, 320px); transform:translateY(-50%);
     pointer-events:none; opacity:0; transition:opacity 1s ease; }
@@ -1726,7 +1748,7 @@
     <div class="lb-wrap">
       <div class="lb-aura" aria-hidden="true"><i></i></div>
       <canvas class="lb-wave" id="lbWave" aria-hidden="true"></canvas>
-    <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Open the Apple Music player">
+    <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Play music">
       <span class="lb-flow" aria-hidden="true"></span>
       <canvas class="lb-viz" id="lbViz" aria-hidden="true"></canvas>
       <span class="lb-left"><i class="lb-play" aria-hidden="true"></i><i class="lb-eq" aria-hidden="true"><b></b><b></b><b></b></i><span>NYC</span></span>
@@ -3596,94 +3618,152 @@
       bar.addEventListener('mouseleave', function(){ hovering = null; fade(2); rest(); });
     }
 
-    // The soundtrack: an Apple Music embed that slides out under the bar. Apple's player has to be started
-    // with its own play button, and its audio can't be read by the page, so the bars and glow follow an
-    // imitation beat while the player is open.
-    // the mini playlist: add more songs here (Apple Music link path + song name + artist)
-    var SONGS = [
-      { path:'us/album/new-york/1809015416?i=1809015426', name:'New York', artist:'Addison Rae' },
-      { path:'us/album/into-you/1545270092?i=1545270163', name:'Into You', artist:'Ariana Grande' },
-      { path:'us/album/wide-awake/716084282?i=716085504', name:'Wide Awake', artist:'Katy Perry' },
-      { path:'us/album/hello-future/1573200613?i=1573200614', name:'Hello Future', artist:'NCT DREAM' },
-      { path:'us/album/2-hands/1779319620?i=1779319625', name:'2 hands', artist:'Tate McRae' },
-      { path:'us/album/promises/1636802824?i=1636803265', name:'Promises', artist:'Diplo, Paul Woolford & Kareen Lomax' }
-    ];
-    var songIdx = 0;
-    function songLabel(i){ return SONGS[i].name + ' by ' + SONGS[i].artist; }
-    var ARROW = function(d){ return '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M9 2L4 7l5 5' : 'M5 2l5 5-5 5') + '"/></svg>'; };
-    function loadSong(f){
-      f.classList.remove('ready');
-      f.src = 'https://embed.music.apple.com/' + SONGS[songIdx].path + '&theme=dark';
-      f.title = 'Apple Music player: ' + songLabel(songIdx);
-      var c = player.querySelector('.lb-pl-count'); if(c) c.textContent = (songIdx + 1) + ' / ' + SONGS.length;
-    }
-    function buildPlayer(){
-      var wrapEl = document.createElement('div'); wrapEl.className = 'lb-pl' + (SONGS.length < 2 ? ' single' : '');
-      var prev = document.createElement('button'), next = document.createElement('button');
-      prev.className = next.className = 'lb-pl-btn'; prev.type = next.type = 'button';
-      prev.innerHTML = ARROW(-1); next.innerHTML = ARROW(1);
-      prev.setAttribute('aria-label', 'Previous song'); next.setAttribute('aria-label', 'Next song');
-      var f = document.createElement('iframe');
-      f.setAttribute('allow', 'autoplay *; encrypted-media *; clipboard-write');
-      f.setAttribute('sandbox', 'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');
-      f.addEventListener('load', function(){ f.classList.add('ready'); });
-      var count = document.createElement('span'); count.className = 'lb-pl-count'; count.setAttribute('aria-live', 'polite');
-      function step(d){ songIdx = (songIdx + d + SONGS.length) % SONGS.length; loadSong(f); guess(false); }
-      prev.addEventListener('click', function(){ step(-1); }); next.addEventListener('click', function(){ step(1); });
-      wrapEl.appendChild(prev); wrapEl.appendChild(f); wrapEl.appendChild(next); wrapEl.appendChild(count);
-      player.appendChild(wrapEl); loadSong(f);
-    }
+    // The soundtrack: Apple Music's 30-second song previews, played by this page itself, so the bar, glow and
+    // wave react to the real audio. Visitors can also search Apple Music for any song.
+    // The default playlist: Apple Music song ids (the number after ?i= in a song's link).
+    var PLAYLIST = [1809015426, 1545270163, 716085504, 1573200614, 1779319625, 1636803265];
+    var tracks = [], songIdx = 0, current = null, loadingList = null;
     var player = document.getElementById('lbPlayer');
-    var meterRaf = 0, playing = false, beatT0 = 0, lastBeat = -1, BPM = 120;
+    var meterRaf = 0, playing = false, ac = null, analyser = null, audio = null, energy = 0;
     var ctrlT = document.getElementById('lbCtrlT');
-    function ripple(){ /* used by the light-spill try-outs, which aren't on the live site */
-    }
     // the light spill spans the window edge to edge, wherever the bar sits
     var wrap = bar.parentNode;
     function fitAura(){ var r = wrap.getBoundingClientRect(); wrap.style.setProperty('--aura-l', (-r.left) + 'px'); wrap.style.setProperty('--aura-w', document.documentElement.clientWidth + 'px');
       wrap.style.setProperty('--bar-c', (bar.offsetTop + bar.offsetHeight / 2) + 'px'); }
     fitAura(); window.addEventListener('resize', fitAura);
-    // imitation beat: a kick on every beat that lights the low end, with slower swells across the rest
-    function beatLevels(n, t){
-      var beat = 60 / BPM, ph = (t % beat) / beat, kick = Math.exp(-ph * 5), bi = Math.floor(t / beat), raw = [];
-      if(bi !== lastBeat){ lastBeat = bi; if(bi % 2 === 0) ripple(); }
-      for(var k = 0; k < n; k++){
-        var x = k / n, low = Math.max(0, 1 - x * 2.2) * kick;
-        var swell = .28 + .22 * Math.sin(t * 1.3 + x * 9) * Math.sin(t * .7 + x * 4 + 1) + .12 * Math.sin(t * 5.1 + x * 23);
-        var lively = Math.max(0, Math.min(1, low * .9 + swell * (.55 + kick * .25) * (1 - x * .35)));
-        var calm = .06 + .05 * Math.sin(t * .9 + x * 6);   // a slow, low breath while nothing is playing
-        raw[k] = calm + (lively - calm) * energy;
+
+    function trackFrom(r){ return { id:r.trackId, name:r.trackName, artist:r.artistName, preview:r.previewUrl, link:r.trackViewUrl,
+      art:(r.artworkUrl100 || '').replace('100x100bb', '160x160bb'), explicit:r.trackExplicitness === 'explicit' }; }
+    function loadPlaylist(){
+      if(!loadingList) loadingList = fetch('https://itunes.apple.com/lookup?id=' + PLAYLIST.join(',') + '&entity=song&country=us')
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var byId = {}; (d.results || []).forEach(function(r){ if(r.previewUrl) byId[r.trackId] = trackFrom(r); });
+          tracks = PLAYLIST.map(function(id){ return byId[id]; }).filter(Boolean);
+          return tracks;
+        });
+      return loadingList;
+    }
+
+    var ICON = {
+      search:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></svg>',
+      play:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/></svg>',
+      pause:'<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3.2" y="2.5" width="2.6" height="9" rx=".8" fill="currentColor"/><rect x="8.2" y="2.5" width="2.6" height="9" rx=".8" fill="currentColor"/></svg>',
+      prev:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11 3v8L5 7z" fill="currentColor"/><rect x="3" y="3" width="1.8" height="8" rx=".6" fill="currentColor"/></svg>',
+      next:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3v8l6-4z" fill="currentColor"/><rect x="9.2" y="3" width="1.8" height="8" rx=".6" fill="currentColor"/></svg>'
+    };
+    var ui = null;
+    function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+    function buildPlayer(){
+      player.innerHTML =
+        '<div class="lb-mp">' +
+          '<label class="lb-search">' + ICON.search + '<input type="search" placeholder="Search a song…" aria-label="Search Apple Music for a song" autocomplete="off" spellcheck="false"></label>' +
+          '<ul class="lb-results" hidden></ul>' +
+          '<div class="lb-now"><img class="lb-art" alt=""><div class="lb-meta" aria-live="polite"><b>Loading…</b><span></span><a target="_blank" rel="noopener" hidden>Listen on Apple Music ↗</a></div>' +
+            '<div class="lb-ctl"><button type="button" class="lb-prev" aria-label="Previous song">' + ICON.prev + '</button>' +
+            '<button type="button" class="lb-pp" aria-label="Play">' + ICON.play + '</button>' +
+            '<button type="button" class="lb-next" aria-label="Next song">' + ICON.next + '</button></div></div>' +
+          '<div class="lb-time"><i></i></div><div class="lb-foot"><span class="lb-cur">0:00</span><span>Preview · Apple Music</span><span class="lb-dur">0:30</span></div>' +
+        '</div>';
+      ui = { input:player.querySelector('input'), results:player.querySelector('.lb-results'), art:player.querySelector('.lb-art'),
+        title:player.querySelector('.lb-meta b'), artist:player.querySelector('.lb-meta span'), link:player.querySelector('.lb-meta a'),
+        pp:player.querySelector('.lb-pp'), fill:player.querySelector('.lb-time i'), cur:player.querySelector('.lb-cur'), dur:player.querySelector('.lb-dur') };
+      ui.pp.addEventListener('click', function(){ if(!current) return; audio.paused ? audio.play() : audio.pause(); });
+      player.querySelector('.lb-prev').addEventListener('click', function(){ step(-1); });
+      player.querySelector('.lb-next').addEventListener('click', function(){ step(1); });
+      // search: waits until you pause typing, then asks Apple Music
+      var t = null, seq = 0;
+      ui.input.addEventListener('input', function(){
+        clearTimeout(t); var q = ui.input.value.trim();
+        if(q.length < 2){ ui.results.hidden = true; return; }
+        t = setTimeout(function(){ search(q, ++seq); }, 350);
+      });
+      ui.input.addEventListener('keydown', function(e){
+        if(e.key === 'Escape'){ ui.results.hidden = true; ui.input.blur(); }
+        if(e.key === 'ArrowDown'){ var f = ui.results.querySelector('button'); if(f){ e.preventDefault(); f.focus(); } }
+      });
+      ui.results.addEventListener('keydown', function(e){
+        var b = document.activeElement; if(!b || b.tagName !== 'BUTTON') return;
+        var li = b.parentNode;
+        if(e.key === 'ArrowDown' && li.nextElementSibling){ e.preventDefault(); li.nextElementSibling.querySelector('button').focus(); }
+        if(e.key === 'ArrowUp'){ e.preventDefault(); (li.previousElementSibling ? li.previousElementSibling.querySelector('button') : ui.input).focus(); }
+        if(e.key === 'Escape'){ ui.results.hidden = true; ui.input.focus(); }
+      });
+      document.addEventListener('click', function(e){ if(ui && !player.contains(e.target)) ui.results.hidden = true; });
+      function search(q, my){
+        fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&entity=song&limit=25&country=us')
+          .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function(d){
+            if(my !== seq) return;
+            var seen = {}; var list = (d.results || []).filter(function(r){ var k = (r.trackName + '|' + r.artistName).toLowerCase(); if(!r.previewUrl || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 7).map(trackFrom);
+            ui.results.innerHTML = list.length ? list.map(function(tr, i){
+              return '<li><button type="button" data-i="' + i + '"><img src="' + esc(tr.art) + '" alt="" loading="lazy"><span class="lb-r-tx"><b>' + esc(tr.name) + '</b><span>' + esc(tr.artist) + '</span></span></button></li>';
+            }).join('') : '<li class="lb-note">No songs found.</li>';
+            Array.prototype.forEach.call(ui.results.querySelectorAll('button'), function(btn){
+              btn.addEventListener('click', function(){ ui.results.hidden = true; ui.input.value = ''; setTrack(list[+btn.dataset.i], true); });
+            });
+            ui.results.hidden = false;
+          })
+          .catch(function(){ if(my !== seq) return; ui.results.innerHTML = '<li class="lb-note">Search is busy right now. Try again in a minute.</li>'; ui.results.hidden = false; });
       }
-      return { raw:raw, amp:.12 + (.13 + kick * .55) * energy };
     }
-    // Smart guess at play / pause: Apple's player doesn't say when a song plays, but a click inside it moves
-    // the page's focus into the player, which we can notice. Each click in the card flips the guess; the wave
-    // also settles after 90 s (the preview length), on a song change, and when the player closes.
-    var energy = 0, guessOn = false, guessTimer = null;
-    function guess(on){
-      guessOn = on; clearTimeout(guessTimer);
-      if(on) guessTimer = setTimeout(function(){ guess(false); }, 90000);
+    function fmt(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+    function setPP(){ if(!ui) return; var on = audio && !audio.paused; ui.pp.innerHTML = on ? ICON.pause : ICON.play; ui.pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+    function ensureAudio(){
+      if(audio) return;
+      audio = new Audio(); audio.crossOrigin = 'anonymous'; audio.preload = 'auto';
+      audio.addEventListener('play', setPP); audio.addEventListener('pause', setPP);
+      audio.addEventListener('ended', function(){ step(1); });
+      audio.addEventListener('timeupdate', function(){ if(!ui) return; var d = audio.duration || 30; ui.fill.style.width = (audio.currentTime / d * 100) + '%'; ui.cur.textContent = fmt(audio.currentTime); ui.dur.textContent = fmt(d); });
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC){ ac = new AC(); analyser = ac.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .8;
+        ac.createMediaElementSource(audio).connect(analyser); analyser.connect(ac.destination); }
     }
-    var focusBack = document.createElement('span'); focusBack.tabIndex = -1; focusBack.setAttribute('aria-hidden', 'true'); focusBack.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;';
-    window.addEventListener('blur', function(){
-      setTimeout(function(){
-        if(!playing || !document.activeElement || document.activeElement.tagName !== 'IFRAME' || !player.contains(document.activeElement)) return;
-        guess(!guessOn);
-        // take focus back (quietly) so the next click in the card is noticed too
-        setTimeout(function(){ if(!focusBack.parentNode) player.appendChild(focusBack); focusBack.focus({ preventScroll:true }); }, 300);
-      }, 0);
-    });
+    function setTrack(tr, autoplay){
+      if(!tr) return; current = tr;
+      if(ui){ ui.art.src = tr.art; ui.title.textContent = tr.name; ui.artist.textContent = tr.artist; ui.link.href = tr.link; ui.link.hidden = !tr.link; ui.fill.style.width = '0%'; ui.cur.textContent = '0:00'; }
+      ensureAudio(); audio.src = tr.preview;
+      if(autoplay){ if(ac && ac.state === 'suspended') ac.resume(); var pr = audio.play(); if(pr && pr.catch) pr.catch(function(){ setPP(); }); }
+      setPP();
+    }
+    function step(d){ if(!tracks.length) return; songIdx = (songIdx + d + tracks.length) % tracks.length; setTrack(tracks[songIdx], playing); }
+
     var viz = document.getElementById('lbViz'), vctx = viz.getContext('2d'), levels = [];
     function meter(){
-      energy += ((guessOn ? 1 : 0) - energy) * (guessOn ? .04 : .02);
+      var on = audio && !audio.paused;
+      energy += ((on ? 1 : 0) - energy) * .05;
       wrap.style.setProperty('--bar-c', (bar.offsetTop + bar.offsetHeight / 2) + 'px');   // the bar moves while it makes room
-      drawViz((performance.now() - beatT0) / 1000);
+      drawViz(performance.now() / 1000);
       meterRaf = requestAnimationFrame(meter);
+    }
+    // the bars: the real spectrum from 50 Hz to 10 kHz on a log scale, with a slow, low breath underneath
+    // while the music is paused
+    var freq = null, timeBuf = null;
+    function audioLevels(n, t){
+      var raw = [], amp = 0;
+      if(analyser){
+        if(!freq){ freq = new Uint8Array(analyser.frequencyBinCount); timeBuf = new Uint8Array(analyser.fftSize); }
+        analyser.getByteFrequencyData(freq); analyser.getByteTimeDomainData(timeBuf);
+        var sum = 0; for(var i = 0; i < timeBuf.length; i++){ var v = (timeBuf[i] - 128) / 128; sum += v * v; }
+        amp = Math.min(1, Math.sqrt(sum / timeBuf.length) * 4);
+      }
+      var binHz = ac ? ac.sampleRate / analyser.fftSize : 11;
+      for(var k = 0; k < n; k++){
+        var x = k / n, peak = 0;
+        if(analyser){
+          var f0 = 50 * Math.pow(200, k / n), f1 = 50 * Math.pow(200, (k + 1) / n), i0 = Math.floor(f0 / binHz), i1 = Math.max(i0 + 1, Math.ceil(f1 / binHz));
+          for(var j = i0; j < i1; j++) peak = Math.max(peak, freq[j] || 0);
+        }
+        var real = Math.pow(peak / 255, 1.6) * (1 + x * .9);   // lift the highs a little, they're naturally quieter
+        var calm = (.06 + .05 * Math.sin(t * .9 + x * 6)) * (1 - energy);
+        raw[k] = Math.min(1, Math.max(real, calm));
+      }
+      return { raw:raw, amp:.12 * (1 - energy) + amp * .85 };
     }
     function drawViz(t){
       var dpr = Math.min(2, window.devicePixelRatio || 1), w = viz.clientWidth, h = viz.clientHeight;
       if(viz.width !== Math.round(w * dpr) || viz.height !== Math.round(h * dpr)){ viz.width = Math.round(w * dpr); viz.height = Math.round(h * dpr); }
-      var n = Math.max(24, Math.floor(w / 6)), gap = 2, bw = w / n - gap, b = beatLevels(n, t), raw = b.raw;
+      var n = Math.max(24, Math.floor(w / 6)), gap = 2, bw = w / n - gap, b = audioLevels(n, t), raw = b.raw;
       var amp = b.amp.toFixed(3); bar.style.setProperty('--amp', amp); document.documentElement.style.setProperty('--amp', amp);
       vctx.setTransform(dpr, 0, 0, dpr, 0, 0); vctx.clearRect(0, 0, w, h);
       for(var k = 0; k < n; k++){
@@ -3722,21 +3802,26 @@
       wctx.globalCompositeOperation = 'source-over';
     }
     var motionOk = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // clicking the bar opens the player and starts the music; clicking it again stops and closes it
     function play(){
-      if(!player.firstChild) buildPlayer();
+      if(!ui) buildPlayer();
+      ensureAudio(); if(ac && ac.state === 'suspended') ac.resume();
       player.classList.add('open');
-      fitAura(); beatT0 = performance.now(); lastBeat = -1; energy = 0; guess(false); if(motionOk) meter();
-      playing = true; bar.classList.add('playing'); bar.setAttribute('aria-pressed', 'true'); bar.setAttribute('aria-label', 'Close the Apple Music player');
+      playing = true; bar.classList.add('playing'); bar.setAttribute('aria-pressed', 'true'); bar.setAttribute('aria-label', 'Stop the music and close the player');
       document.body.classList.add('listening'); ctrlT.textContent = 'Close';
+      fitAura(); energy = 0; cancelAnimationFrame(meterRaf); if(motionOk) meter();
+      if(current){ var pr = audio.play(); if(pr && pr.catch) pr.catch(function(){}); return; }
+      var pr0 = audio.play(); if(pr0 && pr0.catch) pr0.catch(function(){});   // unlock audio while we still have the click
+      loadPlaylist().then(function(list){ if(list.length && playing && !current) setTrack(list[songIdx], true); })
+        .catch(function(){ if(ui){ ui.title.textContent = 'Couldn’t reach Apple Music'; ui.artist.textContent = 'Try searching for a song.'; } });
     }
     function stop(){
-      guess(false);
+      if(audio) audio.pause();
+      if(ui) ui.results.hidden = true;
       player.classList.remove('open');
-      // removing the player is what actually stops the song
-      setTimeout(function(){ if(!playing) player.innerHTML = ''; }, 500);
       cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = [];
       vctx.clearRect(0, 0, viz.width, viz.height); setTimeout(function(){ if(!playing) wctx.clearRect(0, 0, wave.width, wave.height); }, 1000);
-      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Open the Apple Music player');
+      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Play music');
       document.body.classList.remove('listening'); ctrlT.textContent = 'Listen';
     }
     ctrlT.textContent = 'Listen';
