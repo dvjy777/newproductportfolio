@@ -341,6 +341,18 @@
   .menu-btn.quiet .dot.holding{ box-shadow:0 0 26px rgba(198,40,40,.45) !important; }
   .hold-hint[hidden]{ display:none !important; }
   @media (prefers-reduced-motion: reduce){ .lb-flow{ animation:none; } .live-bar{ transition:none; } }
+  /* the beat: on each kick the bar thumps (a hair bigger, a flash of light and a ring in the cover's color),
+     and in case studies the mini player's cover and frame pulse with it. --beat (0 to 1) comes from the bass */
+  .live-bar.playing{ transform:scale(calc(1 + var(--beat, 0) * .014)); }
+  .live-bar.playing::after{ display:block; content:""; position:absolute; inset:0; z-index:3; pointer-events:none; border-radius:inherit; mix-blend-mode:screen;
+    opacity:var(--beat, 0); background:radial-gradient(70% 140% at 50% 50%, color-mix(in srgb, var(--lb2) 45%, transparent), transparent 75%);
+    box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--lb2) 70%, #fff), inset 0 0 18px color-mix(in srgb, var(--lb2) 60%, transparent); }
+  .live-bar.playing .lb-flow{ filter:blur(10px) saturate(1.3) brightness(calc(1 + var(--amp, 0) * .6 + var(--beat, 0) * .35)); }
+  .lb-mini-cov{ transform:scale(calc(1 + var(--beat, 0) * .07)); }
+  .lb-mini-bg{ box-shadow:inset 0 0 0 calc(var(--beat, 0) * 1.5px) color-mix(in srgb, var(--lb2) 75%, #fff), inset 0 0 calc(var(--beat, 0) * 22px) color-mix(in srgb, var(--lb2) 70%, transparent); }
+  .lb-mini-flow{ filter:blur(3px) saturate(1.25) brightness(calc(1 + var(--amp, 0) * .5 + var(--beat, 0) * .3)); }
+  .lb-mini-prog i{ box-shadow:0 0 calc(var(--beat, 0) * 8px) rgba(255,255,255,.9); }
+  @media (prefers-reduced-motion: reduce){ .live-bar.playing, .lb-mini-cov{ transform:none; } }
   .side-nav{ display:flex; gap:22px; max-width:920px; margin:4px auto 0; }
   .side-nav a{
     position:relative; font-size:15px; line-height:1; text-decoration:none;
@@ -3892,7 +3904,9 @@
       audio.addEventListener('timeupdate', function(){ if(!playing) return; var d = audio.duration || 30, pc = (audio.currentTime / d * 100) + '%'; prog.style.width = pc; if(mini) mini.querySelector('.lb-mini-prog i').style.width = pc; });
       var AC = window.AudioContext || window.webkitAudioContext;
       if(AC){ ac = new AC(); analyser = ac.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .88;
-        ac.createMediaElementSource(audio).connect(analyser); analyser.connect(ac.destination); }
+        var src = ac.createMediaElementSource(audio); src.connect(analyser); analyser.connect(ac.destination);
+        // a second, fast listener just for the kick: the main one is smoothed for the wave, which blurs the hits
+        beatAn = ac.createAnalyser(); beatAn.fftSize = 1024; beatAn.smoothingTimeConstant = .2; src.connect(beatAn); }
     }
     // the cover's colors: the main one, then the next two that differ clearly from it, lifted a little if
     // they're too dark to glow on the black bar
@@ -3944,12 +3958,30 @@
       var on = audio && !audio.paused;
       energy += ((on ? 1 : 0) - energy) * .05;
       wrap.style.setProperty('--bar-c', (bar.offsetTop + bar.offsetHeight / 2) + 'px');   // the bar moves while it makes room
-      drawViz(performance.now() / 1000);
+      beatTick(performance.now()); drawViz(performance.now() / 1000);
       meterRaf = requestAnimationFrame(meter);
     }
     // the bars: the real spectrum from 50 Hz to 10 kHz on a log scale, with a slow, low breath underneath
     // while the music is paused
-    var freq = null, timeBuf = null;
+    var freq = null, timeBuf = null, beatAn = null, beatBuf = null, prevBass = 0, fluxAvg = 0, beat = 0, lastBeat = 0, beatT = 0;
+    // the kick: a sudden jump in the bass (40-140 Hz), well above its usual jumps, at most once every 0.28 s;
+    // --beat snaps to 1 on a hit and fades out over ~0.3 s
+    function beatTick(now){
+      var bass = 0;
+      if(beatAn && audio && !audio.paused){
+        if(!beatBuf) beatBuf = new Uint8Array(beatAn.frequencyBinCount);
+        beatAn.getByteFrequencyData(beatBuf);
+        var hz = ac.sampleRate / beatAn.fftSize, i0 = Math.max(1, Math.floor(40 / hz)), i1 = Math.ceil(140 / hz), sum = 0;
+        for(var i = i0; i <= i1; i++) sum += beatBuf[i];
+        bass = sum / (i1 - i0 + 1) / 255;
+        // onset: how much the bass just jumped, against how much it usually jumps
+        var flux = Math.max(0, bass - prevBass); prevBass = bass;
+        if(flux > fluxAvg * 2.4 && flux > .035 && bass > .25 && now - lastBeat > 280){ beat = Math.min(1, .6 + flux * 4); lastBeat = now; }
+        fluxAvg += (flux - fluxAvg) * .08;
+      }
+      beat *= Math.pow(.86, Math.min(100, now - (beatT || now)) / 16.7); beatT = now; if(beat < .01) beat = 0;
+      document.documentElement.style.setProperty('--beat', beat.toFixed(3));
+    }
     function audioLevels(n, t){
       var raw = [], amp = 0;
       if(analyser){
@@ -4055,7 +4087,7 @@
       if(audio) audio.pause();
       if(ui) ui.results.hidden = true;
       player.classList.remove('open');
-      cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = []; shown = []; runMax = .3; runMin = 0;
+      cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--beat', 0); beat = 0; levels = []; shown = []; runMax = .3; runMin = 0;
       vctx.clearRect(0, 0, viz.width, viz.height); setTimeout(function(){ if(!playing) wctx.clearRect(0, 0, wave.width, wave.height); }, 1000);
       playing = false; bar.classList.remove('playing'); dayProg(nyNow()); albumCols = null; rest();
       bar.setAttribute('role', 'button'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('tabindex', '0'); bar.setAttribute('aria-label', 'Play music');
