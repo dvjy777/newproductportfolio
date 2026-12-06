@@ -341,6 +341,30 @@
   .menu-btn.quiet .dot.holding{ box-shadow:0 0 26px rgba(198,40,40,.45) !important; }
   .hold-hint[hidden]{ display:none !important; }
   @media (prefers-reduced-motion: reduce){ .lb-flow{ animation:none; } .live-bar{ transition:none; } }
+  /* ---- bar shapes to try (switch with ?forms): liquid, island, eq. Liquid and eq are drawn per frame as a clip-path in JS ---- */
+  /* island: on play the bar pulls in to a taller pill with the cover and controls always out, like a Dynamic Island */
+  .live-bar[data-form="island"]{ width:100%; margin-inline:auto;
+    transition:margin-top .9s cubic-bezier(.32,.72,0,1), height .6s cubic-bezier(.32,.72,0,1), width .6s cubic-bezier(.32,.72,0,1), border-radius .6s cubic-bezier(.32,.72,0,1); }
+  .live-bar[data-form="island"].playing{ width:min(620px, 100%); height:clamp(68px, 7vw, 80px); border-radius:40px; }
+  .live-bar[data-form="island"].playing .lb-deck{ padding:0 12px 0 14px; gap:10px; }
+  .live-bar[data-form="island"].playing :is(.lb-now, .lb-btns, .lb-s, .lb-end){ opacity:1; pointer-events:auto; transform:none; transition-delay:.18s; }
+  .live-bar[data-form="island"].playing .lb-song{ opacity:0; }
+  .live-bar[data-form="island"].playing .lb-cov{ width:clamp(42px, 4.4vw, 52px); height:clamp(42px, 4.4vw, 52px); border-radius:12px; }
+  .live-bar[data-form="island"].playing .lb-info b{ font-size:14px; }
+  .live-bar[data-form="island"].playing .lb-prog{ left:30px; right:30px; bottom:7px; }
+  /* eq, while split: each column is filled with the cover's colors, and the song label steps aside */
+  .live-bar.eq-split .lb-flow{ opacity:1; transition:opacity .4s ease; }
+  .live-bar.eq-split .lb-viz, .live-bar.eq-split .lb-song{ opacity:0; }
+  /* liquid: the bar keeps more of its color so the moving outline reads against the wave */
+  .live-bar[data-form="liquid"].playing{ background:rgb(12 13 18 / .75); }
+  .live-bar[data-form="liquid"].playing .lb-flow{ opacity:.6; }
+  /* the switcher, only with ?forms */
+  .form-pick{ position:fixed; z-index:60; left:50%; bottom:20px; transform:translateX(-50%); display:flex; gap:2px; padding:4px; border-radius:999px;
+    background:rgb(20 22 28 / .85); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:0 10px 30px -10px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .1);
+    font:500 12px/1 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; color:#fff; }
+  .form-pick span{ padding:8px 10px 8px 12px; opacity:.6; }
+  .form-pick button{ border:0; background:none; color:inherit; font:inherit; padding:8px 12px; border-radius:999px; cursor:pointer; }
+  .form-pick button[aria-pressed="true"]{ background:#fff; color:#000; }
   .side-nav{ display:flex; gap:22px; max-width:920px; margin:4px auto 0; }
   .side-nav a{
     position:relative; font-size:15px; line-height:1; text-decoration:none;
@@ -3946,7 +3970,61 @@
       wrap.style.setProperty('--bar-c', (bar.offsetTop + bar.offsetHeight / 2) + 'px');   // the bar moves while it makes room
       drawViz(performance.now() / 1000);
       meterRaf = requestAnimationFrame(meter);
+      if(!shapeRaf) shapeRaf = requestAnimationFrame(shape);
     }
+    // ---- bar shapes (switch with ?forms). liquid: the outline wobbles, the bass moving the left side and the highs the right.
+    // eq: the bar splits into 12 columns that bounce with the music, and flows back into one bar on hover or when it stops ----
+    var shapeRaf = 0, merge = 1, wob = [0, 0];
+    function band(a, b){ var n = levels.length; if(!n) return 0; var i0 = Math.floor(a * n), i1 = Math.max(i0 + 1, Math.floor(b * n)), s = 0; for(var i = i0; i < i1; i++) s += levels[i] || 0; return s / (i1 - i0); }
+    function rr(x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); return 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w) + ' ' + (y + r) + 'V' + (y + h - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w - r) + ' ' + (y + h) + 'H' + (x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + h - r) + 'V' + (y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + 'Z'; }
+    function shape(){
+      shapeRaf = 0;
+      var form = bar.dataset.form, w = bar.offsetWidth, h = bar.offsetHeight, t = performance.now() / 1000, on = playing && audio && !audio.paused;
+      if(form === 'eq'){
+        var open = playing && !bar.matches(':hover, :has(:focus-visible), .show-ctl, .searching');
+        merge += ((open ? 0 : 1) - merge) * .12; bar.classList.toggle('eq-split', merge < .6);
+        if(merge > .995 && !open){ merge = 1; bar.style.clipPath = ''; bar.classList.remove('eq-split'); if(!playing) return; }
+        else {
+          var N = 12, gap = 7 * (1 - merge), cw = (w - gap * (N - 1)) / N, d = '';
+          for(var k = 0; k < N; k++){
+            var lv = on ? Math.max(0, Math.min(1, (band(k / N, (k + 1) / N) - .12) * 2)) : .25, ch = h * (.3 + .7 * lv), hh = ch + (h - ch) * merge;
+            d += rr(k * (cw + gap), (h - hh) / 2, cw + (k < N - 1 ? gap * merge * 1.01 : 0), hh, Math.min(cw / 2, 14 - 6 * (1 - merge)));
+          }
+          bar.style.clipPath = "path('" + d + "')";
+        }
+      } else if(form === 'liquid'){
+        if(!playing){ bar.style.clipPath = ''; return; }
+        var lo = on ? band(0, .25) : 0, hi = on ? band(.5, 1) : 0;
+        wob[0] += (lo - wob[0]) * .15; wob[1] += (hi - wob[1]) * .15;
+        var r = 14, inset = 7, steps = 48, top = [], bot = [];
+        for(var i = 0; i <= steps; i++){
+          var x = r + (w - 2 * r) * i / steps, f = i / steps, a = 1.5 + 6 * (wob[0] * (1 - f) + wob[1] * f);
+          var n1 = Math.sin(f * 9 + t * 2.1) * .6 + Math.sin(f * 17 - t * 3.3) * .4, n2 = Math.sin(f * 11 - t * 1.7) * .6 + Math.sin(f * 15 + t * 2.7) * .4;
+          top.push(x.toFixed(1) + ' ' + (inset - a * n1 * .9 - 0).toFixed(1)); bot.push(x.toFixed(1) + ' ' + (h - inset + a * n2 * .9).toFixed(1));
+        }
+        var y0 = inset, y1 = h - inset;
+        var p = 'M' + top[0] + ' L' + top.slice(1).join(' L') + ' Q' + w + ' ' + y0 + ' ' + w + ' ' + (y0 + r) + ' V' + (y1 - r) + ' Q' + w + ' ' + y1 + ' ' + bot[steps] +
+          ' L' + bot.slice(0, steps).reverse().join(' L') + ' Q0 ' + y1 + ' 0 ' + (y1 - r) + ' V' + (y0 + r) + ' Q0 ' + y0 + ' ' + top[0] + 'Z';
+        bar.style.clipPath = "path('" + p + "')";
+      } else { bar.style.clipPath = ''; return; }
+      shapeRaf = requestAnimationFrame(shape);
+    }
+    // the switcher: only with ?forms in the address (it sticks for the visit); everyone else keeps the current bar
+    (function(){
+      var on = /[?&]forms\b/.test(location.search) || sessionStorage.getItem('lbForms');
+      if(!on) return;
+      sessionStorage.setItem('lbForms', '1');
+      var cur = sessionStorage.getItem('lbForm') || '', el = document.createElement('div');
+      el.className = 'form-pick'; el.innerHTML = '<span>Bar shape</span>';
+      [['', 'Now'], ['liquid', 'Liquid'], ['island', 'Island'], ['eq', 'EQ']].forEach(function(o){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.dataset.v = o[0];
+        b.addEventListener('click', function(){ set(o[0]); }); el.appendChild(b);
+      });
+      function set(v){ cur = v; bar.classList.remove('eq-split'); sessionStorage.setItem('lbForm', v); if(v) bar.dataset.form = v; else delete bar.dataset.form; bar.style.clipPath = ''; merge = 1;
+        Array.prototype.forEach.call(el.querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); });
+        if(playing && !shapeRaf) shapeRaf = requestAnimationFrame(shape); }
+      document.body.appendChild(el); set(cur);
+    })();
     // the bars: the real spectrum from 50 Hz to 10 kHz on a log scale, with a slow, low breath underneath
     // while the music is paused
     var freq = null, timeBuf = null;
@@ -4016,7 +4094,7 @@
       wctx.setTransform(dpr, 0, 0, dpr, 0, 0); wctx.clearRect(0, 0, W, H); wctx.globalCompositeOperation = 'source-over'; wctx.fillStyle = '#fff';
       for(var k = 0; k < n; k++){
         var lv = Math.min(1, shown[k] || 0); if(lv < .02) continue;
-        var x = k * (bw + gap) + gap / 2, up = lv * UP, dn = lv * DOWN, r = Math.min(bw / 2, 3);
+        var x = k * (bw + gap) + gap / 2, up = lv * UP, dn = lv * DOWN, r = Math.max(0, Math.min(bw / 2, 3));
         // one column from its tip above, straight through behind the glass, to the tip of its reflection below
         wctx.beginPath(); if(wctx.roundRect) wctx.roundRect(x, top - up, bw, up + (bot - top) + dn, r); else wctx.rect(x, top - up, bw, up + (bot - top) + dn);
         wctx.fill();
@@ -4058,6 +4136,7 @@
       cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = []; shown = []; runMax = .3; runMin = 0;
       vctx.clearRect(0, 0, viz.width, viz.height); setTimeout(function(){ if(!playing) wctx.clearRect(0, 0, wave.width, wave.height); }, 1000);
       playing = false; bar.classList.remove('playing'); dayProg(nyNow()); albumCols = null; rest();
+      if(!shapeRaf) shapeRaf = requestAnimationFrame(shape);
       bar.setAttribute('role', 'button'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('tabindex', '0'); bar.setAttribute('aria-label', 'Play music');
       if(deck){ Array.prototype.forEach.call(deck.querySelectorAll('input, button, a'), function(el){ el.setAttribute('tabindex', '-1'); }); closeSearch(true); bar.classList.remove('show-ctl'); }
       document.body.classList.remove('listening'); ctrlT.textContent = 'Listen';
