@@ -153,15 +153,6 @@
   .lb-player{ max-height:0; opacity:0; overflow:hidden; transform:translateY(-6px);
     transition:max-height .5s cubic-bezier(.2,.7,.2,1), opacity .35s ease, transform .5s cubic-bezier(.2,.7,.2,1), margin .5s ease; }
   .lb-player.open{ max-height:460px; opacity:1; transform:none; margin-top:12px; overflow:visible; }
-  /* the music player: search on top, then the song that's playing with its controls and a progress line */
-  .lb-mp{ font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif; position:relative; width:min(360px, 100%); margin:0 auto; padding:12px; border-radius:16px;
-    background:color-mix(in srgb, var(--surface) 82%, transparent); border:1px solid var(--border);
-    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 14px 40px -18px rgba(0,0,0,.6); }
-  .lb-search{ display:flex; align-items:center; gap:8px; padding:0 10px; height:34px; border-radius:10px; background:color-mix(in srgb, var(--text) 7%, transparent); }
-  .lb-search svg{ width:14px; height:14px; flex:none; color:var(--text-muted); }
-  .lb-search input{ flex:1; min-width:0; border:0; outline:0; background:none; color:var(--text); font:inherit; font-size:13px; }
-  .lb-search input::placeholder{ color:var(--text-muted); }
-  .lb-search:focus-within{ box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
   .lb-results{ list-style:none; margin:6px 0 0; padding:4px; position:absolute; left:12px; right:12px; top:52px; z-index:5; max-height:286px; overflow:auto;
     background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 18px 40px -12px rgba(0,0,0,.55); }
   .lb-results[hidden]{ display:none; }
@@ -172,29 +163,51 @@
   .lb-results span{ display:block; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lb-results .lb-r-tx{ min-width:0; }
   .lb-results .lb-note{ padding:10px; font-size:12px; color:var(--text-muted); }
-  .lb-now{ display:grid; grid-template-columns:56px 1fr; align-items:center; gap:12px; margin-top:12px; }
-  .lb-art{ width:56px; height:56px; border-radius:10px; object-fit:cover; background:color-mix(in srgb, var(--text) 10%, transparent); }
+  /* while it plays, the bar itself becomes the player: search on the left, the controls on the right,
+     the song's progress along the bottom; under it, only the cover and the song */
+  .lb-deck{ position:absolute; inset:0; z-index:3; display:flex; align-items:center; gap:10px; padding:0 8px 0 10px;
+    font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    text-transform:none; letter-spacing:0; font-weight:400; opacity:0; pointer-events:none; transition:opacity .35s ease; }
+  .live-bar.playing .lb-deck{ opacity:1; pointer-events:auto; }
+  .live-bar.playing .lb-left, .live-bar.playing .lb-mid, .live-bar.playing .lb-right, .live-bar.playing .lb-ctrl{ opacity:0 !important; pointer-events:none; }
+  .live-bar.playing{ cursor:default; height:clamp(48px, 4.6vw, 58px); }
+  .lb-q{ flex:1; min-width:0; display:flex; align-items:center; gap:8px; height:36px; padding:0 12px; border-radius:999px; cursor:text;
+    background:rgba(0,0,0,.28); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); transition:background .2s ease, box-shadow .2s ease; }
+  .lb-q:hover{ background:rgba(0,0,0,.34); }
+  .lb-q:focus-within{ background:rgba(0,0,0,.42); box-shadow:0 0 0 1.5px rgba(255,255,255,.6); }
+  .lb-q svg{ width:14px; height:14px; flex:none; color:rgba(255,255,255,.85); }
+  .lb-q input{ flex:1; min-width:0; border:0; outline:0; background:none; color:#fff; font:inherit; font-size:14px; -webkit-appearance:none; appearance:none; }
+  .lb-q input::placeholder{ color:rgba(255,255,255,.75); }
+  .lb-q input::-webkit-search-cancel-button{ -webkit-appearance:none; }
+  .lb-btns{ display:flex; align-items:center; gap:2px; flex:none; padding:2px; border-radius:999px; background:rgba(0,0,0,.28); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .lb-btns button{ width:32px; height:32px; border-radius:50%; border:0; padding:0; background:none; color:#fff; display:grid; place-items:center; cursor:pointer;
+    transition:background .2s ease, transform .2s ease; }
+  .lb-btns button:hover{ background:rgba(255,255,255,.14); }
+  .lb-btns button:focus-visible{ outline:2px solid #fff; outline-offset:1px; }
+  .lb-btns .lb-pp{ width:32px; height:32px; margin:0 2px; background:#fff; color:#000; }
+  .lb-btns .lb-pp:hover{ background:#fff; transform:scale(1.06); }
+  .lb-btns svg{ width:14px; height:14px; }
+  .lb-btns .lb-x{ opacity:.85; }
+  .live-bar.playing .lb-prog i{ transition:width .25s linear; }
+  /* the song: cover, title, artist, and the Apple Music link (the credit Apple asks for) */
+  .lb-player{ position:relative; }
+  .lb-now{ display:flex; align-items:center; gap:12px; width:fit-content; max-width:100%; margin:0 auto; padding:8px 18px 8px 8px; border-radius:14px;
+    font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background:color-mix(in srgb, var(--surface) 78%, transparent); border:1px solid var(--border);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 14px 40px -18px rgba(0,0,0,.6); }
+  .lb-art{ width:52px; height:52px; border-radius:8px; flex:none; object-fit:cover; background:color-mix(in srgb, var(--text) 10%, transparent); }
   .lb-meta{ min-width:0; }
   .lb-meta b{ display:block; font-size:15px; font-weight:600; letter-spacing:-.01em; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .lb-meta span{ display:block; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .lb-meta a{ display:inline-block; margin-top:3px; font-size:11px; font-weight:500; color:var(--accent); text-decoration:none; }
+  .lb-meta span{ display:block; font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-meta a{ display:inline-block; margin-top:2px; font-size:11px; font-weight:500; color:var(--accent); text-decoration:none; }
   .lb-meta a:hover{ text-decoration:underline; }
-  .lb-ctl{ display:flex; align-items:center; justify-content:center; gap:22px; margin-top:6px; }
-  .lb-ctl button{ width:32px; height:32px; border-radius:50%; border:0; background:none; color:var(--text); display:grid; place-items:center; cursor:pointer; padding:0; transition:background .2s ease, transform .2s ease; }
-  .lb-ctl button:hover{ background:color-mix(in srgb, var(--text) 9%, transparent); }
-  .lb-ctl button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
-  .lb-ctl .lb-pp{ width:38px; height:38px; background:var(--text); color:var(--bg); }
-  .lb-ctl .lb-pp:hover{ background:var(--text); transform:scale(1.06); }
-  .lb-ctl svg{ width:14px; height:14px; }
-  .lb-time{ position:relative; height:3px; margin-top:12px; border-radius:2px; background:color-mix(in srgb, var(--text) 12%, transparent); overflow:hidden; }
-  .lb-time i{ position:absolute; left:0; top:0; bottom:0; width:0; background:var(--text); border-radius:2px; }
-  .lb-foot{ display:flex; justify-content:space-between; margin-top:6px; font-size:11px; font-variant-numeric:tabular-nums; color:var(--text-muted); }
+  .lb-player .lb-results{ left:0; right:auto; top:-6px; width:min(440px, 100%); font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
   /* the wave: the bar's spectrum grows out past its edges, tall above it with a short reflection below */
   .lb-wave{ position:absolute; z-index:-1; left:0; width:100%; top:var(--bar-c, 50%); height:var(--wave-h, 320px); transform:translateY(-50%);
     pointer-events:none; opacity:0; transition:opacity 1s ease; }
   body.listening:not(:has(#case-view.active)) .lb-wave{ opacity:1; }
   /* while it plays, the bar steps down to give the wave room above it */
-  .live-bar{ transition:margin-top .9s cubic-bezier(.32,.72,0,1); }
+  .live-bar{ transition:margin-top .9s cubic-bezier(.32,.72,0,1), height .4s ease; }
   body.listening:not(:has(#case-view.active)) .live-bar{ margin-top:clamp(96px, 13vw, 150px); }
   .lb-aura{ position:absolute; z-index:-1; top:var(--bar-c, 50%); left:var(--aura-l, 0px); width:var(--aura-w, 100%); height:min(560px, 70vh); overflow:hidden; transform:translateY(-50%) scaleY(.35);
     pointer-events:none; opacity:0; transition:opacity 1.6s ease, transform 1.8s cubic-bezier(.32,.72,0,1); }
@@ -3580,6 +3593,7 @@
       var mm = +new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', minute:'2-digit' }).format(d);
       return { h:h, m:mm, text:f.format(d) };
     }
+    function dayProg(n){ prog.style.width = ((n.h * 60 + n.m) / 1440 * 100).toFixed(2) + '%'; }   // how far through the day, like a song
     function timePalette(h){ var t = TIMES[TIMES.length - 1]; TIMES.forEach(function(x){ if(h >= x[0]) t = x; }); if(h < 5) t = TIMES[TIMES.length - 1]; return t; }
     function paint(c){ [document.documentElement].forEach(function(el){ el.style.setProperty('--lb1', c[0]); el.style.setProperty('--lb2', c[1]); el.style.setProperty('--lb3', c[2]); }); }
     var hovering = null, period = 'night';
@@ -3595,12 +3609,14 @@
       clearInterval(cycleTimer); var i = 0; fade(ms / 1000); paint(list[0]);
       if(cycleMotion && list.length > 1) cycleTimer = setInterval(function(){ i = (i + 1) % list.length; paint(list[i]); }, ms);
     }
+    var albumCols = null;
     function rest(){
       if(hovering) return;
+      if(albumCols){ clearInterval(cycleTimer); restKey = null; fade(2.4); paint(albumCols); return; }
       var n = nyNow(), t = timePalette(n.h);
       if(restKey !== t[1]){ restKey = t[1]; cycle(t[2].map(mono), 12000); }
       mid.textContent = n.text; right.textContent = t[1];
-      prog.style.width = ((n.h * 60 + n.m) / 1440 * 100).toFixed(2) + '%';   // how far through the day, like a song
+      if(!playing) dayProg(n);
       period = t[1];
     }
     // preview: a project's card tints the bar while hovered (mouse only; touch screens never send the leave event)
@@ -3614,8 +3630,8 @@
     rest(); setInterval(rest, 30000);
     // hovering the bar itself walks through every project's color, one at a time
     if(window.matchMedia && matchMedia('(hover: hover)').matches){
-      bar.addEventListener('mouseenter', function(){ hovering = 'bar'; restKey = null; cycle(Object.keys(COLORS).map(function(k){ return COLORS[k]; }), 4500); });
-      bar.addEventListener('mouseleave', function(){ hovering = null; fade(2); rest(); });
+      bar.addEventListener('mouseenter', function(){ if(albumCols) return; hovering = 'bar'; restKey = null; cycle(Object.keys(COLORS).map(function(k){ return COLORS[k]; }), 4500); });
+      bar.addEventListener('mouseleave', function(){ if(hovering !== 'bar') return; hovering = null; fade(2); rest(); });
     }
 
     // The soundtrack: Apple Music's 30-second song previews, played by this page itself, so the bar, glow and
@@ -3650,27 +3666,34 @@
       play:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/></svg>',
       pause:'<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3.2" y="2.5" width="2.6" height="9" rx=".8" fill="currentColor"/><rect x="8.2" y="2.5" width="2.6" height="9" rx=".8" fill="currentColor"/></svg>',
       prev:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11 3v8L5 7z" fill="currentColor"/><rect x="3" y="3" width="1.8" height="8" rx=".6" fill="currentColor"/></svg>',
-      next:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3v8l6-4z" fill="currentColor"/><rect x="9.2" y="3" width="1.8" height="8" rx=".6" fill="currentColor"/></svg>'
+      next:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3v8l6-4z" fill="currentColor"/><rect x="9.2" y="3" width="1.8" height="8" rx=".6" fill="currentColor"/></svg>',
+      close:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>'
     };
     var ui = null;
     function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+    var deck = null;
     function buildPlayer(){
       player.innerHTML =
-        '<div class="lb-mp">' +
-          '<label class="lb-search">' + ICON.search + '<input type="search" placeholder="Search a song…" aria-label="Search Apple Music for a song" autocomplete="off" spellcheck="false"></label>' +
-          '<ul class="lb-results" hidden></ul>' +
-          '<div class="lb-now"><img class="lb-art" alt=""><div class="lb-meta" aria-live="polite"><b>Loading…</b><span></span><a target="_blank" rel="noopener" hidden>Listen on Apple Music ↗</a></div></div>' +
-          '<div class="lb-time"><i></i></div><div class="lb-foot"><span class="lb-cur">0:00</span><span>Preview · Apple Music</span><span class="lb-dur">0:30</span></div>' +
-            '<div class="lb-ctl"><button type="button" class="lb-prev" aria-label="Previous song">' + ICON.prev + '</button>' +
-            '<button type="button" class="lb-pp" aria-label="Play">' + ICON.play + '</button>' +
-            '<button type="button" class="lb-next" aria-label="Next song">' + ICON.next + '</button></div>' +
-        '</div>';
-      ui = { input:player.querySelector('input'), results:player.querySelector('.lb-results'), art:player.querySelector('.lb-art'),
+        '<ul class="lb-results" hidden></ul>' +
+        '<div class="lb-now"><img class="lb-art" alt=""><div class="lb-meta" aria-live="polite"><b>Loading…</b><span></span><a target="_blank" rel="noopener" hidden>Apple Music ↗</a></div></div>';
+      deck = document.createElement('div'); deck.className = 'lb-deck';
+      deck.innerHTML =
+        '<label class="lb-q">' + ICON.search + '<input type="search" placeholder="Search a song" aria-label="Search Apple Music for a song" autocomplete="off" spellcheck="false" tabindex="-1"></label>' +
+        '<div class="lb-btns"><button type="button" class="lb-prev" aria-label="Previous song" tabindex="-1">' + ICON.prev + '</button>' +
+          '<button type="button" class="lb-pp" aria-label="Play" tabindex="-1">' + ICON.play + '</button>' +
+          '<button type="button" class="lb-next" aria-label="Next song" tabindex="-1">' + ICON.next + '</button>' +
+          '<button type="button" class="lb-x" aria-label="Stop the music" tabindex="-1">' + ICON.close + '</button></div>';
+      bar.appendChild(deck);
+      // clicks and keys inside the bar's player stay there (the bar's own click starts the music)
+      deck.addEventListener('click', function(e){ e.stopPropagation(); });
+      deck.addEventListener('keydown', function(e){ e.stopPropagation(); });
+      ui = { input:deck.querySelector('input'), results:player.querySelector('.lb-results'), art:player.querySelector('.lb-art'),
         title:player.querySelector('.lb-meta b'), artist:player.querySelector('.lb-meta span'), link:player.querySelector('.lb-meta a'),
-        pp:player.querySelector('.lb-pp'), fill:player.querySelector('.lb-time i'), cur:player.querySelector('.lb-cur'), dur:player.querySelector('.lb-dur') };
+        pp:deck.querySelector('.lb-pp') };
+      deck.querySelector('.lb-x').addEventListener('click', function(){ stop(); bar.focus(); });
       ui.pp.addEventListener('click', function(){ if(!current) return; audio.paused ? audio.play() : audio.pause(); });
-      player.querySelector('.lb-prev').addEventListener('click', function(){ step(-1); });
-      player.querySelector('.lb-next').addEventListener('click', function(){ step(1); });
+      deck.querySelector('.lb-prev').addEventListener('click', function(){ step(-1); });
+      deck.querySelector('.lb-next').addEventListener('click', function(){ step(1); });
       // search: waits until you pause typing, then asks Apple Music
       var t = null, seq = 0;
       ui.input.addEventListener('input', function(){
@@ -3680,6 +3703,7 @@
       });
       ui.input.addEventListener('keydown', function(e){
         if(e.key === 'Escape'){ ui.results.hidden = true; ui.input.blur(); }
+        if(e.key === 'Enter'){ var f0 = ui.results.querySelector('button'); if(f0 && !ui.results.hidden){ e.preventDefault(); f0.click(); } }
         if(e.key === 'ArrowDown'){ var f = ui.results.querySelector('button'); if(f){ e.preventDefault(); f.focus(); } }
       });
       ui.results.addEventListener('keydown', function(e){
@@ -3689,7 +3713,7 @@
         if(e.key === 'ArrowUp'){ e.preventDefault(); (li.previousElementSibling ? li.previousElementSibling.querySelector('button') : ui.input).focus(); }
         if(e.key === 'Escape'){ ui.results.hidden = true; ui.input.focus(); }
       });
-      document.addEventListener('click', function(e){ if(ui && !player.contains(e.target)) ui.results.hidden = true; });
+      document.addEventListener('click', function(e){ if(ui && !player.contains(e.target) && !deck.contains(e.target)) ui.results.hidden = true; });
       function search(q, my){
         fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&entity=song&limit=25&country=us')
           .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
@@ -3714,14 +3738,48 @@
       audio = new Audio(); audio.crossOrigin = 'anonymous'; audio.preload = 'auto';
       audio.addEventListener('play', setPP); audio.addEventListener('pause', setPP);
       audio.addEventListener('ended', function(){ step(1); });
-      audio.addEventListener('timeupdate', function(){ if(!ui) return; var d = audio.duration || 30; ui.fill.style.width = (audio.currentTime / d * 100) + '%'; ui.cur.textContent = fmt(audio.currentTime); ui.dur.textContent = fmt(d); });
+      audio.addEventListener('timeupdate', function(){ if(!playing) return; var d = audio.duration || 30; prog.style.width = (audio.currentTime / d * 100) + '%'; });
       var AC = window.AudioContext || window.webkitAudioContext;
       if(AC){ ac = new AC(); analyser = ac.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .8;
         ac.createMediaElementSource(audio).connect(analyser); analyser.connect(ac.destination); }
     }
+    // the cover's colors: the main one, then the next two that differ clearly from it, lifted a little if
+    // they're too dark to glow on the black bar
+    function coverColors(url){
+      return new Promise(function(res){
+        var img = new Image(); img.crossOrigin = 'anonymous';
+        img.onerror = function(){ res(null); };
+        img.onload = function(){
+          try{
+            var S = 32, c = document.createElement('canvas'); c.width = c.height = S;
+            var x = c.getContext('2d', { willReadFrequently:true }); x.drawImage(img, 0, 0, S, S);
+            var d = x.getImageData(0, 0, S, S).data, bins = {};
+            for(var i = 0; i < d.length; i += 4){
+              var R = d[i], G = d[i+1], B = d[i+2], mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 510;
+              var sat = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255));
+              var k = (R >> 5) + ',' + (G >> 5) + ',' + (B >> 5), o = bins[k] || (bins[k] = { n:0, r:0, g:0, b:0, w:0 });
+              o.n++; o.r += R; o.g += G; o.b += B; o.w += .2 + sat * (l > .08 && l < .94 ? 1 : .15);   // colorful pixels count more than greys
+            }
+            var list = Object.keys(bins).map(function(k){ var o = bins[k]; return { c:[o.r / o.n, o.g / o.n, o.b / o.n], s:o.w }; })
+              .sort(function(a, b){ return b.s - a.s; });
+            function dist(a, b){ return Math.sqrt(Math.pow(a[0]-b[0], 2) + Math.pow(a[1]-b[1], 2) + Math.pow(a[2]-b[2], 2)); }
+            var picks = [];
+            list.forEach(function(e){ if(picks.length < 3 && picks.every(function(p){ return dist(p, e.c) > 64; })) picks.push(e.c); });
+            if(!picks.length) return res(null);
+            while(picks.length < 3) picks.push(picks[0]);
+            res(picks.map(function(p){
+              var h = '#' + p.map(function(v){ return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''), l = (Math.max.apply(0, p) + Math.min.apply(0, p)) / 510;
+              return l < .32 ? mixHex(h, '#ffffff', Math.min(.5, (.32 - l) * 1.4)) : h;
+            }));
+          } catch(e){ res(null); }
+        };
+        img.src = url;
+      });
+    }
     function setTrack(tr, autoplay){
       if(!tr) return; current = tr;
-      if(ui){ ui.art.src = tr.art; ui.title.textContent = tr.name; ui.artist.textContent = tr.artist; ui.link.href = tr.link; ui.link.hidden = !tr.link; ui.fill.style.width = '0%'; ui.cur.textContent = '0:00'; }
+      coverColors(tr.art).then(function(c){ if(!c || current !== tr || !playing) return; albumCols = [c[1], c[0], c[2]]; rest(); });   // the main color sits in the middle, where the light is brightest
+      if(ui){ ui.art.src = tr.art; ui.title.textContent = tr.name; ui.artist.textContent = tr.artist; ui.link.href = tr.link; ui.link.hidden = !tr.link; ui.art.alt = tr.name + ' cover'; } if(playing) prog.style.width = '0%';
       ensureAudio(); audio.src = tr.preview;
       if(autoplay){ if(ac && ac.state === 'suspended') ac.resume(); var pr = audio.play(); if(pr && pr.catch) pr.catch(function(){ setPP(); }); }
       setPP();
@@ -3807,7 +3865,11 @@
       if(!ui) buildPlayer();
       ensureAudio(); if(ac && ac.state === 'suspended') ac.resume();
       player.classList.add('open');
-      playing = true; bar.classList.add('playing'); bar.setAttribute('aria-pressed', 'true'); bar.setAttribute('aria-label', 'Stop the music and close the player');
+      playing = true; bar.classList.add('playing'); prog.style.width = '0%';
+      if(hovering === 'bar') hovering = null;   // the song's colors take over from the hover walk
+      // the bar now holds a search box and buttons, so it stops being one big button
+      bar.setAttribute('role', 'group'); bar.removeAttribute('aria-pressed'); bar.removeAttribute('tabindex'); bar.setAttribute('aria-label', 'Music player');
+      Array.prototype.forEach.call(deck.querySelectorAll('input, button'), function(el){ el.removeAttribute('tabindex'); });
       document.body.classList.add('listening'); ctrlT.textContent = 'Close';
       fitAura(); energy = 0; cancelAnimationFrame(meterRaf); if(motionOk) meter();
       if(current){ var pr = audio.play(); if(pr && pr.catch) pr.catch(function(){}); return; }
@@ -3821,13 +3883,16 @@
       player.classList.remove('open');
       cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = [];
       vctx.clearRect(0, 0, viz.width, viz.height); setTimeout(function(){ if(!playing) wctx.clearRect(0, 0, wave.width, wave.height); }, 1000);
-      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Play music');
+      playing = false; bar.classList.remove('playing'); dayProg(nyNow()); albumCols = null; rest();
+      bar.setAttribute('role', 'button'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('tabindex', '0'); bar.setAttribute('aria-label', 'Play music');
+      if(deck){ Array.prototype.forEach.call(deck.querySelectorAll('input, button'), function(el){ el.setAttribute('tabindex', '-1'); }); ui.input.value = ''; }
       document.body.classList.remove('listening'); ctrlT.textContent = 'Listen';
     }
     ctrlT.textContent = 'Listen';
-    function toggle(){ playing ? stop() : play(); }
+    // while it plays, a click on the bar goes to the search box; the × stops the music
+    function toggle(){ playing ? ui.input.focus() : play(); }
     bar.addEventListener('click', toggle);
-    bar.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
+    bar.addEventListener('keydown', function(e){ if(!playing && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); play(); } });
   })();
 
   // Home cards as glass squircles. The outline is a superellipse (|x/a|^4 + |y/b|^4 = 1), and the artwork is
