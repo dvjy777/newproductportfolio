@@ -1719,7 +1719,7 @@
     <div class="lb-wrap">
       <div class="lb-aura" aria-hidden="true"><i></i></div>
       <canvas class="lb-wave" id="lbWave" aria-hidden="true"></canvas>
-    <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Open the Apple Music player for So Close (feat. Georgia Ku)">
+    <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Open the Apple Music player for New York by Addison Rae">
       <span class="lb-flow" aria-hidden="true"></span>
       <span class="lb-all" aria-hidden="true"></span>
       <canvas class="lb-viz" id="lbViz" aria-hidden="true"></canvas>
@@ -3575,7 +3575,7 @@
     // The soundtrack: an Apple Music embed that slides out under the bar. Apple's player has to be started
     // with its own play button, and its audio can't be read by the page, so the bars and glow follow an
     // imitation beat while the player is open.
-    var SONG = 'https://embed.music.apple.com/us/album/so-close-feat-georgia-ku/1581647342?i=1581648401&theme=dark';
+    var SONG = 'https://embed.music.apple.com/us/album/new-york/1809015416?i=1809015426&theme=dark';
     var player = document.getElementById('lbPlayer');
     var meterRaf = 0, playing = false, beatT0 = 0, lastBeat = -1, BPM = 120;
     var ctrlT = document.getElementById('lbCtrlT');
@@ -3648,7 +3648,7 @@
     function play(){
       if(!player.firstChild){
         var f = document.createElement('iframe');
-        f.src = SONG; f.title = 'Apple Music player: So Close (feat. Georgia Ku)';
+        f.src = SONG; f.title = 'Apple Music player: New York by Addison Rae';
         f.setAttribute('allow', 'autoplay *; encrypted-media *; clipboard-write');
         f.setAttribute('sandbox', 'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');
         f.addEventListener('load', function(){ f.classList.add('ready'); });
@@ -3665,7 +3665,7 @@
       setTimeout(function(){ if(!playing) player.innerHTML = ''; }, 500);
       cancelAnimationFrame(meterRaf); bar.style.setProperty('--amp', 0); document.documentElement.style.setProperty('--amp', 0); levels = [];
       vctx.clearRect(0, 0, viz.width, viz.height); setTimeout(function(){ if(!playing) wctx.clearRect(0, 0, wave.width, wave.height); }, 1000);
-      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Open the Apple Music player for So Close (feat. Georgia Ku)');
+      playing = false; bar.classList.remove('playing'); bar.setAttribute('aria-pressed', 'false'); bar.setAttribute('aria-label', 'Open the Apple Music player for New York by Addison Rae');
       document.body.classList.remove('listening'); ctrlT.textContent = 'Listen';
     }
     ctrlT.textContent = 'Listen';
