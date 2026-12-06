@@ -154,7 +154,7 @@
     transition:max-height .5s cubic-bezier(.2,.7,.2,1), opacity .35s ease, transform .5s cubic-bezier(.2,.7,.2,1), margin .5s ease; }
   .lb-player.open{ max-height:460px; opacity:1; transform:none; margin-top:12px; overflow:visible; }
   /* the music player: search on top, then the song that's playing with its controls and a progress line */
-  .lb-mp{ position:relative; width:min(360px, 100%); margin:0 auto; padding:12px; border-radius:16px;
+  .lb-mp{ font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif; position:relative; width:min(360px, 100%); margin:0 auto; padding:12px; border-radius:16px;
     background:color-mix(in srgb, var(--surface) 82%, transparent); border:1px solid var(--border);
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 14px 40px -18px rgba(0,0,0,.6); }
   .lb-search{ display:flex; align-items:center; gap:8px; padding:0 10px; height:34px; border-radius:10px; background:color-mix(in srgb, var(--text) 7%, transparent); }
@@ -172,14 +172,14 @@
   .lb-results span{ display:block; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lb-results .lb-r-tx{ min-width:0; }
   .lb-results .lb-note{ padding:10px; font-size:12px; color:var(--text-muted); }
-  .lb-now{ display:grid; grid-template-columns:56px 1fr auto; align-items:center; gap:12px; margin-top:12px; }
+  .lb-now{ display:grid; grid-template-columns:56px 1fr; align-items:center; gap:12px; margin-top:12px; }
   .lb-art{ width:56px; height:56px; border-radius:10px; object-fit:cover; background:color-mix(in srgb, var(--text) 10%, transparent); }
   .lb-meta{ min-width:0; }
-  .lb-meta b{ display:block; font-size:14px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-meta b{ display:block; font-size:15px; font-weight:600; letter-spacing:-.01em; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lb-meta span{ display:block; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .lb-meta a{ display:inline-block; margin-top:3px; font-family:'Geist Mono', monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); text-decoration:none; }
+  .lb-meta a{ display:inline-block; margin-top:3px; font-size:11px; font-weight:500; color:var(--accent); text-decoration:none; }
   .lb-meta a:hover{ text-decoration:underline; }
-  .lb-ctl{ display:flex; align-items:center; gap:4px; }
+  .lb-ctl{ display:flex; align-items:center; justify-content:center; gap:22px; margin-top:6px; }
   .lb-ctl button{ width:32px; height:32px; border-radius:50%; border:0; background:none; color:var(--text); display:grid; place-items:center; cursor:pointer; padding:0; transition:background .2s ease, transform .2s ease; }
   .lb-ctl button:hover{ background:color-mix(in srgb, var(--text) 9%, transparent); }
   .lb-ctl button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
@@ -188,7 +188,7 @@
   .lb-ctl svg{ width:14px; height:14px; }
   .lb-time{ position:relative; height:3px; margin-top:12px; border-radius:2px; background:color-mix(in srgb, var(--text) 12%, transparent); overflow:hidden; }
   .lb-time i{ position:absolute; left:0; top:0; bottom:0; width:0; background:var(--text); border-radius:2px; }
-  .lb-foot{ display:flex; justify-content:space-between; margin-top:6px; font-family:'Geist Mono', monospace; font-size:10px; letter-spacing:.06em; color:var(--text-muted); }
+  .lb-foot{ display:flex; justify-content:space-between; margin-top:6px; font-size:11px; font-variant-numeric:tabular-nums; color:var(--text-muted); }
   /* the wave: the bar's spectrum grows out past its edges, tall above it with a short reflection below */
   .lb-wave{ position:absolute; z-index:-1; left:0; width:100%; top:var(--bar-c, 50%); height:var(--wave-h, 320px); transform:translateY(-50%);
     pointer-events:none; opacity:0; transition:opacity 1s ease; }
@@ -3659,11 +3659,11 @@
         '<div class="lb-mp">' +
           '<label class="lb-search">' + ICON.search + '<input type="search" placeholder="Search a song…" aria-label="Search Apple Music for a song" autocomplete="off" spellcheck="false"></label>' +
           '<ul class="lb-results" hidden></ul>' +
-          '<div class="lb-now"><img class="lb-art" alt=""><div class="lb-meta" aria-live="polite"><b>Loading…</b><span></span><a target="_blank" rel="noopener" hidden>Listen on Apple Music ↗</a></div>' +
+          '<div class="lb-now"><img class="lb-art" alt=""><div class="lb-meta" aria-live="polite"><b>Loading…</b><span></span><a target="_blank" rel="noopener" hidden>Listen on Apple Music ↗</a></div></div>' +
+          '<div class="lb-time"><i></i></div><div class="lb-foot"><span class="lb-cur">0:00</span><span>Preview · Apple Music</span><span class="lb-dur">0:30</span></div>' +
             '<div class="lb-ctl"><button type="button" class="lb-prev" aria-label="Previous song">' + ICON.prev + '</button>' +
             '<button type="button" class="lb-pp" aria-label="Play">' + ICON.play + '</button>' +
-            '<button type="button" class="lb-next" aria-label="Next song">' + ICON.next + '</button></div></div>' +
-          '<div class="lb-time"><i></i></div><div class="lb-foot"><span class="lb-cur">0:00</span><span>Preview · Apple Music</span><span class="lb-dur">0:30</span></div>' +
+            '<button type="button" class="lb-next" aria-label="Next song">' + ICON.next + '</button></div>' +
         '</div>';
       ui = { input:player.querySelector('input'), results:player.querySelector('.lb-results'), art:player.querySelector('.lb-art'),
         title:player.querySelector('.lb-meta b'), artist:player.querySelector('.lb-meta span'), link:player.querySelector('.lb-meta a'),
