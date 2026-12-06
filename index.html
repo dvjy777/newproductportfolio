@@ -621,6 +621,7 @@
 
   /* ---------- timeline ---------- */
   .section{ padding:40px 0; border-top:1px solid var(--border); }
+  #work.section{ border-top:0; }   /* no divider between the music bar and Selected work */
   .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:22px; }
   .section-head h2{ font-family:'General Sans',sans-serif; font-weight:500; font-size:22px; }
 
@@ -1818,7 +1819,7 @@
     <div class="hero-row">
       <img class="hero-photo" src="images/headshot.jpg" alt="David Yang" width="112" height="112">
       <div class="hero-text">
-        <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who turns complex problems into simple solutions."><span class="hl on">I'm David, a product designer who turns complex problems into <span class="hint-anchor">simple solutions</span>.</span><span class="hl idle">I'm David, a product designer who <em>builds</em> AI and spatial experiences.</span></h1>
+        <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who turns complex problems into simple solutions."><span class="hl on">I'm David, a product designer who turns complex problems into <span class="hint-anchor">simple solutions</span>.</span><span class="hl idle">I'm David, a product designer who <em>builds</em> AI and spatial experiences.</span><span class="hl idle">I'm David, a product designer who brings <em>delight</em> to everyday products.</span></h1>
       </div>
     </div>
     <!-- the bar motif from the branding site: its colors follow the time in New York, shift to a project when you
@@ -4315,15 +4316,16 @@
     Array.prototype.forEach.call(heroLines, function(hl){ wordIndex = 0; split(hl); });
     // words both headlines start with stay in place during the swap, as long as they sit in the
     // same spot in both (narrow screens can wrap the two headlines differently)
-    window.heroMarkSame = function(){
-      var wordsA = heroLines[0].querySelectorAll('.w'), wordsB = heroLines[1].querySelectorAll('.w'), same = 0;
+    window.heroMarkSame = function(ia, ib){
+      ia = ia || 0; ib = ib == null ? 1 : ib;
+      var wordsA = heroLines[ia].querySelectorAll('.w'), wordsB = heroLines[ib].querySelectorAll('.w'), same = 0;
       Array.prototype.forEach.call(heroTitle.querySelectorAll('.w.same'), function(w){ w.classList.remove('same'); });
       while(same < wordsA.length && same < wordsB.length && wordsA[same].textContent === wordsB[same].textContent){
         var a = wordsA[same], b = wordsB[same];   // layout positions, ignoring the drift-in animation
         if(Math.abs(a.offsetLeft - b.offsetLeft) > 1 || Math.abs(a.offsetTop - b.offsetTop) > 1) break;
         wordsA[same].classList.add('same'); wordsB[same].classList.add('same'); same++;
       }
-      Array.prototype.forEach.call(heroLines, function(hl){ hl.style.setProperty('--s', same); });
+      heroLines[ia].style.setProperty('--s', same); heroLines[ib].style.setProperty('--s', same);
     };
     window.heroMarkSame();
     heroTitle.classList.add('split');
@@ -4338,7 +4340,7 @@
     anchor.appendChild(i ? workHint.cloneNode(true) : workHint);
   });
 
-  // every few seconds the headline swaps with the other one; it waits while
+  // every few seconds the headline swaps to the next one; it waits while
   // you're pointing at it (so the "See selected works" shortcut stays put) or the tab is hidden
   (function(){
     var lines = heroTitle.querySelectorAll('.hl');
@@ -4348,8 +4350,9 @@
     heroTitle.addEventListener('mouseleave', function(){ hovering = false; });
     function swap(){
       if(hovering || document.hidden || heroTitle.querySelector('.work-hint:focus-visible')){ setTimeout(swap, 1200); return; }
-      if(window.heroMarkSame) window.heroMarkSame();
-      var from = lines[cur], to = lines[cur = 1 - cur];
+      var nxt = (cur + 1) % lines.length;
+      if(window.heroMarkSame) window.heroMarkSame(cur, nxt);
+      var from = lines[cur], to = lines[cur = nxt];
       from.classList.remove('on', 'swap'); from.classList.add('off');
       to.classList.remove('idle'); to.classList.add('on', 'swap');
       setTimeout(function(){ from.classList.remove('off'); from.classList.add('idle'); }, OUT);
