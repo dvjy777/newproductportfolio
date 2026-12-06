@@ -89,8 +89,8 @@
   @property --lbx2{ syntax:'<percentage>'; inherits:false; initial-value:50%; }
   @property --lbx3{ syntax:'<percentage>'; inherits:false; initial-value:70%; }
   .live-bar{ position:relative; height:clamp(36px,4.6vw,58px); margin-top:clamp(28px,4vw,44px); overflow:hidden; background:#000;
-    transition:--lb1 1.4s ease, --lb2 1.4s ease, --lb3 1.4s ease; }
-  .lb-flow, .lb-all{ position:absolute; inset:-40% -2%;
+    transition:--lb1 2.4s ease-in-out, --lb2 2.4s ease-in-out, --lb3 2.4s ease-in-out; }
+  .lb-flow{ position:absolute; inset:-40% -2%;
     -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
   .lb-flow{
     background:
@@ -105,13 +105,6 @@
     66%{ --lbx1:28%; --lbx2:58%; --lbx3:80%; }
     100%{ --lbx1:40%; --lbx2:52%; --lbx3:70%; }
   }
-  /* on hover: every project's color flowing past */
-  .lb-all{ opacity:0; transition:opacity .6s ease; filter:blur(8px) saturate(1.15);
-    background:linear-gradient(90deg, #d97757, #1d5fff, #e50914, #8a2a45, #c9a23a, #2a9d9a, #d97757, #1d5fff, #e50914, #8a2a45, #c9a23a, #2a9d9a, #d97757);
-    background-size:200% 100%; animation:lbAll 16s linear infinite; }
-  @keyframes lbAll{ from{ background-position:0% 50%; } to{ background-position:-200% 50%; } }
-  .live-bar:hover .lb-all{ opacity:1; }
-  .live-bar:hover .lb-flow{ opacity:0; }
   /* fine grain, so it reads as light rather than a flat digital gradient */
   .live-bar::after{ content:""; position:absolute; inset:0; pointer-events:none; opacity:.18; mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -202,7 +195,7 @@
   .menu-btn.quiet:hover .dot, .menu-btn.quiet:focus-visible .dot{ box-shadow:inset 0 -2px 4px rgba(0,10,60,.22), 0 8px 18px -6px rgba(29,95,255,.45); }
   .menu-btn.quiet .dot.holding{ box-shadow:0 0 26px rgba(198,40,40,.45) !important; }
   .hold-hint[hidden]{ display:none !important; }
-  @media (prefers-reduced-motion: reduce){ .lb-flow, .lb-all{ animation:none; } .live-bar{ transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .lb-flow{ animation:none; } .live-bar{ transition:none; } }
   .side-nav{ display:flex; gap:22px; max-width:920px; margin:4px auto 0; }
   .side-nav a{
     position:relative; font-size:15px; line-height:1; text-decoration:none;
@@ -1733,7 +1726,6 @@
       <canvas class="lb-wave" id="lbWave" aria-hidden="true"></canvas>
     <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Open the Apple Music player">
       <span class="lb-flow" aria-hidden="true"></span>
-      <span class="lb-all" aria-hidden="true"></span>
       <canvas class="lb-viz" id="lbViz" aria-hidden="true"></canvas>
       <span class="lb-left"><i class="lb-play" aria-hidden="true"></i><i class="lb-eq" aria-hidden="true"><b></b><b></b><b></b></i><span>NYC</span></span>
       <span class="lb-mid" id="lbMid"></span>
@@ -3567,22 +3559,39 @@
     function timePalette(h){ var t = TIMES[TIMES.length - 1]; TIMES.forEach(function(x){ if(h >= x[0]) t = x; }); if(h < 5) t = TIMES[TIMES.length - 1]; return t; }
     function paint(c){ [bar, document.documentElement].forEach(function(el){ el.style.setProperty('--lb1', c[0]); el.style.setProperty('--lb2', c[1]); el.style.setProperty('--lb3', c[2]); }); }
     var hovering = null, period = 'night';
+    // one color at a time: each color becomes a single-hue set (itself, a lighter and a deeper shade),
+    // and the bar drifts slowly from one color to the next
+    function mixHex(a, b, t){ var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), out = 0;
+      for(var sh = 16; sh >= 0; sh -= 8){ var ca = (pa >> sh) & 255, cb = (pb >> sh) & 255; out = (out << 8) | Math.round(ca + (cb - ca) * t); }
+      return '#' + ('000000' + out.toString(16)).slice(-6); }
+    function mono(c){ return [c, mixHex(c, '#ffffff', .38), mixHex(c, '#000000', .42)]; }
+    var cycleTimer = null, restKey = null, cycleMotion = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function cycle(list, ms){
+      clearInterval(cycleTimer); var i = 0; paint(list[0]);
+      if(cycleMotion && list.length > 1) cycleTimer = setInterval(function(){ i = (i + 1) % list.length; paint(list[i]); }, ms);
+    }
     function rest(){
       if(hovering) return;
       var n = nyNow(), t = timePalette(n.h);
-      paint(t[2]); mid.textContent = n.text; right.textContent = t[1];
+      if(restKey !== t[1]){ restKey = t[1]; cycle(t[2].map(mono), 9000); }
+      mid.textContent = n.text; right.textContent = t[1];
       prog.style.width = ((n.h * 60 + n.m) / 1440 * 100).toFixed(2) + '%';   // how far through the day, like a song
       period = t[1];
     }
     // preview: a project's card tints the bar while hovered (mouse only; touch screens never send the leave event)
     if(window.matchMedia && matchMedia('(hover: hover)').matches) document.querySelectorAll('.work-grid .card').forEach(function(card){
       var slug = (card.getAttribute('href') || '').replace('#work/', ''), p = projects.filter(function(x){ return x.slug === slug; })[0];
-      function on(){ if(!COLORS[slug]) return; hovering = slug; paint(COLORS[slug]); mid.textContent = (p ? (p.title.indexOf(p.company.replace(' x AStudio', '')) === 0 ? p.title : p.company.replace(' x AStudio', '') + ' · ' + p.title) : slug); }
+      function on(){ if(!COLORS[slug]) return; hovering = slug; clearInterval(cycleTimer); restKey = null; paint(COLORS[slug]); mid.textContent = (p ? (p.title.indexOf(p.company.replace(' x AStudio', '')) === 0 ? p.title : p.company.replace(' x AStudio', '') + ' · ' + p.title) : slug); }
       function off(){ hovering = null; rest(); }
       card.addEventListener('mouseenter', on); card.addEventListener('mouseleave', off);
       card.addEventListener('focus', on); card.addEventListener('blur', off);
     });
     rest(); setInterval(rest, 30000);
+    // hovering the bar itself walks through every project's color, one at a time
+    if(window.matchMedia && matchMedia('(hover: hover)').matches){
+      bar.addEventListener('mouseenter', function(){ hovering = 'bar'; restKey = null; cycle(Object.keys(COLORS).map(function(k){ return COLORS[k]; }), 2600); });
+      bar.addEventListener('mouseleave', function(){ hovering = null; rest(); });
+    }
 
     // The soundtrack: an Apple Music embed that slides out under the bar. Apple's player has to be started
     // with its own play button, and its audio can't be read by the page, so the bars and glow follow an
