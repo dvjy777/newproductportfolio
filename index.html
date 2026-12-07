@@ -4135,7 +4135,7 @@
     }
     // the sphere: the same levels as spikes standing out of one ring around a globe. The globe leans back and to
     // the side, spins slowly, and turns a little more as you scroll. Spikes on the far side go on a canvas behind the page, near ones on one in front.
-    var sphB = null, sphF = null, rgbCache = {}, rgbCtx = null;
+    var sphB = null, sphF = null, spinOff = 0, ringHit = [], rgbCache = {}, rgbCtx = null;
     function toRgb(c){
       if(rgbCache[c]) return rgbCache[c];
       if(!rgbCtx){ var cv = document.createElement('canvas'); cv.width = cv.height = 1; rgbCtx = cv.getContext('2d', { willReadFrequently:true }); }
@@ -4157,7 +4157,7 @@
       var bc = sphB.getContext('2d'), fc = sphF.getContext('2d');
       [bc, fc].forEach(function(c){ c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.lineCap = 'round'; });
       var t = performance.now() / 1000, R = Math.min(W, H * 1.3) * .4, cx = W / 2, cy = H / 2, D = R * 3.2;
-      var spin = t * .22 + (window.scrollY || 0) * .0025, tx = .42 + Math.sin(t * .13) * .06, tz = -.32;
+      var spin = t * .22 + (window.scrollY || 0) * .0025 + spinOff, tx = .42 + Math.sin(t * .13) * .06, tz = -.32;
       var cX = Math.cos(tx), sX = Math.sin(tx), cZ = Math.cos(tz), sZ = Math.sin(tz);
       function proj(x, y, z){
         var y1 = y * cX - z * sX, z1 = y * sX + z * cX;          // lean back
@@ -4165,33 +4165,31 @@
         var s = D / (D - z1); return [cx + x2 * s, cy + y2 * s, z1, s];
       }
       // one ring around the globe; the levels run bass to treble and back so both ends meet without a jump
-      var m = n * 2, ring = [], k;
+      var m = n * 2, ring = [], k; ringHit = [cx, cy];
       for(k = 0; k <= m; k++){
         var u = k / m, lon = u * Math.PI * 2 + spin, mi = u < .5 ? u * 2 : (1 - u) * 2;
         var lv = Math.min(1, shown[Math.min(n - 1, Math.floor(mi * (n - 1) + .5))] || 0);
         var nx = Math.cos(lon), nz = Math.sin(lon), len = R * (.015 + lv * .3);
+        var hA = proj(nx * R, 0, nz * R), hB = proj(nx * (R + len), 0, nz * (R + len)); ringHit.push(hA[0], hA[1], hB[0], hB[1]);
         ring.push({ A:proj(nx * R, 0, nz * R), B:proj(nx * (R + len), 0, nz * (R + len)), C:proj(nx * (R - len * .25), 0, nz * (R - len * .25)), lv:lv, col:mix(mi) });
       }
       // the ring itself, a thin line that is brighter on the near side
       for(k = 1; k <= m; k++){ var p0 = ring[k - 1], p1 = ring[k], fr = p1.A[2] > 0, c0 = fr ? fc : bc, dp = (p1.A[2] / R + 1) / 2;
         c0.strokeStyle = 'rgba(' + p1.col + ',' + (.12 + dp * .25) + ')'; c0.lineWidth = 1 + dp;
         c0.beginPath(); c0.moveTo(p0.A[0], p0.A[1]); c0.lineTo(p1.A[0], p1.A[1]); c0.stroke(); }
-      // each spike: a tapered blade from a wide base to a fine tip, fading out along its length, with a short
+      // each spike: a rounded bar standing out of the ring, fading a little toward its end, with a short
       // reflection pointing into the globe and a soft glowing bead at the tip
       for(k = 0; k < m; k++){
         var q = ring[k]; if(q.lv < .03) continue;
         var A = q.A, B = q.B, C = q.C, fr2 = A[2] > 0, ctx = fr2 ? fc : bc, depth = (A[2] / R + 1) / 2, col = q.col;
         var al = ((fr2 ? .6 : .35) + depth * .4) * Math.min(1, q.lv * 2);
-        var dx = B[0] - A[0], dy = B[1] - A[1], dl = Math.hypot(dx, dy) || 1, px = -dy / dl, py = dx / dl;
-        var wb = 4.5 * A[3], wt = .6 * A[3];
-        function blade(T, tw, a0){
+        var dx = B[0] - A[0], dy = B[1] - A[1], w = Math.max(1.5, 3.4 * A[3]);
+        function stick(T, a0, a1){
           var g = ctx.createLinearGradient(A[0], A[1], T[0], T[1]);
-          g.addColorStop(0, 'rgba(' + col + ',' + a0 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
-          ctx.fillStyle = g; ctx.beginPath();
-          ctx.moveTo(A[0] + px * wb / 2, A[1] + py * wb / 2); ctx.lineTo(T[0] + px * tw / 2, T[1] + py * tw / 2);
-          ctx.lineTo(T[0] - px * tw / 2, T[1] - py * tw / 2); ctx.lineTo(A[0] - px * wb / 2, A[1] - py * wb / 2); ctx.closePath(); ctx.fill();
+          g.addColorStop(0, 'rgba(' + col + ',' + a0 + ')'); g.addColorStop(1, 'rgba(' + col + ',' + a1 + ')');
+          ctx.strokeStyle = g; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(T[0], T[1]); ctx.stroke();
         }
-        blade(B, wt, al); blade(C, wt, al * .35);
+        stick(B, al, al * .45); stick(C, al * .3, 0);
         // the bead: a bright core in a soft halo, added on top so neighbours glow together
         var bx = A[0] + dx * .92, by = A[1] + dy * .92, hr = (3 + q.lv * 7) * A[3];
         ctx.globalCompositeOperation = 'lighter';
@@ -4202,6 +4200,44 @@
         ctx.globalCompositeOperation = 'source-over';
       }
     }
+    // the ring as a turntable: grab it and drag around the middle to scrub the song, clockwise forward and
+    // counterclockwise back, about 8 seconds per full turn. The ring follows your hand while you drag.
+    (function(){
+      var SEC = 8, drag = null, moved = false;
+      function live(){ return playing && audio && document.body.classList.contains('wave-sphere') && !document.querySelector('#case-view.active'); }
+      function near(x, y){
+        if(!live() || ringHit.length < 6) return false;
+        for(var i = 2; i < ringHit.length; i += 4){
+          var ax = ringHit[i], ay = ringHit[i + 1], bx = ringHit[i + 2], by = ringHit[i + 3], vx = bx - ax, vy = by - ay;
+          var l2 = vx * vx + vy * vy || 1, f = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / l2));
+          if(Math.hypot(ax + vx * f - x, ay + vy * f - y) < 16) return true;
+        }
+        return false;
+      }
+      function ang(x, y){ return Math.atan2(y - ringHit[1], x - ringHit[0]); }
+      function skip(t){ return t.closest && t.closest('#liveBar, .form-pick, .lb-mini'); }
+      function down(x, y, t){ if(skip(t) || !near(x, y)) return false; drag = { a:ang(x, y) }; moved = false; document.documentElement.style.cursor = 'grabbing'; return true; }
+      function move(x, y){
+        var a = ang(x, y), d = a - drag.a; if(d > Math.PI) d -= Math.PI * 2; if(d < -Math.PI) d += Math.PI * 2; drag.a = a;
+        if(Math.abs(d) > .002) moved = true;
+        spinOff -= d;
+        var dur = audio.duration || 30; audio.currentTime = Math.max(0, Math.min(dur - .25, audio.currentTime + d / (Math.PI * 2) * SEC));
+      }
+      function up(){ drag = null; document.documentElement.style.cursor = ''; }
+      window.addEventListener('pointerdown', function(e){ if(e.pointerType !== 'touch' && e.button === 0 && down(e.clientX, e.clientY, e.target)) e.preventDefault(); }, true);
+      window.addEventListener('pointermove', function(e){
+        if(e.pointerType === 'touch') return;
+        if(drag){ e.preventDefault(); move(e.clientX, e.clientY); return; }
+        var h = live() && !skip(e.target) && near(e.clientX, e.clientY); document.documentElement.style.cursor = h ? 'grab' : '';
+      }, true);
+      window.addEventListener('pointerup', function(e){ if(e.pointerType !== 'touch' && drag) up(); }, true);
+      // a drag shouldn't also count as a click on whatever is underneath
+      window.addEventListener('click', function(e){ if(moved){ moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
+      // touch: grabbing the ring holds the page still instead of scrolling it
+      window.addEventListener('touchstart', function(e){ var p = e.touches[0]; if(e.touches.length === 1 && down(p.clientX, p.clientY, e.target)) e.preventDefault(); }, { passive:false, capture:true });
+      window.addEventListener('touchmove', function(e){ if(drag){ e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive:false, capture:true });
+      window.addEventListener('touchend', function(){ if(drag) up(); }, true);
+    })();
     var motionOk = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     // clicking the bar opens the player and starts the music; clicking it again stops and closes it
     function play(){
