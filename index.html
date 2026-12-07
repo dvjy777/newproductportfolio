@@ -167,6 +167,8 @@
   .lb-results span{ display:block; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lb-results .lb-r-tx{ min-width:0; }
   .lb-results .lb-note{ padding:10px; font-size:12px; color:var(--text-muted); }
+  .lb-results .lb-pl-ic{ width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:6px; background:color-mix(in srgb, var(--text) 10%, transparent); }
+  .lb-results .lb-pl-ic svg{ width:13px; height:13px; }
   /* while it plays, the bar itself becomes the player: search on the left, the controls on the right,
      the song's progress along the bottom; under it, only the cover and the song */
   .lb-deck{ position:absolute; inset:0; z-index:3; display:flex; align-items:center; gap:8px; padding:0 8px;
@@ -3806,15 +3808,53 @@
 
     function trackFrom(r){ return { id:r.trackId, name:r.trackName, artist:r.artistName, preview:r.previewUrl, link:r.trackViewUrl,
       art:(r.artworkUrl100 || '').replace('100x100bb', '160x160bb'), explicit:r.trackExplicitness === 'explicit' }; }
-    function loadPlaylist(){
-      if(!loadingList) loadingList = fetch('https://itunes.apple.com/lookup?id=' + PLAYLIST.join(',') + '&entity=song&country=us')
-        .then(function(r){ return r.json(); })
-        .then(function(d){
-          var byId = {}; (d.results || []).forEach(function(r){ if(r.previewUrl) byId[r.trackId] = trackFrom(r); });
-          tracks = PLAYLIST.map(function(id){ return byId[id]; }).filter(Boolean);
-          return tracks;
+    // Apple song ids -> playable tracks, in the same order (looked up 150 at a time)
+    function lookupIds(ids){
+      var chunks = []; for(var i = 0; i < ids.length; i += 150) chunks.push(ids.slice(i, i + 150));
+      return Promise.all(chunks.map(function(c){
+        return fetch('https://itunes.apple.com/lookup?id=' + c.join(',') + '&entity=song&country=us').then(function(r){ return r.json(); });
+      })).then(function(all){
+        var byId = {}; all.forEach(function(d){ (d.results || []).forEach(function(r){ if(r.previewUrl) byId[r.trackId] = trackFrom(r); }); });
+        return ids.map(function(id){ return byId[id]; }).filter(Boolean);
+      });
+    }
+    // a visitor's own playlist: they paste a public Apple Music or Spotify playlist link into the search box,
+    // /api/playlist reads it, and it becomes the queue (remembered in this browser until they switch back)
+    var userList = null, PL_RE = /^(https?:\/\/)?(music\.apple\.com|embed\.music\.apple\.com|open\.spotify\.com)\/\S*playlist\/\S+/i;
+    function plSource(url){ return /spotify/i.test(url) ? 'Spotify' : 'Apple Music'; }
+    function fetchUserList(url){
+      return fetch('/api/playlist?url=' + encodeURIComponent(url)).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){
+          if(!r.ok || d.error) throw { code:d.error || 'unreadable', status:r.status };
+          if(d.source === 'apple') return lookupIds(d.ids || []).then(function(list){ return { name:d.name, tracks:list }; });
+          return { name:d.name, tracks:(d.tracks || []).map(function(t){
+            return { id:t.link, name:t.name, artist:t.artist, preview:t.preview, link:t.link, art:d.cover, needsArt:true };
+          }) };
         });
+      }).then(function(l){ if(!l.tracks.length) throw { code:'empty' }; return l; });
+    }
+    function defaultList(){ return lookupIds(PLAYLIST).then(function(list){ tracks = list; return list; }); }
+    function loadPlaylist(){
+      if(loadingList) return loadingList;
+      var saved = null; try{ saved = localStorage.getItem('lbPlaylist'); }catch(e){}
+      loadingList = !saved ? defaultList() : fetchUserList(saved).then(function(l){ userList = { url:saved, name:l.name }; tracks = l.tracks; return tracks; })
+        .catch(function(err){ if(err && err.status && err.status < 500){ try{ localStorage.removeItem('lbPlaylist'); }catch(e){} } userList = null; return defaultList(); });
       return loadingList;
+    }
+    var PL_MSG = { 'private':'That playlist is private. Make it public, then paste the link again.', 'not-found':'Couldn’t find that playlist. Check the link?',
+      'bad-link':'Paste a playlist link from Apple Music or Spotify.', 'empty':'None of those songs have previews to play, sorry.' };
+    function useUserList(url, results, close){
+      results.innerHTML = '<li class="lb-note">Loading your ' + plSource(url) + ' playlist…</li>'; results.hidden = false;
+      fetchUserList(url).then(function(l){
+        userList = { url:url, name:l.name }; try{ localStorage.setItem('lbPlaylist', url); }catch(e){}
+        tracks = l.tracks; songIdx = 0; loadingList = Promise.resolve(tracks); close(); setTrack(tracks[0], true);
+      }).catch(function(err){
+        results.innerHTML = '<li class="lb-note">' + esc(PL_MSG[err && err.code] || 'Couldn’t open that playlist right now. Try again in a minute.') + '</li>'; results.hidden = false;
+      });
+    }
+    function backToMine(close){
+      userList = null; try{ localStorage.removeItem('lbPlaylist'); }catch(e){}
+      loadingList = defaultList(); loadingList.then(function(list){ songIdx = 0; close(); if(list.length) setTrack(list[0], true); });
     }
 
     var ICON = {
@@ -3839,7 +3879,7 @@
           '<button type="button" class="lb-pp" aria-label="Play" tabindex="-1">' + ICON.play + '</button>' +
           '<button type="button" class="lb-next" aria-label="Next song" tabindex="-1">' + ICON.next + '</button></div>' +
         '<button type="button" class="lb-s" aria-label="Search a song" tabindex="-1">' + ICON.search + '</button>' +
-        '<label class="lb-q">' + ICON.search + '<input type="search" placeholder="Search a song" aria-label="Search Apple Music for a song" autocomplete="off" spellcheck="false" tabindex="-1">' +
+        '<label class="lb-q">' + ICON.search + '<input type="search" placeholder="Search a song or paste a playlist link" aria-label="Search Apple Music for a song, or paste an Apple Music or Spotify playlist link" autocomplete="off" spellcheck="false" tabindex="-1">' +
           '<button type="button" class="lb-qx" aria-label="Close search" tabindex="-1">' + ICON.close + '</button></label>' +
         '<div class="lb-end"><a class="lb-am" target="_blank" rel="noopener" aria-label="Listen on Apple Music" title="Listen on Apple Music" tabindex="-1">' + ICON.out + '</a>' +
           '<button type="button" class="lb-x" aria-label="Stop the music" tabindex="-1">' + ICON.close + '</button></div>';
@@ -3852,7 +3892,7 @@
             '<button type="button" class="lb-mini-pp" aria-label="Pause">' + ICON.pause + '</button>' +
             '<button type="button" class="lb-mini-next" aria-label="Next song">' + ICON.next + '</button></div>' +
           '<button type="button" class="lb-mini-s" aria-label="Search a song">' + ICON.search + '</button>' +
-          '<label class="lb-mini-q">' + ICON.search + '<input type="search" placeholder="Search a song" aria-label="Search Apple Music for a song" autocomplete="off" spellcheck="false">' +
+          '<label class="lb-mini-q">' + ICON.search + '<input type="search" placeholder="Search a song or paste a playlist link" aria-label="Search Apple Music for a song, or paste an Apple Music or Spotify playlist link" autocomplete="off" spellcheck="false">' +
             '<button type="button" class="lb-mini-qx" aria-label="Close search">' + ICON.close + '</button></label>' +
           '<div class="lb-mini-end"><a class="lb-mini-am" target="_blank" rel="noopener" aria-label="Listen on Apple Music" title="Listen on Apple Music">' + ICON.out + '</a>' +
             '<button type="button" class="lb-mini-x" aria-label="Stop the music">' + ICON.close + '</button></div>' +
@@ -3866,7 +3906,7 @@
       mini.querySelector('.lb-mini-x').addEventListener('click', function(){ stop(); });
       var mIn = mini.querySelector('.lb-mini-q input'), mRes = mini.querySelector('.lb-results');
       function closeMini(quiet){ mRes.hidden = true; mIn.value = ''; mini.classList.remove('searching'); if(!quiet && document.activeElement === mIn) mIn.blur(); }
-      mini.querySelector('.lb-mini-s').addEventListener('click', function(){ mini.classList.add('searching'); setTimeout(function(){ mIn.focus(); }, 30); });
+      mini.querySelector('.lb-mini-s').addEventListener('click', function(){ mini.classList.add('searching'); setTimeout(function(){ mIn.focus(); if(mIn.plBack) mIn.plBack(); }, 30); });
       mini.querySelector('.lb-mini-qx').addEventListener('click', function(e){ e.preventDefault(); closeMini(); });
       mIn.addEventListener('blur', function(){ setTimeout(function(){ if(!mini.contains(document.activeElement) && mRes.hidden) closeMini(true); }, 180); });
       wireSearch(mIn, mRes, closeMini, [mini]);
@@ -3892,14 +3932,30 @@
     // search: waits until you pause typing, then asks Apple Music (the bar and the mini player each have one)
     function wireSearch(input, results, close, inside){
       var t = null, seq = 0;
+      function plOffer(q){
+        results.innerHTML = '<li><button type="button" class="lb-pl"><i class="lb-pl-ic" aria-hidden="true">' + ICON.play + '</i><span class="lb-r-tx"><b>Play this playlist</b><span>' + plSource(q) + ' · 30-second previews</span></span></button></li>';
+        results.querySelector('button').addEventListener('click', function(){ useUserList(q, results, close); });
+        results.hidden = false;
+      }
+      function plBack(){
+        results.innerHTML = '<li class="lb-note">Playing your playlist: ' + esc(userList.name) + '</li>' +
+          '<li><button type="button" class="lb-pl"><i class="lb-pl-ic" aria-hidden="true">' + ICON.prev + '</i><span class="lb-r-tx"><b>Back to David’s playlist</b><span>Or paste another playlist link</span></span></button></li>';
+        results.querySelector('button').addEventListener('click', function(){ backToMine(close); });
+        results.hidden = false;
+      }
+      function maybeBack(){ if(userList && !input.value.trim()) plBack(); }
+      input.plBack = maybeBack;
+      input.addEventListener('focus', maybeBack); input.addEventListener('click', maybeBack);
       input.addEventListener('input', function(){
         clearTimeout(t); var q = input.value.trim();
+        if(PL_RE.test(q)){ seq++; plOffer(q); return; }
+        if(!q && userList){ plBack(); return; }
         if(q.length < 2){ results.hidden = true; return; }
         t = setTimeout(function(){ search(q, ++seq); }, 350);
       });
       input.addEventListener('keydown', function(e){
         if(e.key === 'Escape'){ close(); }
-        if(e.key === 'Enter'){ var f0 = results.querySelector('button'); if(f0 && !results.hidden){ e.preventDefault(); f0.click(); } }
+        if(e.key === 'Enter' && input.value.trim()){ var f0 = results.querySelector('button'); if(f0 && !results.hidden){ e.preventDefault(); f0.click(); } }
         if(e.key === 'ArrowDown'){ var f = results.querySelector('button'); if(f){ e.preventDefault(); f.focus(); } }
       });
       results.addEventListener('keydown', function(e){
@@ -3978,9 +4034,26 @@
       if(ui){ ui.title.textContent = tr.name; ui.artist.textContent = ' · ' + tr.artist; if(tr.link) ui.link.href = tr.link;
         deck.querySelector('.lb-cov').src = tr.art; deck.querySelector('.lb-info b').textContent = tr.name; deck.querySelector('.lb-info span').textContent = tr.artist;
         mini.querySelector('.lb-mini-cov').src = tr.art; mini.querySelector('.lb-mini-info b').textContent = tr.name; mini.querySelector('.lb-mini-info span').textContent = tr.artist; if(tr.link) mini.querySelector('.lb-mini-am').href = tr.link; } if(playing) prog.style.width = '0%';
+      var onSp = /spotify\.com/.test(tr.link || '');
+      [ui && ui.link, mini && mini.querySelector('.lb-mini-am')].forEach(function(a){ if(a){ a.setAttribute('aria-label', onSp ? 'Listen on Spotify' : 'Listen on Apple Music'); a.title = a.getAttribute('aria-label'); } });
+      if(tr.needsArt) betterArt(tr);
       ensureAudio(); audio.src = tr.preview;
       if(autoplay){ if(ac && ac.state === 'suspended') ac.resume(); var pr = audio.play(); if(pr && pr.catch) pr.catch(function(){ setPP(); }); }
       setPP();
+    }
+    function betterArt(tr){
+      tr.needsArt = false;
+      var first = String(tr.artist).split(',')[0].trim().toLowerCase();
+      fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(tr.name.replace(/\s*[\(\[].*$/, '') + ' ' + first) + '&media=music&entity=song&limit=5&country=us')
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var hit = (d.results || []).filter(function(r){ return r.artworkUrl100 && String(r.artistName).toLowerCase().indexOf(first) !== -1; })[0];
+          if(!hit) return;
+          tr.art = hit.artworkUrl100.replace('100x100bb', '160x160bb');
+          if(current !== tr || !ui) return;
+          deck.querySelector('.lb-cov').src = tr.art; mini.querySelector('.lb-mini-cov').src = tr.art;
+          coverColors(tr.art).then(function(c){ if(!c || current !== tr || !playing) return; albumCols = [c[1], c[0], c[2]]; rest(); });
+        }).catch(function(){});
     }
     function step(d){ if(!tracks.length) return; songIdx = (songIdx + d + tracks.length) % tracks.length; setTrack(tracks[songIdx], playing); }
 
@@ -4330,7 +4403,7 @@
         bar.classList.add('show-ctl'); clearTimeout(ctlTimer); ctlTimer = setTimeout(function(){ bar.classList.remove('show-ctl'); }, 4000); return; }
       openSearch();
     }
-    function openSearch(){ bar.classList.add('searching'); bar.classList.remove('show-ctl'); setTimeout(function(){ ui.input.focus(); }, 30); }
+    function openSearch(){ bar.classList.add('searching'); bar.classList.remove('show-ctl'); setTimeout(function(){ ui.input.focus(); if(ui.input.plBack) ui.input.plBack(); }, 30); }
     function closeSearch(quiet){ if(!ui) return; ui.results.hidden = true; ui.input.value = ''; bar.classList.remove('searching'); if(!quiet && document.activeElement === ui.input) ui.input.blur(); }
     bar.addEventListener('click', toggle);
     bar.addEventListener('keydown', function(e){ if(!playing && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); play(); } });
