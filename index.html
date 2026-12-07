@@ -367,7 +367,6 @@
   .form-pick span{ padding:8px 10px 8px 12px; opacity:.6; }
   .form-pick button{ border:0; background:none; color:inherit; font:inherit; padding:8px 12px; border-radius:999px; cursor:pointer; }
   .form-pick button[aria-pressed="true"]{ background:#fff; color:#000; }
-  .form-pick.wave-pick{ bottom:64px; }
   /* the sphere: the spectrum as spikes on a tilted, spinning globe around the page; the back half sits behind
      the content and the front half passes over it (without catching clicks) */
   .lb-sph{ position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; opacity:0; transition:opacity 1s ease; }
@@ -4119,19 +4118,8 @@
         if(playing && !shapeRaf) shapeRaf = requestAnimationFrame(shape); }
       document.body.appendChild(el); set(cur);
     })();
-    // second row: the wave flat behind the bar (now) or wrapped around the page as a tilted sphere
-    (function(){
-      if(!sessionStorage.getItem('lbForms')) return;
-      var cur = sessionStorage.getItem('lbWave') || '', el = document.createElement('div');
-      el.className = 'form-pick wave-pick'; el.innerHTML = '<span>Wave</span>';
-      [['', 'Flat'], ['sphere', 'Sphere']].forEach(function(o){
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.dataset.v = o[0];
-        b.addEventListener('click', function(){ set(o[0]); }); el.appendChild(b);
-      });
-      function set(v){ cur = v; sessionStorage.setItem('lbWave', v); document.body.classList.toggle('wave-sphere', v === 'sphere');
-        Array.prototype.forEach.call(el.querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); }); }
-      document.body.appendChild(el); set(cur);
-    })();
+    // the wave starts flat behind the bar; dragging it up wraps it into the tilted ring, dragging down flattens it again
+    document.body.classList.add('wave-sphere', 'sphere-flat');
     // the bars: the real spectrum from 50 Hz to 10 kHz on a log scale, with a slow, low breath underneath
     // while the music is paused
     var freq = null, timeBuf = null;
@@ -4221,7 +4209,7 @@
     }
     // the sphere: the same levels as spikes standing out of one ring around a globe. The globe leans back and to
     // the side, spins slowly, and turns a little more as you scroll. Spikes on the far side go on a canvas behind the page, near ones on one in front.
-    var sphB = null, sphF = null, spinOff = 0, morph = 1, morphT = 1, morphK = .18, flatBand = null, ringHit = [], rgbCache = {}, rgbCtx = null;
+    var sphB = null, sphF = null, spinOff = 0, morph = 0, morphT = 0, morphK = .18, flatBand = null, ringHit = [], rgbCache = {}, rgbCtx = null;
     function toRgb(c){
       if(rgbCache[c]) return rgbCache[c];
       if(!rgbCtx){ var cv = document.createElement('canvas'); cv.width = cv.height = 1; rgbCtx = cv.getContext('2d', { willReadFrequently:true }); }
