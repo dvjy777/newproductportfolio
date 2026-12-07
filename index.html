@@ -376,9 +376,15 @@
   body.sphere-flat .lb-sph{ opacity:0 !important; }
   /* a small note under the bar on how to play with the sphere wave */
   .lb-hint{ position:absolute; left:0; right:0; top:100%; margin:14px 0 0; text-align:center; pointer-events:none;
-    font-family:'Geist Mono', monospace; font-size:11px; line-height:1.4; letter-spacing:.06em; text-transform:uppercase;
+    font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:1.4; letter-spacing:.06em; text-transform:uppercase;
     color:var(--text-muted); opacity:0; transition:opacity .6s ease; }
-  body.wave-sphere.listening:not(:has(#case-view.active)) .lb-hint{ opacity:.8; transition-delay:1.2s; }
+  body.wave-sphere.listening:not(:has(#case-view.active)) .lb-hint{ opacity:.85; transition-delay:1.2s; animation:lbHintGlow 3.6s ease-in-out infinite; }
+  /* it breathes: brightening with a soft halo, then settling back */
+  @keyframes lbHintGlow{
+    0%, 100%{ color:var(--text-muted); text-shadow:0 0 0 rgb(255 255 255 / 0); }
+    50%{ color:rgb(235 236 240); text-shadow:0 0 8px rgb(255 255 255 / .45), 0 0 18px rgb(255 255 255 / .2); }
+  }
+  @media (prefers-reduced-motion: reduce){ .lb-hint{ animation:none !important; } }
   .side-nav{ display:flex; gap:22px; max-width:920px; margin:4px auto 0; }
   .side-nav a{
     position:relative; font-size:15px; line-height:1; text-decoration:none;
