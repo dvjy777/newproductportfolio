@@ -372,7 +372,13 @@
   .lb-sph.back{ z-index:-1; }
   .lb-sph.front{ z-index:55; }
   body.wave-sphere.listening:not(:has(#case-view.active)) .lb-sph{ opacity:1; }
-  body.wave-sphere .lb-wave{ visibility:hidden; }
+  body.wave-sphere:not(.sphere-flat) .lb-wave{ opacity:0 !important; }
+  body.sphere-flat .lb-sph{ opacity:0 !important; }
+  /* a small note under the bar on how to play with the sphere wave */
+  .lb-hint{ position:absolute; left:0; right:0; top:100%; margin:14px 0 0; text-align:center; pointer-events:none;
+    font-family:'Geist Mono', monospace; font-size:11px; line-height:1.4; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--text-muted); opacity:0; transition:opacity .6s ease; }
+  body.wave-sphere.listening:not(:has(#case-view.active)) .lb-hint{ opacity:.8; transition-delay:1.2s; }
   .side-nav{ display:flex; gap:22px; max-width:920px; margin:4px auto 0; }
   .side-nav a{
     position:relative; font-size:15px; line-height:1; text-decoration:none;
@@ -1903,6 +1909,7 @@
     <div class="lb-wrap">
       <div class="lb-aura" aria-hidden="true"><i></i></div>
       <canvas class="lb-wave" id="lbWave" aria-hidden="true"></canvas>
+      <p class="lb-hint" aria-hidden="true">Drag along the wave to scratch · up or down to reshape</p>
     <div class="live-bar" id="liveBar" role="button" tabindex="0" aria-pressed="false" aria-label="Play music">
       <span class="lb-flow" aria-hidden="true"></span>
       <canvas class="lb-viz" id="lbViz" aria-hidden="true"></canvas>
@@ -4130,12 +4137,12 @@
       gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(Math.max(0, top / H - .02), 'rgba(0,0,0,.95)'); gy.addColorStop(top / H + .01, 'rgba(0,0,0,.95)'); gy.addColorStop(bot / H, 'rgba(0,0,0,.6)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
       wctx.fillStyle = gy; wctx.fillRect(0, 0, W, H);
       wctx.globalCompositeOperation = 'source-over';
-      waveGeo = { mid:mid, dpr:dpr };
+      waveGeo = { mid:mid, dpr:dpr, up:UP, down:DOWN };
       if(document.body.classList.contains('wave-sphere')) drawSphere(n);
     }
     // the sphere: the same levels as spikes standing out of one ring around a globe. The globe leans back and to
     // the side, spins slowly, and turns a little more as you scroll. Spikes on the far side go on a canvas behind the page, near ones on one in front.
-    var sphB = null, sphF = null, spinOff = 0, ringHit = [], rgbCache = {}, rgbCtx = null;
+    var sphB = null, sphF = null, spinOff = 0, morph = 1, morphT = 1, morphK = .18, flatBand = null, ringHit = [], rgbCache = {}, rgbCtx = null;
     function toRgb(c){
       if(rgbCache[c]) return rgbCache[c];
       if(!rgbCtx){ var cv = document.createElement('canvas'); cv.width = cv.height = 1; rgbCtx = cv.getContext('2d', { willReadFrequently:true }); }
@@ -4164,24 +4171,35 @@
         var x2 = x * cZ - y1 * sZ, y2 = x * sZ + y1 * cZ;        // and to the side
         var s = D / (D - z1); return [cx + x2 * s, cy + y2 * s, z1, s];
       }
+      // up/down drags blend between the ring (1) and the flat wave behind the bar (0): the ring is cut open and
+      // laid out along the bar's middle, its spikes standing straight up
+      morph += (morphT - morph) * morphK; if(Math.abs(morphT - morph) < .002) morph = morphT;
+      var e = morph * morph * (3 - 2 * morph), wr = wave.getBoundingClientRect(), fy = wr.top + (waveGeo ? waveGeo.mid : wr.height / 2);
+      var fUp = waveGeo ? waveGeo.up : 120, fDn = waveGeo ? waveGeo.down : 40;
+      flatBand = { l:wr.left, r:wr.right, t:fy - fUp - 6, b:fy + fDn };
+      document.body.classList.toggle('sphere-flat', morph < .03 && morphT < .5);
+      function lerp(F, Q){ return e >= 1 ? Q : [F[0] + (Q[0] - F[0]) * e, F[1] + (Q[1] - F[1]) * e, Q[2] * e, 1 + (Q[3] - 1) * e]; }
       // one ring around the globe; the levels run bass to treble and back so both ends meet without a jump
       var m = n * 2, ring = [], k; ringHit = [cx, cy];
       for(k = 0; k <= m; k++){
         var u = k / m, lon = u * Math.PI * 2 + spin, mi = u < .5 ? u * 2 : (1 - u) * 2;
         var lv = Math.min(1, shown[Math.min(n - 1, Math.floor(mi * (n - 1) + .5))] || 0);
         var nx = Math.cos(lon), nz = Math.sin(lon), len = R * (.015 + lv * .3);
-        var hA = proj(nx * R, 0, nz * R), hB = proj(nx * (R + len), 0, nz * (R + len)); ringHit.push(hA[0], hA[1], hB[0], hB[1]);
-        ring.push({ A:proj(nx * R, 0, nz * R), B:proj(nx * (R + len), 0, nz * (R + len)), C:proj(nx * (R - len * .25), 0, nz * (R - len * .25)), lv:lv, col:mix(mi) });
+        var fx = wr.left + u * wr.width, fl = lv * fUp;
+        var A0 = lerp([fx, fy, 0, 1], proj(nx * R, 0, nz * R)), B0 = lerp([fx, fy - Math.max(2, fl), 0, 1], proj(nx * (R + len), 0, nz * (R + len)));
+        var C0 = lerp([fx, fy + fl * fDn / fUp * .8, 0, 1], proj(nx * (R - len * .25), 0, nz * (R - len * .25)));
+        ringHit.push(A0[0], A0[1], B0[0], B0[1]);
+        ring.push({ A:A0, B:B0, C:C0, lv:lv, col:mix(mi) });
       }
       // the ring itself, a thin line that is brighter on the near side
-      for(k = 1; k <= m; k++){ var p0 = ring[k - 1], p1 = ring[k], fr = p1.A[2] > 0, c0 = fr ? fc : bc, dp = (p1.A[2] / R + 1) / 2;
+      for(k = 1; k <= m; k++){ var p0 = ring[k - 1], p1 = ring[k], fr = e > .5 && p1.A[2] > 0, c0 = fr ? fc : bc, dp = (p1.A[2] / R + 1) / 2;
         c0.strokeStyle = 'rgba(' + p1.col + ',' + (.12 + dp * .25) + ')'; c0.lineWidth = 1 + dp;
         c0.beginPath(); c0.moveTo(p0.A[0], p0.A[1]); c0.lineTo(p1.A[0], p1.A[1]); c0.stroke(); }
       // each spike: a rounded bar standing out of the ring, fading a little toward its end, with a short
       // reflection pointing into the globe and a soft glowing bead at the tip
       for(k = 0; k < m; k++){
         var q = ring[k]; if(q.lv < .03) continue;
-        var A = q.A, B = q.B, C = q.C, fr2 = A[2] > 0, ctx = fr2 ? fc : bc, depth = (A[2] / R + 1) / 2, col = q.col;
+        var A = q.A, B = q.B, C = q.C, fr2 = e > .5 && A[2] > 0, ctx = fr2 ? fc : bc, depth = (A[2] / R + 1) / 2, col = q.col;
         var al = ((fr2 ? .6 : .35) + depth * .4) * Math.min(1, q.lv * 2);
         var dx = B[0] - A[0], dy = B[1] - A[1], w = Math.max(1.5, 3.4 * A[3]);
         function stick(T, a0, a1){
@@ -4200,30 +4218,55 @@
         ctx.globalCompositeOperation = 'source-over';
       }
     }
-    // the ring as a turntable: grab it and drag around the middle to scrub the song, clockwise forward and
-    // counterclockwise back, about 8 seconds per full turn. The ring follows your hand while you drag.
+    // the ring as a turntable: grab it and drag along it to scrub the song (around the ring clockwise forward,
+    // counterclockwise back, about 8 seconds per turn; on the flat wave, right and left). Dragging across it
+    // instead, up or down, turns the flat wave into the ring and back.
     (function(){
-      var SEC = 8, drag = null, moved = false;
+      var SEC = 8, drag = null, dragEnd = 0;
       function live(){ return playing && audio && document.body.classList.contains('wave-sphere') && !document.querySelector('#case-view.active'); }
+      // the nearest spike within reach, as its outward direction
       function near(x, y){
-        if(!live() || ringHit.length < 6) return false;
+        if(!live() || ringHit.length < 6) return null;
+        var best = 16, hit = null;
         for(var i = 2; i < ringHit.length; i += 4){
           var ax = ringHit[i], ay = ringHit[i + 1], bx = ringHit[i + 2], by = ringHit[i + 3], vx = bx - ax, vy = by - ay;
-          var l2 = vx * vx + vy * vy || 1, f = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / l2));
-          if(Math.hypot(ax + vx * f - x, ay + vy * f - y) < 16) return true;
+          var l2 = vx * vx + vy * vy || 1, f = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / l2)), d = Math.hypot(ax + vx * f - x, ay + vy * f - y);
+          if(d < best){ best = d; var l = Math.sqrt(l2); hit = l > 1.5 ? { rx:vx / l, ry:vy / l } : null;
+            if(!hit){ var ox = ax - ringHit[0], oy = ay - ringHit[1], ol = Math.hypot(ox, oy) || 1; hit = morph < .5 ? { rx:0, ry:-1 } : { rx:ox / ol, ry:oy / ol }; } }
         }
-        return false;
+        if(!hit && morph < .5 && flatBand && x > flatBand.l && x < flatBand.r && y > flatBand.t && y < flatBand.b) hit = { rx:0, ry:-1 };
+        return hit;
       }
       function ang(x, y){ return Math.atan2(y - ringHit[1], x - ringHit[0]); }
       function skip(t){ return t.closest && t.closest('#liveBar, .form-pick, .lb-mini'); }
-      function down(x, y, t){ if(skip(t) || !near(x, y)) return false; drag = { a:ang(x, y) }; moved = false; document.documentElement.style.cursor = 'grabbing'; return true; }
-      function move(x, y){
-        var a = ang(x, y), d = a - drag.a; if(d > Math.PI) d -= Math.PI * 2; if(d < -Math.PI) d += Math.PI * 2; drag.a = a;
-        if(Math.abs(d) > .002) moved = true;
-        spinOff -= d;
-        var dur = audio.duration || 30; audio.currentTime = Math.max(0, Math.min(dur - .25, audio.currentTime + d / (Math.PI * 2) * SEC));
+      function down(x, y, t){
+        var h = skip(t) ? null : near(x, y); if(!h) return false;
+        drag = { x0:x, y0:y, x:x, y:y, a:ang(x, y), rx:h.rx, ry:h.ry, mode:null, m0:morphT, moved:false };
+        var sel = window.getSelection && window.getSelection(); if(sel && sel.removeAllRanges) sel.removeAllRanges();
+        document.documentElement.style.cursor = 'grabbing'; return true;
       }
-      function up(){ drag = null; document.documentElement.style.cursor = ''; }
+      function move(x, y){
+        var mx = x - drag.x0, my = y - drag.y0;
+        if(!drag.mode && Math.hypot(mx, my) > 6){
+          var along = Math.abs(mx * drag.rx + my * drag.ry), across = Math.abs(-mx * drag.ry + my * drag.rx);
+          // pulling straight out of or into the wave changes its shape; moving along it scrubs
+          drag.mode = along > across && Math.abs(my) > Math.abs(mx) * .6 ? 'morph' : 'scrub';
+        }
+        if(drag.mode) drag.moved = true;
+        if(drag.mode === 'morph'){ morphK = .35; morphT = Math.max(0, Math.min(1, drag.m0 - my / 260)); }
+        else if(drag.mode === 'scrub'){
+          var dt;
+          if(morph >= .5){ var a = ang(x, y), d = a - drag.a; if(d > Math.PI) d -= Math.PI * 2; if(d < -Math.PI) d += Math.PI * 2; spinOff -= d; dt = d / (Math.PI * 2) * SEC; }
+          else dt = (x - drag.x) / Math.max(320, window.innerWidth) * SEC * 1.5;
+          var dur = audio.duration || 30; audio.currentTime = Math.max(0, Math.min(dur - .25, audio.currentTime + dt));
+        }
+        drag.a = ang(x, y); drag.x = x; drag.y = y;
+      }
+      function up(){
+        if(drag.mode === 'morph'){ morphK = .12; morphT = morphT > .5 ? 1 : 0; }
+        if(drag.moved) dragEnd = performance.now();
+        drag = null; document.documentElement.style.cursor = '';
+      }
       window.addEventListener('pointerdown', function(e){ if(e.pointerType !== 'touch' && e.button === 0 && down(e.clientX, e.clientY, e.target)) e.preventDefault(); }, true);
       window.addEventListener('pointermove', function(e){
         if(e.pointerType === 'touch') return;
@@ -4231,9 +4274,12 @@
         var h = live() && !skip(e.target) && near(e.clientX, e.clientY); document.documentElement.style.cursor = h ? 'grab' : '';
       }, true);
       window.addEventListener('pointerup', function(e){ if(e.pointerType !== 'touch' && drag) up(); }, true);
+      // and grabbing the wave shouldn't start selecting the page's text
+      window.addEventListener('mousedown', function(e){ if(drag) e.preventDefault(); }, true);
+      document.addEventListener('selectstart', function(e){ if(drag) e.preventDefault(); }, true);
       // a drag shouldn't also count as a click on whatever is underneath
-      window.addEventListener('click', function(e){ if(moved){ moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
-      // touch: grabbing the ring holds the page still instead of scrolling it
+      window.addEventListener('click', function(e){ if(performance.now() - dragEnd < 350){ dragEnd = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+      // touch: grabbing the wave holds the page still instead of scrolling it
       window.addEventListener('touchstart', function(e){ var p = e.touches[0]; if(e.touches.length === 1 && down(p.clientX, p.clientY, e.target)) e.preventDefault(); }, { passive:false, capture:true });
       window.addEventListener('touchmove', function(e){ if(drag){ e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive:false, capture:true });
       window.addEventListener('touchend', function(){ if(drag) up(); }, true);
