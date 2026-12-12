@@ -846,6 +846,21 @@
   .case-hero .nf-cover .nf-title{ font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight:900; }
   .case-hero .nf-cover .nf-bar{ display:block; }
   .card[href="#work/netflix"] .progress-pill{ color:#fff; background:rgba(255,255,255,.14); border-color:transparent; }
+  /* Apple Watch: Consent cover, a watch drawn in CSS with a slow green pulse on its screen */
+  .aw-cover{ display:flex; flex-direction:column; align-items:center; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .aw-band{ display:block; width:clamp(56px,7vw,84px); height:clamp(22px,3vw,34px); background:linear-gradient(90deg,#1c1d20,#2a2c30 50%,#1c1d20); }
+  .aw-band.t{ border-radius:10px 10px 0 0; } .aw-band.b{ border-radius:0 0 10px 10px; }
+  .aw-case{ position:relative; display:block; width:clamp(92px,11vw,132px); height:clamp(110px,13.2vw,158px); padding:clamp(5px,.6vw,7px); border-radius:clamp(26px,3vw,36px);
+    background:linear-gradient(145deg,#3a3c41,#16171a); box-shadow:0 20px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); }
+  .aw-crown{ position:absolute; right:-5px; top:26%; width:6px; height:18%; border-radius:3px; background:linear-gradient(90deg,#55585e,#2a2c30); }
+  .aw-screen{ position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:clamp(21px,2.4vw,29px); background:#000; overflow:hidden; }
+  .aw-ring{ position:absolute; width:62%; aspect-ratio:1; border-radius:50%; border:2px solid rgba(48,209,88,.85); box-shadow:0 0 18px rgba(48,209,88,.45); animation:awPulse 2.8s ease-in-out infinite; }
+  .aw-word{ position:relative; font-size:clamp(10px,1.1vw,13px); font-weight:600; letter-spacing:.02em; color:#fff; }
+  @keyframes awPulse{ 0%,100%{ transform:scale(.86); opacity:.55; } 50%{ transform:scale(1); opacity:1; } }
+  @media (prefers-reduced-motion: reduce){ .aw-ring{ animation:none; } }
+  .case-hero .aw-cover span{ font-style:normal; }
+  .case-hero .aw-cover .aw-word{ font-style:normal; color:#fff; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .card[href="#work/apple-watch-consent"] .progress-pill{ color:#fff; background:rgba(255,255,255,.14); border-color:transparent; }
   .case-hero .hero-logo .nf-cover{ width:auto; }
   .case-hero .hero-logo .nf-title{ font-size:clamp(40px,7vw,88px); }
   .case-hero .hero-logo .nf-bar{ width:clamp(220px,34vw,420px); }
@@ -2520,6 +2535,18 @@
       overview:'The full case study is coming soon.'
     },
     {
+      slug:'apple-watch-consent', company:'Apple Watch', tagline:'Product design · COMING SOON',
+      title:'Apple Watch: Consent', word:'Consent',
+      inProgress:true,
+      accent:'#30D158',
+      // a watch face on a near-black ground with a soft green glow behind it
+      coverBg:'radial-gradient(ellipse 55% 60% at 50% 55%, rgba(48,209,88,.22), rgba(48,209,88,0) 70%), #0b0c0e',
+      logo:'<div class="aw-cover" aria-hidden="true"><span class="aw-band t"></span><span class="aw-case"><span class="aw-crown"></span>' +
+          '<span class="aw-screen"><i class="aw-ring"></i><b class="aw-word">Consent</b></span></span><span class="aw-band b"></span></div>',
+      blurb:'The case study is coming soon.',
+      overview:'The full case study is coming soon.'
+    },
+    {
       slug:'inyun', company:'INYUN', tagline:'PRODUCT DESIGN · 2026',
       title:'A matching experience built on real-time collaboration', word:'INYUN',
       heroPhones:[
@@ -2872,7 +2899,7 @@
   // image heights so the columns interlock; phones get one column in the original order
   (function(){
     var cards = [].slice.call(grid.children);
-    var ratios = ['16/10', '4/3', '4/3', '16/10', '16/10', '4/3'];   // with six cards: Claude, Chance, Netflix, INYUN, Ekpyrosis, ANIMI
+    var ratios = ['16/10', '4/3', '4/3', '16/10', '16/10', '4/3', '4/3'];   // Claude, Chance, Netflix, Apple Watch, INYUN, Ekpyrosis, ANIMI
     var mq = window.matchMedia('(min-width:700px)');
     function arrange(){
       grid.innerHTML = '';
