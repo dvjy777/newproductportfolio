@@ -2535,16 +2535,37 @@
       overview:'The full case study is coming soon.'
     },
     {
-      slug:'apple-watch-consent', company:'Apple Watch', tagline:'Product design · COMING SOON',
-      title:'Apple Watch: Consent', word:'Consent',
+      slug:'apple-watch-consent', company:'Apple Watch', tagline:'Speculative design · 2026 · COMING SOON',
+      title:'Apple Watch: Consent on the wrist', word:'Consent',
       inProgress:true,
       accent:'#30D158',
       // a watch face on a near-black ground with a soft green glow behind it
       coverBg:'radial-gradient(ellipse 55% 60% at 50% 55%, rgba(48,209,88,.22), rgba(48,209,88,0) 70%), #0b0c0e',
       logo:'<div class="aw-cover" aria-hidden="true"><span class="aw-band t"></span><span class="aw-case"><span class="aw-crown"></span>' +
           '<span class="aw-screen"><i class="aw-ring"></i><b class="aw-word">Consent</b></span></span><span class="aw-band b"></span></div>',
-      blurb:'The case study is coming soon.',
-      overview:'The full case study is coming soon.'
+      blurb:'What if consent on a wearable were recurring and particular, instead of a one-time checkbox? A speculative Apple Watch built on media law research.',
+      heroNote:'Personal speculative design · not affiliated with Apple',
+      meta:[
+        ['Role', 'Product Designer, Legal Researcher'],
+        ['Duration', '1 week, December 2026'],
+        ['Project type', 'Personal speculative design'],
+        ['Keywords', 'Wearables, Data privacy, Consent']
+      ],
+      overview:'Most people skip privacy policies, and on a smartwatch, consent to collect heart rate and other body data is usually given once and then forgotten. For my Media Law final, I asked two questions: how are health data that people share, and data collected just by wearing a device, protected by company policies and the law? And how could watchOS learn from past privacy cases to notify people better and get more specific consent? The result is a speculative Apple Watch where consent is recurring and specific, without overwhelming the person wearing it.',
+      research:[
+        '<strong>Why wearables.</strong> Wearables now sense heart rate, HRV, ECG, blood oxygen, motion, skin conductance and more, and most Americans say they are concerned about how their data is used (Pew Research, 2023).',
+        '<strong>The cases.</strong> I looked at <em>Rosenbach v. Six Flags</em> and <em>Patel v. Facebook</em> under Illinois\' Biometric Information Privacy Act (BIPA), <em>Spoljaric v. Savarese</em> on Fitbit data in discovery, <em>State v. Dabate</em>, where Fitbit data contradicted a murder suspect\'s timeline, and the 2016 Apple–FBI encryption dispute.',
+        '<strong>The legal landscape.</strong> BIPA, HIPAA, the FTC Act and its Health Breach Notification Rule, and state laws such as Washington\'s My Health My Data Act. I also read Apple\'s own health data policy: data minimization, on-device processing, transparency and control, and security.',
+        '<strong>The opportunity.</strong> Apple\'s App Tracking Transparency already flipped tracking from automatic to asked. What if consent on the watch worked the same way, recurring and specific, and never a one-time binding agreement?'
+      ],
+      chapters:[
+        {title:'The prototype', entries:[
+          'Consent uses the Digital Crown as a deliberate physical action. Turning the Crown means agree, pressing it twice is an instant hard pause, and every screen ties back to a case or law from the research.',
+          {media:[{src:'images/apple-watch/consent-flow.jpg', alt:'Eleven Apple Watch screens in three groups: new Digital Crown actions (turn to agree, hard pause, resume, AI use level), the consent lifecycle (just-in-time consent, consent receipt, weekly re-consent, consent per AI insight), and privacy and AI transparency (privacy modes, an AI inference log, reviewing or deleting an inference). Each screen is labeled with the case or law behind it.'}], caption:'Consent on the wrist: Crown actions, the consent lifecycle, and privacy and AI transparency', wide:true},
+          'Today, turning off heart rate means four levels of menus, and it is all or nothing. The proposal puts control on the Crown, right where heart rate is sensed.',
+          {media:[{src:'images/apple-watch/before-after.jpg', alt:'Before: four Apple Watch screens to turn off heart rate, from Settings to Privacy and Security to Health to Heart Rate. After: one gesture, pressing the Crown twice while heart rate shows to pause all sensing, then tapping the screen and pressing the Crown to resume.'}], caption:'Before and after: turning off heart rate, from four steps to one gesture', wide:true}
+        ]}
+      ]
     },
     {
       slug:'inyun', company:'INYUN', tagline:'PRODUCT DESIGN · 2026',
