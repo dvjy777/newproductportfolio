@@ -846,21 +846,49 @@
   .case-hero .nf-cover .nf-title{ font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight:900; }
   .case-hero .nf-cover .nf-bar{ display:block; }
   .card[href="#work/netflix"] .progress-pill{ color:#fff; background:rgba(255,255,255,.14); border-color:transparent; }
-  /* Apple Watch: Consent cover, a watch drawn in CSS with a slow green pulse on its screen */
-  .aw-cover{ display:flex; flex-direction:column; align-items:center; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; }
-  .aw-band{ display:block; width:clamp(56px,7vw,84px); height:clamp(22px,3vw,34px); background:linear-gradient(90deg,#1c1d20,#2a2c30 50%,#1c1d20); }
-  .aw-band.t{ border-radius:10px 10px 0 0; } .aw-band.b{ border-radius:0 0 10px 10px; }
-  .aw-case{ position:relative; display:block; width:clamp(92px,11vw,132px); height:clamp(110px,13.2vw,158px); padding:clamp(5px,.6vw,7px); border-radius:clamp(26px,3vw,36px);
-    background:linear-gradient(145deg,#3a3c41,#16171a); box-shadow:0 20px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); }
-  .aw-crown{ position:absolute; right:-5px; top:26%; width:6px; height:18%; border-radius:3px; background:linear-gradient(90deg,#55585e,#2a2c30); }
-  .aw-screen{ position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:clamp(21px,2.4vw,29px); background:#000; overflow:hidden; }
-  .aw-ring{ position:absolute; width:62%; aspect-ratio:1; border-radius:50%; border:2px solid rgba(48,209,88,.85); box-shadow:0 0 18px rgba(48,209,88,.45); animation:awPulse 2.8s ease-in-out infinite; }
-  .aw-word{ position:relative; font-size:clamp(10px,1.1vw,13px); font-weight:600; letter-spacing:.02em; color:#fff; }
-  @keyframes awPulse{ 0%,100%{ transform:scale(.86); opacity:.55; } 50%{ transform:scale(1); opacity:1; } }
-  @media (prefers-reduced-motion: reduce){ .aw-ring{ animation:none; } }
-  .case-hero .aw-cover span{ font-style:normal; }
-  .case-hero .aw-cover .aw-word{ font-style:normal; color:#fff; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; }
-  .card[href="#work/apple-watch-consent"] .progress-pill{ color:#fff; background:rgba(255,255,255,.14); border-color:transparent; }
+  /* Apple Watch: Consent cover, a watchOS screen from the prototype that loops: heart rate with its consent status,
+     the Crown pressed twice, all sensing stopped, then paused. Sized in em so the case hero can scale it up. */
+  .aw-cover{ display:flex; flex-direction:column; align-items:center; font-size:clamp(8px,1.05vw,13px); font-family:-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height:1.15; }
+  .case-hero .hero-logo .aw-cover{ font-size:clamp(11px,1.6vw,19px); }
+  .aw-cover *{ font-style:normal; }
+  .aw-band{ display:block; width:7.2em; height:3.2em; background:repeating-linear-gradient(0deg,#26272b 0 .18em,#1d1e21 .18em .36em); }
+  .aw-band.t{ border-radius:.9em .9em 0 0; } .aw-band.b{ border-radius:0 0 .9em .9em; }
+  .aw-case{ position:relative; display:block; width:11.4em; height:13.6em; padding:.42em; border-radius:3.1em;
+    background:linear-gradient(145deg,#4a4c52,#1a1b1e 55%,#2c2e33); box-shadow:0 1.6em 4em rgba(0,0,0,.6), inset 0 .08em 0 rgba(255,255,255,.18); }
+  .aw-crown{ position:absolute; right:-.55em; top:3.1em; width:.75em; height:2.1em; border-radius:.3em; background:repeating-linear-gradient(0deg,#6a6d74 0 .12em,#3a3c41 .12em .24em); animation:awCrown 9s infinite; }
+  .aw-side{ position:absolute; right:-.3em; top:6.6em; width:.4em; height:2.6em; border-radius:.2em; background:#3a3c41; }
+  .aw-x2{ position:absolute; left:calc(100% + 1em); top:3.5em; white-space:nowrap; padding:.25em .6em; border-radius:1em; font-size:.8em; font-weight:600; color:#fff; background:#5E5CE6; opacity:0; animation:awTag 9s infinite; }
+  .aw-screen{ position:relative; display:block; width:100%; height:100%; border-radius:2.75em; background:#000; overflow:hidden; color:#fff; }
+  .aw-s{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.2em 1em; opacity:0; }
+  .aw-s.s1{ justify-content:flex-start; padding-top:1.1em; background:radial-gradient(circle at 50% 52%, rgba(229,19,43,.55), rgba(229,19,43,0) 62%); animation:awS1 9s infinite; }
+  .aw-s.s2{ animation:awS2 9s infinite; } .aw-s.s3{ animation:awS3 9s infinite; }
+  .aw-top{ display:flex; width:100%; align-items:center; justify-content:space-between; gap:.4em; }
+  .aw-pill{ display:inline-flex; align-items:center; gap:.3em; padding:.2em .5em; border-radius:1em; background:rgba(255,255,255,.14); font-size:.62em; font-weight:600; white-space:nowrap; }
+  .aw-pill i{ width:.5em; height:.5em; border-radius:50%; background:#30D158; }
+  .aw-time{ font-size:.8em; font-weight:600; }
+  .aw-time.r{ position:absolute; top:1.1em; right:1.3em; }
+  .aw-hw{ position:relative; display:flex; align-items:center; justify-content:center; margin-top:1.4em; }
+  .aw-heart{ width:6.6em; height:auto; filter:drop-shadow(0 0 1em rgba(255,45,70,.6)); animation:awBeat .85s ease-in-out infinite; }
+  .aw-bpm{ position:absolute; left:0; right:0; top:22%; font-size:2em; font-weight:700; letter-spacing:-.02em; display:flex; flex-direction:column; align-items:center; text-shadow:0 .05em .3em rgba(0,0,0,.35); }
+  .aw-bpm small{ font-size:.32em; font-weight:600; letter-spacing:.04em; opacity:.85; }
+  .aw-hp{ font-size:.85em; font-weight:600; color:#8E8CFF; }
+  .aw-dots{ display:flex; align-items:center; gap:.3em; margin:.5em 0 .4em; font-size:.85em; font-weight:700; color:#8E8CFF; }
+  .aw-dots i{ width:.95em; height:.95em; border-radius:50%; background:#5E5CE6; }
+  .aw-big{ font-size:1.15em; font-weight:700; }
+  .aw-sm{ margin-top:.35em; font-size:.62em; color:rgba(255,255,255,.6); }
+  .aw-pp{ padding:.25em .7em; border-radius:1em; background:#3634A3; font-size:.65em; font-weight:600; color:#d9d8ff; }
+  .aw-clock{ margin:.15em 0 .1em; font-size:2.7em; font-weight:700; letter-spacing:-.02em; }
+  .aw-since{ font-size:.75em; font-weight:600; color:#8E8CFF; }
+  @keyframes awS1{ 0%,38%{ opacity:1; } 42%,96%{ opacity:0; } 100%{ opacity:1; } }
+  @keyframes awS2{ 0%,40%{ opacity:0; } 44%,64%{ opacity:1; } 68%,100%{ opacity:0; } }
+  @keyframes awS3{ 0%,66%{ opacity:0; } 70%,95%{ opacity:1; } 99%,100%{ opacity:0; } }
+  @keyframes awCrown{ 0%,33%,36.5%,39.5%,100%{ transform:none; box-shadow:none; } 35%,38%{ transform:translateX(-.25em); box-shadow:0 0 .8em #5E5CE6; } }
+  @keyframes awTag{ 0%,31%{ opacity:0; transform:translateX(-.3em); } 34%,44%{ opacity:1; transform:none; } 48%,100%{ opacity:0; } }
+  @keyframes awBeat{ 0%,100%{ transform:scale(1); } 15%{ transform:scale(1.07); } 30%{ transform:scale(.98); } 45%{ transform:scale(1.04); } }
+  @media (prefers-reduced-motion: reduce){ .aw-cover *{ animation:none !important; } .aw-s.s1{ opacity:1; } }
+  /* a project that's on the home page but not open yet: no link, no hover summary */
+  .card.locked{ cursor:default; }
+  .card.locked .progress-pill{ color:#fff; background:rgba(255,255,255,.14); border-color:transparent; }
   .case-hero .hero-logo .nf-cover{ width:auto; }
   .case-hero .hero-logo .nf-title{ font-size:clamp(40px,7vw,88px); }
   .case-hero .hero-logo .nf-bar{ width:clamp(220px,34vw,420px); }
@@ -2538,11 +2566,18 @@
       slug:'apple-watch-consent', company:'Apple Watch', tagline:'Speculative design · 2026 · COMING SOON',
       title:'Apple Watch: Consent on the wrist', word:'Consent',
       inProgress:true,
-      accent:'#30D158',
-      // a watch face on a near-black ground with a soft green glow behind it
-      coverBg:'radial-gradient(ellipse 55% 60% at 50% 55%, rgba(48,209,88,.22), rgba(48,209,88,0) 70%), #0b0c0e',
-      logo:'<div class="aw-cover" aria-hidden="true"><span class="aw-band t"></span><span class="aw-case"><span class="aw-crown"></span>' +
-          '<span class="aw-screen"><i class="aw-ring"></i><b class="aw-word">Consent</b></span></span><span class="aw-band b"></span></div>',
+      accent:'#FF375F',
+      locked:true,   // shown on the home page but not clickable until the case study is public
+      // the watch cover: a watchOS screen from the prototype, looping heart rate -> double-press the Crown -> sensing paused
+      coverBg:'radial-gradient(ellipse 50% 60% at 50% 55%, rgba(255,55,95,.20), rgba(255,55,95,0) 70%), #0b0c0e',
+      logo:'<div class="aw-cover" aria-hidden="true"><span class="aw-band t"></span><span class="aw-case"><span class="aw-crown"></span><em class="aw-x2">Crown ×2</em><span class="aw-side"></span>' +
+          '<span class="aw-screen">' +
+            '<span class="aw-s s1"><span class="aw-top"><b class="aw-pill"><i></i>Until Jan 2</b><b class="aw-time">10:09</b></span>' +
+              '<span class="aw-hw"><svg class="aw-heart" viewBox="0 0 100 90"><defs><radialGradient id="awH" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".6" stop-color="#e5132b"/><stop offset="1" stop-color="#8a0715"/></radialGradient></defs><path d="M50 88C20 64 2 47 2 27 2 12 14 2 28 2c9 0 17 5 22 13C55 7 63 2 72 2c14 0 26 10 26 25 0 20-18 37-48 61z" fill="url(#awH)"/></svg>' +
+              '<b class="aw-bpm">86<small>BPM</small></b></span></span>' +
+            '<span class="aw-s s2"><b class="aw-time r">10:09</b><b class="aw-hp">Hard pause</b><span class="aw-dots"><i></i><i></i>×2</span><b class="aw-big">All sensing stopped</b><b class="aw-sm">Nothing is recorded or analyzed.</b></span>' +
+            '<span class="aw-s s3"><b class="aw-pp">❚❚ Sensing paused</b><b class="aw-clock">10:13</b><b class="aw-since">Paused since 9:26</b></span>' +
+          '</span></span><span class="aw-band b"></span></div>',
       blurb:'What if consent on a wearable were recurring and particular, instead of a one-time checkbox? A speculative Apple Watch built on media law research.',
       heroNote:'Personal speculative design · not affiliated with Apple',
       meta:[
@@ -2875,8 +2910,8 @@
       grid.appendChild(d);
       return;
     }
-    var a = document.createElement('a');
-    a.className = 'card'; a.href = '#work/'+p.slug;
+    var a = document.createElement(p.locked ? 'div' : 'a');
+    a.className = 'card' + (p.locked ? ' locked' : ''); if(!p.locked) a.href = '#work/'+p.slug; else a.setAttribute('aria-disabled', 'true');
     if(p.accent) a.style.setProperty('--card-accent', p.accent);
     var devices = p.cardFloat ? floatCardsHtml(p.cardFloat) : p.cardPhone ? phoneMockHtml({phone:p.cardPhone.src, poster:p.cardPhone.poster, alt:p.cardPhone.alt, bare:p.cardPhone.bare}) :
       p.cardDemo ? '<div class="proto-screen card-demo"><iframe src="'+p.cardDemo+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div>' : heroDevicesHtml(p);
@@ -2890,7 +2925,7 @@
         '</div>'+
         (devices && !p.cardFloat ? '<div class="thumb-stage front">'+devices+'</div>' : '')+
         (p.inProgress ? '<span class="progress-pill">Coming soon</span>' : '')+
-        (p.blurb ? '<div class="thumb-hover"><p>'+p.blurb+'</p><span>View case study →</span></div>' : '')+
+        (p.blurb && !p.locked ? '<div class="thumb-hover"><p>'+p.blurb+'</p><span>View case study →</span></div>' : '')+
         '<span class="tag">'+p.company+'</span></div>'+
       cardCaption(p);
     a.setAttribute('aria-label', p.title.indexOf(p.company) === 0 ? p.title : p.company + ': ' + p.title);
@@ -3646,7 +3681,7 @@
     bar.setAttribute('aria-hidden', 'true');
     caseView.appendChild(bar);
     caseView.appendChild(nav);
-    var list = projects.filter(function(x){ return !x.comingSoon; });
+    var list = projects.filter(function(x){ return !x.comingSoon && !x.locked; });
     var next = list[(list.indexOf(p) + 1) % list.length];
     var end = document.createElement('div');
     end.className = 'case-end';
@@ -3757,7 +3792,7 @@
     var hash = location.hash.replace('#','');
     if(hash.indexOf('work/') === 0){
       var slug = hash.slice(5);
-      var p = projects.filter(function(x){ return x.slug === slug; })[0];
+      var p = projects.filter(function(x){ return x.slug === slug && !x.locked; })[0];
       if(p){
         renderCase(p);
         homeView.classList.add('hidden');
