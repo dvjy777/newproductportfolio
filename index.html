@@ -1201,6 +1201,22 @@
   .case-table.compact table{ min-width:0; }
   .case-table.compact tbody th{ white-space:normal; width:34%; }
   .case-fig figcaption{ font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:.04em; color:var(--text-muted); margin-top:10px; }
+  /* Netflix Watch Together: a looping TV + phone walkthrough of the final prototype */
+  .nfl{ margin:28px 0 8px; }
+  .nfl-stage{ position:relative; border-radius:22px; padding:5% 15% 8% 5%; overflow:hidden;
+    background:radial-gradient(ellipse 70% 60% at 50% 125%, rgba(229,9,20,.42), rgba(229,9,20,0) 70%), #141414; }
+  .nfl-tv{ position:relative; aspect-ratio:16/9; border-radius:10px; border:6px solid #050505; background:#000; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+  .nfl-ph{ position:absolute; right:5%; bottom:6%; width:20%; aspect-ratio:393/852; border-radius:16%/7.4%; border:4px solid #1d1d1f; background:#000; overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.7); }
+  .nfl-tv img, .nfl-ph img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; animation:nflFade 21s infinite both; }
+  .nfl-ph img{ animation-name:nflRise; }
+  @keyframes nflFade{ 0%{opacity:0} 2.5%{opacity:1} 16.7%{opacity:1} 19%{opacity:0} 100%{opacity:0} }
+  @keyframes nflRise{ 0%{opacity:0; transform:translateY(5%)} 3%{opacity:1; transform:none} 16.7%{opacity:1; transform:none} 19%{opacity:0} 100%{opacity:0} }
+  .nfl-steps{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; margin:14px 0 0; padding:0; list-style:none; }
+  .nfl-steps li{ border-top:2px solid rgba(128,128,128,.25); padding-top:8px; font-size:12.5px; line-height:1.4; color:var(--text-muted); animation:nflStep 21s infinite both; }
+  .nfl-steps b{ display:block; font-weight:600; font-size:13px; }
+  @keyframes nflStep{ 0%{border-top-color:rgba(128,128,128,.25); color:var(--text-muted)} 2.5%{border-top-color:#E50914; color:var(--text)} 16.7%{border-top-color:#E50914; color:var(--text)} 19%{border-top-color:rgba(128,128,128,.25); color:var(--text-muted)} 100%{border-top-color:rgba(128,128,128,.25); color:var(--text-muted)} }
+  @media(max-width:700px){ .nfl-steps span{ display:none; } .nfl-steps b{ font-size:11.5px; } .nfl-stage{ padding:6% 20% 10% 4%; } .nfl-ph{ width:24%; } }
+  @media(prefers-reduced-motion:reduce){ .nfl-tv img, .nfl-ph img, .nfl-steps li{ animation:none; } .nfl-tv img:first-child, .nfl-ph img:first-child{ opacity:1; } }
   .glance{
     margin:34px 0 10px; border:0; border-radius:26px; padding:28px clamp(20px,3.4vw,34px);
     background:var(--gl-bg, linear-gradient(180deg, var(--accent-soft), rgba(232,238,252,.25)));
@@ -2539,9 +2555,8 @@
       ]
     },
     {
-      slug:'netflix', company:'Netflix', tagline:'Product design · 2026 · COMING SOON',
+      slug:'netflix', company:'Netflix', tagline:'Product design · 2026',
       title:'Netflix: Watch Together', word:'Netflix',
-      inProgress:true,
       accent:'#E50914',
       // Netflix's own palette: #141414 background, #E50914 red, a red glow rising from the bottom like the title screens
       coverBg:'radial-gradient(ellipse 75% 65% at 50% 118%, rgba(229,9,20,.55), rgba(229,9,20,0) 70%), radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255,255,255,.05), rgba(255,255,255,0) 70%), #141414',
@@ -2551,16 +2566,79 @@
           '<span class="nf-title">Watch<br>Together</span>' +
           '<span class="nf-bar"><i class="nf-fill"></i><b class="nf-p a"></b><b class="nf-p b"></b></span>' +
         '</div>',
-      blurb:'The case study is coming soon.',
-      heroNote:'Personal concept · not affiliated with Netflix',
+      blurb:'A Netflix feature that helps a group pick what to watch. Everyone swipes on their phone, the TV shortlists three titles, and the group votes.',
+      heroNote:'Class concept · not affiliated with Netflix',
       meta:[
-        ['Role', 'Product Designer'],
+        ['Role', 'Product Designer · prototyping lead'],
         ['Duration', '3 weeks'],
         ['Team', 'Marc Andre Lam, Leslie Vanegas'],
         ['Project type', 'Mobile product design, Smart TV'],
-        ['Keywords', 'Entertainment, Streaming']
+        ['Keywords', 'Entertainment, Streaming, Group decisions']
       ],
-      overview:'The full case study is coming soon.'
+      glanceTint:{ accent:'#E50914', line:'rgba(229,9,20,.22)', bg:'linear-gradient(120deg, rgba(229,9,20,.08), rgba(20,20,20,.06))' },
+      glance:{
+        problem:'Streaming offers so much that choosing gets hard, and harder with more people. In our interviews, 4 of 9 people said group disagreement made choosing take longer, and one spent 40 minutes picking with their dad before giving up.',
+        role:'Product designer on a team of three. I owned the prototype from the first swipe flow to the final version, and made the final calls on what to change after usability testing.',
+        decision:'Don\'t force one perfect match. Give the group a shortlist of three and a vote, then cut back anything testers found mechanical.',
+        outcome:'A working prototype across the TV, the Netflix app, and a mobile browser for guests without an account. Two features were reworked after testing, and five smaller fixes came straight from testers.',
+        stats:[['9','interviews, ages 20 to 53'], ['6','people in usability testing'], ['10 → 3','titles swiped, then shortlisted']]
+      },
+      overview:'Watch Together helps a group in the same room decide what to watch. The host starts a session on the TV, everyone joins by scanning a code, and each person swipes through 10 titles on their own phone. The TV shows a shortlist of three, the group votes, and the pick starts playing. During the show anyone can save a scene, and afterwards the host can replay them in a short debrief. This case study is about how the design changed along the way, and why.',
+      research:[
+        '<strong>The question.</strong> Why does streaming offer so much, yet make decisions feel so difficult? 30% of people say choosing has taken longer than watching itself (Nielsen Gracenote), and browsing time goes up 23% when people watch with a partner or a group (Roku).',
+        '<strong>What we heard.</strong> We interviewed 9 people, ages 20 to 53. 4 of 9 said group disagreement or uncertainty made choosing take longer, and 2 of 9 described a night that ended with nothing watched. Saved lists didn\'t help either: 7 of 9 rarely use one or don\'t have one at all.',
+        {pull:'People watching together need a low-effort way to find something everyone is willing to watch.'},
+        '<strong>Why Netflix.</strong> It was the platform our interviewees mentioned most, it has more than 325 million members, and it is already pushing into live and social viewing.'
+      ],
+      chapters:[
+        {title:'How it works', entries:[
+          'Everyone uses their own phone, and the TV is the shared screen. Members join through the Netflix app, and guests without an account can join from a mobile browser.',
+          {nfLoop:[
+            {id:'join', t:'Join', d:'Scan the code on the TV'},
+            {id:'swipe', t:'Swipe', d:'10 titles, at your own pace'},
+            {id:'short', t:'Shortlist', d:'The TV shows the top three'},
+            {id:'pick', t:'Pick', d:'Vote and lock in tonight\'s pick'},
+            {id:'watch', t:'Watch', d:'Save a scene from your phone'},
+            {id:'debrief', t:'Debrief', d:'Replay saved scenes together'}
+          ], alt:'The final prototype looping through six moments on a TV and a phone: joining the session, swiping titles, the shortlist, tonight\'s pick, now playing with a saved scene, and the debrief.', caption:'The final prototype, from joining to the debrief'}
+        ]},
+        {kicker:'Change 1', title:'From one perfect match to a shortlist', summary:'Swiping until everyone agreed felt restrictive, so the group now votes on three.', entries:[
+          '<strong>Where we started.</strong> The first version worked like a dating app for movies: everyone swiped until the whole group matched on one title. In class feedback, locking the group into a single match felt too restrictive, and the flow had nowhere to go when nobody agreed.',
+          {media:[{src:'images/netflix/v1-swipe-match.jpg', alt:'First iteration: a TV lobby with a QR code and three joined profiles, and three phone screens showing a swipe card, a No perfect match screen, and an It\'s a match screen.'}], caption:'Version 1: swipe until there\'s a match', wide:true},
+          '<strong>What changed.</strong> Swiping now narrows things down instead of deciding. The top three titles go to a shortlist on the TV, each with a one-line pitch from whoever loved it, and everyone votes on their phone. Ties get a quick revote. Watch Together also moved off the start screen and onto its own page in Netflix\'s navigation.',
+          {media:[{src:'images/netflix/v2-shortlist.jpg', alt:'Second iteration: Watch Together as its own page in Netflix\'s TV navigation, a shortlist of three titles on the TV with who loved each one, and a phone screen to pick a favorite.'}], caption:'Version 2: a shortlist of three, then a vote', wide:true}
+        ]},
+        {kicker:'Change 2', title:'Breaks: from a vote to a pause', summary:'Nobody wanted to vote on a bathroom break.', entries:[
+          '<strong>Before testing.</strong> Anyone could request a break from their phone, and the show only paused if the majority approved. Testers didn\'t buy it. Their reactions were "Why vote?", "Boo", and "So Gen-Z", and one asked for breaks long enough to nap.',
+          '<strong>After testing.</strong> I removed the vote. The host\'s phone is the remote, so the group just talks it out in the room and the host pauses. A lighter version is still an option: requests without voting that the host approves, with saved scenes playing during the break.',
+          {media:[{src:'images/netflix/break-compare.jpg', alt:'Before: the remote screen with a Request break button, a sheet to choose 30 seconds, 5 or 10 minutes, and a vote tracker showing 3 of 4 voted. After: the same remote with only Pause, Save scene and End episode.'}], caption:'Before and after: the break vote is gone, and the host just pauses', wide:true}
+        ]},
+        {kicker:'Change 3', title:'Best scene: from a bracket to a debrief', summary:'The competition went, and the saved scenes stayed.', entries:[
+          '<strong>Before testing.</strong> After the show, each person picked a favorite saved scene, and the group voted through a bracket until one won. Testers called it "too mechanical" and "time consuming", and said the screens felt complex.',
+          '<strong>After testing.</strong> Saving scenes was the part people liked, so I kept it and dropped the competition. If the host chooses to debrief, the saved scenes replay on the TV. Anyone can react or skip, and the host can star one as the group\'s best. Guests in a browser are asked to get the app to keep their scenes.',
+          {media:[{src:'images/netflix/scene-compare.jpg', alt:'Before: picking a favorite scene, a bracket round on the TV, and a results screen naming the best scene. After: a debrief screen replaying a saved scene with reactions, a prompt to make it the group\'s best, and a browser screen asking guests to download the app.'}], caption:'Before and after: from a bracket to an optional debrief', wide:true},
+          {decision:'Keep what people liked about an idea, and cut the mechanics around it.'}
+        ]},
+        {title:'Smaller fixes from testing', entries:[
+          'Six people tested the prototype. These changes came straight from what they ran into.',
+          {fixes:[
+            {was:'Yes, Maybe and No were the same color, so people mis-tapped', now:'Each answer has its own color'},
+            {was:'Swipe cards only had a short description', now:'Cards show cast, director and a country tag'},
+            {was:'"Not tonight" framed the question negatively', now:'Reworded to "Okay with these tonight?"'},
+            {was:'Saved scenes had nowhere to go', now:'A working Saved tab'},
+            {was:'Emoji reactions popped up during the show', now:'Reactions moved to the debrief'}
+          ]}
+        ]},
+        {title:'Reflection', entries:[
+          '<strong>Cut back before you throw away.</strong> When an idea doesn\'t work, it doesn\'t have to be fully abandoned. User testing shows what people like, so you can keep that part and adjust the rest. The bracket failed, but the saved scenes inside it became the debrief.'
+        ]},
+        {title:'What\'s next', entries:[
+          {bullets:[
+            'Test with a full movie or episode instead of a short clip.',
+            'Look more closely at how groups actually talk about what they just watched.'
+          ]}
+        ]}
+      ],
     },
     {
       slug:'apple-watch-consent', company:'Apple Watch', tagline:'Speculative design · 2026 · COMING SOON',
@@ -3060,6 +3138,13 @@
     function entryHtml(t){
       if(typeof t === 'string') return '<p class="body-text">'+cites(t)+'</p>';
       if(t.flow) return flowHtml(t);
+      if(t.nfLoop){
+        var st = t.nfLoop, n = st.length, dur = 21;
+        var imgs = function(k){ return st.map(function(x, i){ return '<img src="images/netflix/flow/'+k+'-'+x.id+'.jpg" alt="" loading="lazy" style="animation-delay:'+(i*dur/n - dur)+'s">'; }).join(''); };
+        return '<figure class="case-fig nfl" role="img" aria-label="'+(t.alt || '').replace(/"/g, '&quot;')+'"><div class="nfl-stage"><div class="nfl-tv">'+imgs('tv')+'</div><div class="nfl-ph">'+imgs('ph')+'</div></div>' +
+          '<ol class="nfl-steps">' + st.map(function(x, i){ return '<li style="animation-delay:'+(i*dur/n - dur)+'s"><b>'+x.t+'</b><span>'+x.d+'</span></li>'; }).join('') + '</ol>' +
+          (t.caption ? '<figcaption>'+t.caption+'</figcaption>' : '') + '</figure>';
+      }
       // a key feature's introduction: number, large name and a lead paragraph
       if(t.feature) return '<div class="feature-intro" id="feat-'+t.n+'"><span class="fi-n">Feature '+t.n+(t.tag ? ' · '+t.tag : '')+'</span>' +
         '<h5 class="fi-title">'+t.feature+(t.promise ? ':<span class="fi-promise">'+t.promise+'</span>' : '')+'</h5><p class="fi-lead">'+cites(t.d)+'</p>' +
