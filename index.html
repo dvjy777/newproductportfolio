@@ -712,6 +712,23 @@
   .hero-bricks canvas{ display:block; width:100%; height:auto; touch-action:pan-y; }
   .hero-bricks .hb-hint{ display:block; margin-top:2px; text-align:center; font-size:11px; color:var(--text-muted); opacity:0; transition:opacity .4s ease; }
   .hero-bricks[data-three]:hover .hb-hint{ opacity:1; }
+  .hero-bricks[data-three]{ position:relative; }
+  .hero-bricks.drop canvas{ outline:2px dashed var(--accent); outline-offset:-6px; border-radius:16px; }
+  .hero-bricks .hb-you{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; margin-top:8px; }
+  .hero-bricks .hb-you small{ flex-basis:100%; text-align:center; font-size:10.5px; color:var(--text-muted); display:none; }
+  .hero-bricks .hb-you.open small{ display:block; }
+  .hero-bricks .hb-pick{ display:none; gap:6px; }
+  .hero-bricks .hb-you.open .hb-pick{ display:flex; }
+  .hero-bricks .hb-you.open [data-act="open"], .hero-bricks .hb-you.is-you [data-act="open"]{ display:none; }
+  .hero-bricks .hb-btn{ font:inherit; font-size:12px; padding:6px 12px; border-radius:999px; border:0; cursor:pointer; color:var(--text); background:color-mix(in srgb, var(--text) 4.5%, transparent); transition:background .2s ease, transform .25s cubic-bezier(.34,1.56,.64,1); }
+  .hero-bricks .hb-btn:hover{ background:color-mix(in srgb, var(--text) 9%, transparent); transform:translateY(-1px); }
+  .hero-bricks .hb-btn[hidden]{ display:none; }
+  .hero-bricks .hb-cam{ position:absolute; inset:0 0 auto 0; aspect-ratio:1; border-radius:18px; overflow:hidden; background:#111; z-index:3; }
+  .hero-bricks .hb-cam[hidden]{ display:none; }
+  .hero-bricks .hb-cam video{ width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
+  .hero-bricks .hb-cam i{ position:absolute; left:30%; right:30%; top:14%; bottom:36%; border-radius:50%; box-shadow:0 0 0 999px rgba(0,0,0,.35); border:2px solid rgba(255,255,255,.7); }
+  .hero-bricks .hb-cam div{ position:absolute; left:0; right:0; bottom:12px; display:flex; justify-content:center; gap:8px; }
+  .hero-bricks .hb-cam .hb-btn{ background:rgba(255,255,255,.9); color:#111; }
   @media (prefers-reduced-motion: reduce){ .hero-bricks *{ animation:none !important; } .hero-bricks .hb, .hero-bricks .shaft{ opacity:1 !important; } }
   /* ---------- hero ---------- */
   .hero{ padding:56px 0 40px; animation:rise .6s ease both; }
@@ -5937,25 +5954,115 @@ function init(){
       mesh(new THREE.TubeGeometry(curve, 24, .07, 8), mat('#14161b', { roughness:.6 }), 0, 0, 0, g);
     });
   });
-  let chest;
-  piece(g => {                                                                                  // the figure: a hooded designer, back to us, facing the screens
-    const navy = '#22304d', dark = '#1c2333';
-    mesh(rbox(.85, 1.9, .8), mat(dark), -.48, .4 + .95, .9, g); mesh(rbox(.85, 1.9, .8), mat(dark), .48, .4 + .95, .9, g);
-    mesh(rbox(1.9, .4, .85), mat('#141a27'), 0, 2.5, .9, g);
-    chest = new THREE.Group(); chest.position.set(0, 2.7, .9); g.add(chest);
-    mesh(rbox(2.1, 1.8, 1.0), mat(navy), 0, .9, 0, chest);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(.28, 1.4, .04), new THREE.MeshStandardMaterial({ color:'#2fc7d3', emissive:'#2fc7d3', emissiveIntensity:.35 }));
+  // the figure: a hooded designer at the desk, back to us. Give it a photo and it becomes you:
+  // skin, hair and shirt colours come from the picture, then it turns round and waves.
+  let chest, fig, hood, stripe, you, armR, turnFrom = 0, turnTo = 0, turnT0 = -1e9, waveT0 = -1e9;
+  const shirtMat = new THREE.MeshStandardMaterial({ color:'#22304d', roughness:.4 });
+  const skinMat = new THREE.MeshStandardMaterial({ color:'#e0ac83', roughness:.5 });
+  const hairMat = new THREE.MeshStandardMaterial({ color:'#2a2018', roughness:.7 });
+  const hoodMat = new THREE.MeshStandardMaterial({ color:'#2a3a5c', roughness:.55 });
+  const pantsMat = mat('#1c2333');
+  piece(g => {
+    fig = new THREE.Group(); fig.position.set(0, 0, .9); g.add(fig);
+    mesh(rbox(.85, 1.9, .8), pantsMat, -.48, .4 + .95, 0, fig); mesh(rbox(.85, 1.9, .8), pantsMat, .48, .4 + .95, 0, fig);
+    mesh(rbox(1.9, .4, .85), mat('#141a27'), 0, 2.5, 0, fig);
+    chest = new THREE.Group(); chest.position.set(0, 2.7, 0); fig.add(chest);
+    mesh(rbox(2.1, 1.8, 1.0), shirtMat, 0, .9, 0, chest);
+    stripe = new THREE.Mesh(new THREE.BoxGeometry(.28, 1.4, .04), new THREE.MeshStandardMaterial({ color:'#2fc7d3', emissive:'#2fc7d3', emissiveIntensity:.35 }));
     stripe.position.set(0, .95, .52); chest.add(stripe);
-    [-1, 1].forEach(sd => { const arm = mesh(rbox(.5, 1.65, .7), mat(navy), sd * 1.33, .8, -.05, chest); arm.rotation.z = sd * .08;
-      mesh(new THREE.SphereGeometry(.24, 14, 10), mat('#141a27'), sd * 1.38, -.1, -.05, chest); });
-    const hood = mesh(new THREE.SphereGeometry(.62, 24, 18), mat('#2a3a5c', { roughness:.55 }), 0, 2.35, -.02, chest); hood.scale.set(1, 1.08, 1);
-    mesh(new THREE.CylinderGeometry(.42, .5, .3, 20), mat(navy), 0, 1.86, 0, chest);
+    [-1, 1].forEach(sd => {                                                     // arms hang from a shoulder pivot so one can wave
+      const sh = new THREE.Group(); sh.position.set(sd * 1.33, 1.6, -.05); chest.add(sh);
+      const arm = mesh(rbox(.5, 1.65, .7), shirtMat, 0, -.8, 0, sh); arm.rotation.z = sd * .08;
+      mesh(new THREE.SphereGeometry(.24, 14, 10), skinMat, sd * .05, -1.72, 0, sh);
+      if(sd === 1) armR = sh;
+    });
+    mesh(new THREE.CylinderGeometry(.42, .5, .3, 20), shirtMat, 0, 1.86, 0, chest);
+    hood = mesh(new THREE.SphereGeometry(.62, 24, 18), hoodMat, 0, 2.35, -.02, chest); hood.scale.set(1, 1.08, 1);
+    you = new THREE.Group(); you.visible = false; chest.add(you);                  // the head that looks like you
+    mesh(new THREE.CylinderGeometry(.55, .55, .85, 28), skinMat, 0, 2.4, 0, you);
+    mesh(new THREE.CylinderGeometry(.3, .3, .16, 20), skinMat, 0, 2.9, 0, you);
+    const cap = mesh(new THREE.SphereGeometry(.6, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), hairMat, 0, 2.62, .04, you); cap.scale.set(1.02, .78, 1.05);
+    mesh(rbox(1.16, .62, .28), hairMat, 0, 2.5, .44, you);                      // hair at the back of the head
+    const eye = new THREE.MeshStandardMaterial({ color:'#15120f', roughness:.3 });
+    [-.19, .19].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 10), eye); e.position.set(x, 2.5, -.53); e.scale.z = .5; you.add(e); });
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(.17, .035, 8, 20, Math.PI), eye); smile.position.set(0, 2.3, -.54); smile.rotation.z = Math.PI; you.add(smile);
   });
 
   box.dataset.three = '1'; box.classList.add('three');
   box.appendChild(renderer.domElement);
   const hint = document.createElement('span'); hint.className = 'hb-hint'; hint.textContent = 'Drag to look around · click to rebuild'; box.appendChild(hint);
   box.title = '';
+
+  // put yourself in: a selfie or a dropped photo. The picture is read here in the browser and never sent anywhere.
+  const ui = document.createElement('div'); ui.className = 'hb-you';
+  ui.innerHTML = '<button type="button" class="hb-btn" data-act="open">Put yourself in</button>' +
+    '<span class="hb-pick"><button type="button" class="hb-btn" data-act="cam">Take a photo</button><button type="button" class="hb-btn" data-act="file">Choose a photo</button></span>' +
+    '<button type="button" class="hb-btn" data-act="reset" hidden>Back to the designer</button>' +
+    '<input type="file" accept="image/*" hidden><small>Your photo stays on your device.</small>';
+  box.appendChild(ui);
+  const cam = document.createElement('div'); cam.className = 'hb-cam'; cam.hidden = true;
+  cam.innerHTML = '<video playsinline muted></video><i></i><div><button type="button" class="hb-btn" data-act="snap">Snap</button><button type="button" class="hb-btn" data-act="cancel">Cancel</button></div>';
+  box.appendChild(cam);
+  const fileIn = ui.querySelector('input'), video = cam.querySelector('video'), q = a => box.querySelector('[data-act="'+a+'"]');
+  let stream = null;
+  function stopCam(){ if(stream) stream.getTracks().forEach(t => t.stop()); stream = null; cam.hidden = true; }
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if(!b) return;
+    const act = b.dataset.act;
+    if(act === 'open') ui.classList.toggle('open');
+    if(act === 'file') fileIn.click();
+    if(act === 'reset') becomeDesigner();
+    if(act === 'cancel') stopCam();
+    if(act === 'cam'){
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ fileIn.click(); return; }
+      navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:640, height:640 } }).then(s => {
+        stream = s; video.srcObject = s; cam.hidden = false; video.play();
+      }).catch(() => fileIn.click());
+    }
+    if(act === 'snap' && stream){
+      const c = document.createElement('canvas'), sz = Math.min(video.videoWidth, video.videoHeight) || 480;
+      c.width = c.height = sz; c.getContext('2d').drawImage(video, (video.videoWidth - sz) / 2, (video.videoHeight - sz) / 2, sz, sz, 0, 0, sz, sz);
+      stopCam(); becomeYou(c);
+    }
+  });
+  fileIn.addEventListener('change', () => { const f = fileIn.files[0]; if(f) loadFile(f); fileIn.value = ''; });
+  box.addEventListener('dragover', e => { if([...e.dataTransfer.types].includes('Files')){ e.preventDefault(); box.classList.add('drop'); } });
+  box.addEventListener('dragleave', () => box.classList.remove('drop'));
+  box.addEventListener('drop', e => { e.preventDefault(); box.classList.remove('drop'); const f = [...e.dataTransfer.files].find(f => /^image\//.test(f.type)); if(f) loadFile(f); });
+  function loadFile(f){ const url = URL.createObjectURL(f), img = new Image(); img.onload = () => { becomeYou(img); URL.revokeObjectURL(url); }; img.src = url; }
+
+  // read skin, hair and shirt colours: find the skin-toned face, take the hair just above it and the shirt below
+  function readColours(src){
+    const W = 96, H = Math.max(24, Math.round(W * (src.height || src.videoHeight || 1) / (src.width || src.videoWidth || 1)));
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently:true });
+    x.drawImage(src, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
+    const px = (i, j) => { const k = (j * W + i) * 4; return [d[k], d[k + 1], d[k + 2]]; };
+    const isSkin = ([r, g, b]) => { const y = .299*r + .587*g + .114*b, cb = 128 - .169*r - .331*g + .5*b, cr = 128 + .5*r - .419*g - .081*b; return y > 45 && cb > 77 && cb < 127 && cr > 135 && cr < 175; };
+    let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0;
+    for(let j = 0; j < H * .85; j++) for(let i = Math.round(W * .12); i < W * .88; i++) if(isSkin(px(i, j))){ n++; sx += i; sy += j; sxx += i * i; syy += j * j; }
+    let cx = W / 2, cy = H * .4, hw = W * .16, hh = H * .17;
+    if(n > W * H * .02){ cx = sx / n; cy = sy / n; hw = Math.max(W * .08, Math.min(W * .3, Math.sqrt(sxx / n - cx * cx) * 1.3)); hh = Math.max(H * .08, Math.min(H * .32, Math.sqrt(syy / n - cy * cy) * 1.3)); }
+    function median(list){ if(!list.length) return null; return [0, 1, 2].map(ch => { const v = list.map(p => p[ch]).sort((a, b) => a - b); return v[v.length >> 1]; }); }
+    function region(x0, x1, y0, y1, keep){ const out = []; for(let j = Math.max(0, Math.round(y0)); j < Math.min(H, Math.round(y1)); j++) for(let i = Math.max(0, Math.round(x0)); i < Math.min(W, Math.round(x1)); i++){ const p = px(i, j); if(!keep || keep(p)) out.push(p); } return out; }
+    const skin = median(region(cx - hw * .6, cx + hw * .6, cy - hh * .5, cy + hh * .5, isSkin)) || [224, 172, 131];
+    const hairPx = region(cx - hw * .8, cx + hw * .8, cy - hh * 1.6, cy - hh * .9, p => !isSkin(p));
+    const hair = hairPx.length > 6 ? median(hairPx) : [42, 32, 24];
+    const shirt = median(region(cx - hw * 1.4, cx + hw * 1.4, cy + hh * 1.7, cy + hh * 2.8)) || [34, 48, 77];
+    const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    return { skin:hex(skin), hair:hex(hair), shirt:hex(shirt) };
+  }
+  function turn(to){ turnFrom = fig.rotation.y; turnTo = to; turnT0 = performance.now(); }
+  function becomeYou(src){
+    const c = readColours(src);
+    skinMat.color.set(c.skin); hairMat.color.set(c.hair); shirtMat.color.set(c.shirt);
+    hood.visible = false; stripe.visible = false; you.visible = true;
+    turn(Math.PI); waveT0 = performance.now() + 1000;
+    ui.classList.remove('open'); ui.classList.add('is-you'); q('reset').hidden = false;
+  }
+  function becomeDesigner(){
+    skinMat.color.set('#e0ac83'); shirtMat.color.set('#22304d'); hood.visible = true; stripe.visible = true; you.visible = false;
+    turn(0); ui.classList.remove('is-you'); q('reset').hidden = true;
+  }
 
   // drop the pieces in, one after another
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5987,6 +6094,12 @@ function init(){
       if(still) return; if(s <= 0){ p.visible = false; return; } p.visible = true; p.position.y = s >= 1 ? 0 : 14 * (1 - back(s)); });
     if(now - last > 120){ last = now; screens.forEach(sc => drawScreen(sc, t)); leds.forEach((m, i) => m.emissiveIntensity = (Math.sin(t * 2.2 + i * 1.7) > -.2) ? 2 : .2); }
     if(chest && !still) chest.position.y = 2.7 + Math.sin(t * 1.5) * .03;
+    if(fig){                                                                  // turn round, then wave
+      const k = Math.min(1, (now - turnT0) / 1100), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      fig.rotation.y = turnFrom + (turnTo - turnFrom) * (still ? 1 : e);
+      const w = (now - waveT0) / 1000;
+      armR.rotation.z = (w > 0 && w < 2.6 && !still) ? Math.min(1, w * 3, (2.6 - w) * 3) * (2.6 + .35 * Math.sin(w * 11)) : 0;
+    }
     controls.update(); renderer.render(scene, camera);
     requestAnimationFrame(loop);
   }
