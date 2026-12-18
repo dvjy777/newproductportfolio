@@ -851,14 +851,15 @@
   .aw-cover{ display:flex; flex-direction:column; align-items:center; font-size:clamp(8px,1.05vw,13px); font-family:-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height:1.15; }
   .case-hero .hero-logo .aw-cover{ font-size:clamp(11px,1.6vw,19px); }
   .aw-cover *{ font-style:normal; }
-  .aw-band{ display:block; width:7.2em; height:3.2em; background:repeating-linear-gradient(0deg,#26272b 0 .18em,#1d1e21 .18em .36em); }
-  .aw-band.t{ border-radius:.9em .9em 0 0; } .aw-band.b{ border-radius:0 0 .9em .9em; }
-  .aw-case{ position:relative; display:block; width:11.4em; height:13.6em; padding:.42em; border-radius:3.1em;
-    background:linear-gradient(145deg,#4a4c52,#1a1b1e 55%,#2c2e33); box-shadow:0 1.6em 4em rgba(0,0,0,.6), inset 0 .08em 0 rgba(255,255,255,.18); }
-  .aw-crown{ position:absolute; right:-.55em; top:3.1em; width:.75em; height:2.1em; border-radius:.3em; background:repeating-linear-gradient(0deg,#6a6d74 0 .12em,#3a3c41 .12em .24em); animation:awCrown 9s infinite; }
-  .aw-side{ position:absolute; right:-.3em; top:6.6em; width:.4em; height:2.6em; border-radius:.2em; background:#3a3c41; }
-  .aw-x2{ position:absolute; left:calc(100% + 1em); top:3.5em; white-space:nowrap; padding:.25em .6em; border-radius:1em; font-size:.8em; font-weight:600; color:#fff; background:#5E5CE6; opacity:0; animation:awTag 9s infinite; }
-  .aw-screen{ position:relative; display:block; width:100%; height:100%; border-radius:2.75em; background:#000; overflow:hidden; color:#fff; }
+  /* the real Apple Watch hardware (from Apple's watchOS kit, via the project's Figma file), drawn over the animated screen; its screen is a transparent cutout */
+  .aw-cover{ position:relative; display:block; width:14.3em; height:22.45em; }
+  .aw-cover::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw.png') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1.4em 1.6em rgba(40,30,40,.28)); }
+  .aw-band{ display:none; }
+  .aw-case{ position:absolute; left:12.86%; top:21.82%; width:74.29%; height:56.36%; display:block; }
+  .aw-crown{ position:absolute; z-index:3; left:calc(100% + .62em); top:2.05em; width:1em; height:2.5em; border-radius:.45em; animation:awCrown 9s infinite; }
+  .aw-side{ display:none; }
+  .aw-x2{ position:absolute; z-index:3; left:calc(100% + 2em); top:3.5em; white-space:nowrap; padding:.25em .6em; border-radius:1em; font-size:.8em; font-weight:600; color:#fff; background:#5E5CE6; opacity:0; animation:awTag 9s infinite; }
+  .aw-screen{ position:absolute; inset:-.1em; z-index:1; display:block; border-radius:2.6em; background:#000; overflow:hidden; color:#fff; }
   .aw-s{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.2em 1em; opacity:0; }
   .aw-s.s1{ justify-content:flex-start; padding-top:1.1em; background:radial-gradient(circle at 50% 52%, rgba(229,19,43,.55), rgba(229,19,43,0) 62%); animation:awS1 9s infinite; }
   .aw-s.s2{ animation:awS2 9s infinite; } .aw-s.s3{ animation:awS3 9s infinite; }
@@ -882,7 +883,7 @@
   @keyframes awS1{ 0%,38%{ opacity:1; } 42%,96%{ opacity:0; } 100%{ opacity:1; } }
   @keyframes awS2{ 0%,40%{ opacity:0; } 44%,64%{ opacity:1; } 68%,100%{ opacity:0; } }
   @keyframes awS3{ 0%,66%{ opacity:0; } 70%,95%{ opacity:1; } 99%,100%{ opacity:0; } }
-  @keyframes awCrown{ 0%,33%,36.5%,39.5%,100%{ transform:none; box-shadow:none; } 35%,38%{ transform:translateX(-.25em); box-shadow:0 0 .8em #5E5CE6; } }
+  @keyframes awCrown{ 0%,33%,36.5%,39.5%,100%{ background:rgba(94,92,230,0); box-shadow:none; } 35%,38%{ background:rgba(94,92,230,.45); box-shadow:0 0 1em #5E5CE6; } }
   @keyframes awTag{ 0%,31%{ opacity:0; transform:translateX(-.3em); } 34%,44%{ opacity:1; transform:none; } 48%,100%{ opacity:0; } }
   @keyframes awBeat{ 0%,100%{ transform:scale(1); } 15%{ transform:scale(1.07); } 30%{ transform:scale(.98); } 45%{ transform:scale(1.04); } }
   @media (prefers-reduced-motion: reduce){ .aw-cover *{ animation:none !important; } .aw-s.s1{ opacity:1; } }
@@ -897,6 +898,7 @@
   .thumb.light .tag{ color:#3D3929; }
   .progress-pill{
     position:absolute; top:16px; right:16px; z-index:2;
+  .card.locked .thumb[style*="#f6f5f3"] .progress-pill{ color:#3D3929; background:rgba(61,57,41,.08); }
     font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
     color:#9A4A2E; background:rgba(217,119,87,.14); border:1px solid rgba(217,119,87,.35);
     padding:5px 10px; border-radius:999px;
@@ -2736,7 +2738,7 @@
       accent:'#FF375F',
       locked:true,   // shown on the home page but not clickable until the case study is public
       // the watch cover: a watchOS screen from the prototype, looping heart rate -> double-press the Crown -> sensing paused
-      coverBg:'radial-gradient(ellipse 50% 60% at 50% 55%, rgba(255,55,95,.20), rgba(255,55,95,0) 70%), #0b0c0e',
+      coverBg:'radial-gradient(ellipse 45% 55% at 50% 52%, rgba(255,55,95,.14), rgba(255,55,95,0) 70%), linear-gradient(180deg,#f6f5f3,#e7e5e1)',
       logo:'<div class="aw-cover" aria-hidden="true"><span class="aw-band t"></span><span class="aw-case"><span class="aw-crown"></span><em class="aw-x2">Crown ×2</em><span class="aw-side"></span>' +
           '<span class="aw-screen">' +
             '<span class="aw-s s1"><span class="aw-top"><b class="aw-pill"><i></i>Until Jan 2</b><b class="aw-time">10:09</b></span>' +
