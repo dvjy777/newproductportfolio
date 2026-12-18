@@ -1611,6 +1611,44 @@
   .aw-hmw-app{ align-self:flex-end; font-size:clamp(11px,3.3vw,14px); font-weight:600; color:#FF375F; margin-bottom:8%; }
   .aw-hmw-scr p{ margin:0; font-size:clamp(14px,4.4vw,18.5px); line-height:1.28; font-weight:600; letter-spacing:-.01em; }
   /* Apple Watch case: the Crown flows as looping keyframes, two per row */
+  /* Apple Watch research: what the watch captures, the Pew rings, and watch-screen bentos */
+  .aws{ display:grid; grid-template-columns:1fr auto 1fr; gap:18px 26px; align-items:center; margin:22px 0 10px; padding:26px 24px; border-radius:22px; background:#f7f7fa; color:#1d1d1f; }
+  .aws-col h5{ margin:0 0 10px; font-size:12px; font-weight:600; letter-spacing:.02em; color:#6e6e73; }
+  .aws-i{ display:grid; grid-template-columns:auto 1fr; gap:2px 10px; padding:10px 0; }
+  .aws-i + .aws-i{ border-top:0; }
+  .aws-i i{ grid-row:span 2; width:10px; height:10px; margin-top:5px; border-radius:50%; background:#FF375F; }
+  .aws-i.out i{ background:#5E5CE6; }
+  .aws-i b{ font-size:14.5px; font-weight:600; }
+  .aws-i span{ font-size:12.5px; color:#6e6e73; }
+  .aws-i em{ font-style:normal; font-weight:600; color:#1d1d1f; }
+  .aws-w{ position:relative; width:11.4em; height:17.9em; font-size:15px; }
+  .aws-w::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw@2x.png') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1em 1.2em rgba(40,30,40,.2)); }
+  .aws-scr{ position:absolute; left:12.86%; top:21.82%; width:74.29%; height:56.36%; z-index:1; border-radius:2.1em; background:radial-gradient(circle at 50% 50%, rgba(229,19,43,.5), rgba(229,19,43,0) 65%), #000; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .aws-scr b{ font-size:2.1em; font-weight:700; line-height:1; }
+  .aws-scr small{ margin-top:.3em; font-size:.65em; font-weight:600; opacity:.8; }
+  .aws-scr span{ margin-top:.7em; font-size:.55em; color:rgba(255,255,255,.6); }
+  .aws-cap{ margin:0 0 26px; font-size:13px; color:var(--text-muted); text-align:center; }
+  @media(max-width:820px){ .aws{ grid-template-columns:1fr; justify-items:center; } .aws-col{ width:100%; } .aws-w{ order:-1; } }
+  .awr{ display:grid; grid-template-columns:auto 1fr; gap:22px 34px; align-items:center; margin:22px 0 10px; padding:28px; border-radius:22px; background:#000; color:#fff; }
+  .awr svg{ width:clamp(170px,22vw,230px); height:auto; transform:rotate(-90deg); }
+  .awr circle{ fill:none; stroke-width:9; stroke-linecap:round; }
+  .awr .bg{ opacity:.22; }
+  .awr .fg{ stroke-dasharray:var(--v) 100; animation:awrIn 1.4s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes awrIn{ from{ stroke-dasharray:0 100; } }
+  .awr ul{ list-style:none; margin:0; padding:0; display:grid; gap:16px; }
+  .awr li b{ display:block; font-size:clamp(30px,3.6vw,40px); font-weight:700; line-height:1; letter-spacing:-.02em; }
+  .awr li span{ display:block; margin-top:4px; font-size:14px; line-height:1.4; color:rgba(255,255,255,.72); max-width:34ch; }
+  .awr-src{ grid-column:1 / -1; margin:0; font-size:12px; color:rgba(255,255,255,.5); }
+  .awr-src a{ color:inherit; }
+  @media(max-width:640px){ .awr{ grid-template-columns:1fr; justify-items:center; } }
+  .awb{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px; margin:22px 0 28px; }
+  .awb > div{ display:flex; flex-direction:column; min-height:200px; padding:20px 20px 22px; border-radius:38px; background:#000; color:#fff; font-family:-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .awb-hd{ align-self:flex-end; text-align:right; font-size:12px; font-weight:600; line-height:1.25; color:rgba(255,255,255,.55); }
+  .awb-hd b{ display:block; color:var(--awb, #FF375F); font-weight:600; }
+  .awb h5{ margin:auto 0 6px; padding-top:18px; font-size:18px; font-weight:700; line-height:1.2; letter-spacing:-.01em; }
+  .awb p{ margin:0; font-size:13.5px; line-height:1.4; color:rgba(255,255,255,.68); }
+  .awb.law{ --awb:#8E8CFF; }
+  @media (prefers-reduced-motion: reduce){ .awr .fg{ animation:none; } }
   /* Apple Watch: before / after as two live watches you can use */
   .awl-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; margin:26px 0 8px; }
   @media(max-width:720px){ .awl-grid{ grid-template-columns:1fr; } }
@@ -2905,9 +2943,32 @@
       ],
       overview:'Most people skip privacy policies, and on a smartwatch, consent to collect heart rate and other body data is usually given once and then forgotten. For my Media Law final, I asked two questions: how are health data that people share, and data collected just by wearing a device, protected by company policies and the law? And how could watchOS learn from past privacy cases to notify people better and get more specific consent? The result is a speculative Apple Watch where consent is recurring and specific, without overwhelming the person wearing it.',
       research:[
-        '<strong>Why wearables.</strong> Wearables now sense heart rate, HRV, ECG, blood oxygen, motion, skin conductance and more, and and people already feel they have lost track of their data. In a 2023 Pew Research survey of 5,101 U.S. adults, 81% were concerned about how companies use the data they collect, 67% said they understand little to nothing about what companies do with it, and 56% often click “agree” without reading the privacy policy (<a href="https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/" target="_blank" rel="noopener">Pew Research Center, 2023</a>).',
-        '<strong>The cases.</strong> I looked at <em>Rosenbach v. Six Flags</em> and <em>Patel v. Facebook</em> under Illinois\' Biometric Information Privacy Act (BIPA), <em>Spoljaric v. Savarese</em> on Fitbit data in discovery, <em>State v. Dabate</em>, where Fitbit data contradicted a murder suspect\'s timeline, and the 2016 Apple–FBI encryption dispute.',
-        '<strong>The legal landscape.</strong> BIPA, HIPAA, the FTC Act and its Health Breach Notification Rule, and state laws such as Washington\'s My Health My Data Act.',
+        '<strong>Why wearables.</strong> A watch is worn all day, so it collects body data all day. Most of it happens in the background, without a prompt.',
+        {awSensors:{
+          body:[['Heart rate and HRV', 'Optical heart sensor', 'background'], ['Blood oxygen', 'Optical sensor', 'background'], ['ECG', 'Electrical heart sensor', 'when you start it'], ['Wrist temperature', 'Temperature sensor', 'overnight']],
+          around:[['Motion, steps and falls', 'Accelerometer and gyroscope', 'always'], ['Location and routes', 'GPS', 'workouts and apps'], ['Noise levels', 'Microphone', 'when turned on']]
+        }, caption:'What Apple Watch captures, and when.'},
+        '<strong>People already feel they have lost track.</strong> In a 2023 Pew Research survey of 5,101 U.S. adults:',
+        {awRings:[
+          [81, 'are concerned about how companies use the data they collect'],
+          [67, 'understand little to nothing about what companies do with it'],
+          [56, 'often click “agree” without reading the privacy policy']
+        ], src:'<a href="https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/" target="_blank" rel="noopener">Pew Research Center, 2023</a> · 5,101 U.S. adults'},
+        '<strong>The cases.</strong> Five cases show what can happen to body data once it is collected.',
+        {awBento:[
+          ['BIPA', '2019', 'Rosenbach v. Six Flags', 'Collecting a fingerprint without consent is enough to sue. No other harm needed.'],
+          ['BIPA', '2019', 'Patel v. Facebook', 'Face recognition without consent ended in a $650 million settlement.'],
+          ['Discovery', '2020', 'Spoljaric v. Savarese', 'A court weighed whether someone\'s Fitbit data had to be handed over in a lawsuit.'],
+          ['Evidence', 'Connecticut', 'State v. Dabate', 'Fitbit data contradicted a murder suspect\'s timeline.'],
+          ['Encryption', '2016', 'Apple and the FBI', 'Apple refused to build a way into a locked iPhone.']
+        ]},
+        '<strong>The legal landscape.</strong> The laws that decide who can collect body data, and what they owe you.',
+        {law:true, awBento:[
+          ['Illinois', '2008', 'BIPA', 'Written consent before collecting fingerprints or face scans, and people can sue.'],
+          ['Federal', '1996', 'HIPAA', 'Covers doctors, hospitals and insurers. Most wearable and fitness apps fall outside it.'],
+          ['Federal', 'FTC', 'FTC Act and Health Breach Notification Rule', 'Bans deceptive data practices, and makes health apps outside HIPAA report breaches.'],
+          ['Washington', '2023', 'My Health My Data Act', 'Consent before collecting consumer health data, defined broadly, and people can sue.']
+        ]},
         '<strong>The opportunity.</strong> Apple\'s App Tracking Transparency already flipped tracking from automatic to asked. What if consent on the watch worked the same way, recurring and specific, and never a one-time binding agreement?'
       ],
       chapters:[
@@ -3483,6 +3544,24 @@
         '<blockquote class="statement-quote" aria-label="'+t.hmw.replace(/"/g, '&quot;')+'"><span class="qm">“</span>' +
         t.hmw.split(' ').map(function(w, i){ return '<span class="rw" aria-hidden="true" style="--i:'+i+'">'+w+'</span>'; }).join(' ') + '<span class="qm">”</span></blockquote>'+(t.src ? '<p class="hmw-src">'+t.src+'</p>' : '')+'</div></div>';
       // label + text pairs, e.g. brand purpose, target and personality
+      // Apple Watch: what the watch captures, sensor by sensor
+      if(t.awSensors){
+        var col = function(h, list, out){ return '<div class="aws-col"><h5>'+h+'</h5>' + list.map(function(x){ return '<div class="aws-i'+(out ? ' out' : '')+'"><i></i><b>'+x[0]+'</b><span>'+x[1]+' · <em>'+x[2]+'</em></span></div>'; }).join('') + '</div>'; };
+        return '<figure class="aws" aria-label="What Apple Watch captures">' + col('From your body', t.awSensors.body) +
+          '<div class="aws-w" aria-hidden="true"><div class="aws-scr"><b>86</b><small>BPM</small><span>Sensing</span></div></div>' + col('Around you', t.awSensors.around, true) + '</figure>' +
+          (t.caption ? '<p class="aws-cap">'+t.caption+'</p>' : '');
+      }
+      // Pew numbers as Activity-style rings
+      if(t.awRings){
+        var cols = ['#FF375F', '#FF9F0A', '#64D2FF'], rr = [44, 33, 22];
+        return '<figure class="awr"><svg viewBox="0 0 100 100" aria-hidden="true">' + t.awRings.map(function(x, i){
+            return '<circle class="bg" cx="50" cy="50" r="'+rr[i]+'" stroke="'+cols[i]+'" pathLength="100"/><circle class="fg" cx="50" cy="50" r="'+rr[i]+'" stroke="'+cols[i]+'" pathLength="100" style="--v:'+x[0]+'"/>'; }).join('') +
+          '</svg><ul>' + t.awRings.map(function(x, i){ return '<li><b style="color:'+cols[i]+'">'+x[0]+'%</b><span>'+x[1]+'</span></li>'; }).join('') + '</ul>' +
+          (t.src ? '<p class="awr-src">'+t.src+'</p>' : '') + '</figure>';
+      }
+      // watch-screen bentos: a coloured title and tag top right, the name, one line
+      if(t.awBento) return '<div class="awb'+(t.law ? ' law' : '')+'">' + t.awBento.map(function(c){
+        return '<div><span class="awb-hd">'+c[1]+'<b>'+c[0]+'</b></span><h5>'+c[2]+'</h5><p>'+c[3]+'</p></div>'; }).join('') + '</div>';
       // before / after as two live watches: today's four menus vs. the Crown gesture
       if(t.awLive){
         var W = function(inner, crown){ return '<div class="awl-w"><div class="awl-case"><div class="awl-scr">'+inner+'</div>'+(crown ? '<button type="button" class="awl-crown" data-awl="crown" aria-label="Digital Crown"></button>' : '')+'</div></div>'; };
