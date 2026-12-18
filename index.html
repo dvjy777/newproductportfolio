@@ -1257,11 +1257,10 @@
   @keyframes nflStep{ 0%{border-top-color:rgba(128,128,128,.25); color:var(--text-muted)} 2.5%{border-top-color:#E50914; color:var(--text)} 16.7%{border-top-color:#E50914; color:var(--text)} 19%{border-top-color:rgba(128,128,128,.25); color:var(--text-muted)} 100%{border-top-color:rgba(128,128,128,.25); color:var(--text-muted)} }
   @media(max-width:700px){ .nfl-steps span{ display:none; } .nfl-steps b{ font-size:11.5px; } .nfl-stage{ padding:6% 20% 10% 4%; } .nfl-ph{ width:24%; } }
   @media(prefers-reduced-motion:reduce){ .nfl-tv img, .nfl-ph img, .nfl-steps li{ animation:none; } .nfl-tv img:first-child, .nfl-ph img:first-child{ opacity:1; } }
+  /* flat card: no backlight or gradient glow, just a quiet surface and a hairline; the accent lives in the text */
   .glance{
-    margin:34px 0 10px; border:0; border-radius:26px; padding:28px clamp(20px,3.4vw,34px);
-    background:var(--gl-bg, linear-gradient(180deg, var(--accent-soft), rgba(232,238,252,.25)));
-    /* soft backlight in the project's accent */
-    box-shadow:0 28px 70px -34px color-mix(in srgb, var(--gl-accent, var(--accent)) 60%, transparent), 0 8px 26px -16px color-mix(in srgb, var(--gl-accent, var(--accent)) 35%, transparent);
+    margin:34px 0 10px; border-radius:22px; padding:28px clamp(20px,3.4vw,34px);
+    background:color-mix(in srgb, var(--text) 3.5%, transparent); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); box-shadow:none;
   }
   .glance-head{ color:var(--gl-accent, var(--accent)); margin-bottom:16px; }
   .gl-decision{ margin:0 0 26px; font-size:clamp(20px, 2.1vw, 27px); line-height:1.32; letter-spacing:-.01em; font-weight:500; color:var(--text); max-width:46ch; text-wrap:pretty; }
@@ -1270,7 +1269,7 @@
   .gl-step{ display:flex; gap:16px; align-items:flex-start; }
   .gl-step .label{ margin-bottom:6px; }
   .gl-step p{ margin:0; font-size:15px; line-height:1.6; color:var(--text); max-width:48ch; }
-  .gl-shot{ flex:0 0 auto; width:64px; border-radius:12px; box-shadow:0 10px 24px -12px rgba(20,33,61,.35), 0 0 0 1px rgba(20,33,61,.06); }
+  .gl-shot{ flex:0 0 auto; width:64px; border-radius:12px; box-shadow:0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent); }
   .gl-arrow{ display:none; color:var(--gl-accent, var(--accent)); font-size:22px; line-height:1; padding-top:20px; }
   @media(min-width:760px){ .gl-arrow{ display:block; } }
   .gl-role{ margin:20px 0 0; font-size:13.5px; line-height:1.55; color:var(--text-muted); }
