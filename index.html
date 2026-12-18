@@ -1489,30 +1489,23 @@
     .case-nav .case-nav-list{ order:3; display:block; padding:2px 16px 14px; }
     .case-nav .case-nav-list a{ font-size:13px; line-height:1.35; padding:5px 0; }
   }
-  /* wide screens, redesigned: no box, a thin progress line down the left that fills with the
-     project's colour as you read, a numbered marker per section, and the current one lit up */
+  /* wide screens, redesigned: no box, no dots or lines; a numbered list where the section
+     you're reading gets its number in the project's colour, bold text and a soft highlight */
   @media (min-width:1024px){
     html body .case-nav, html body .case-nav.shown, html body .case-nav.open, html body .case-nav.has-depth{
       background:none !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; border-radius:0; overflow:visible; }
     .case-nav .cn-bar{ padding:0 0 14px; }
-    .case-nav .case-nav-head{ padding:0 0 8px; font-family:'Geist Mono', monospace; font-size:10.5px; letter-spacing:.1em; }
-    .case-nav .case-nav-list{ position:relative; counter-reset:sec; padding:4px 0 6px; overflow:visible; }
-    .case-nav .case-nav-list::before, .case-nav .case-nav-list::after{ content:''; position:absolute; left:5.25px; top:16px; width:1.5px; border-radius:2px; }
-    .case-nav .case-nav-list::before{ bottom:18px; background:color-mix(in srgb, var(--text) 13%, transparent); }
-    .case-nav .case-nav-list::after{ height:calc((100% - 34px) * var(--progress, 0)); background:var(--nav-accent, var(--accent)); transition:height .15s linear; }
+    .case-nav .case-nav-head{ padding:0 10px 8px; font-family:'Geist Mono', monospace; font-size:10.5px; letter-spacing:.1em; }
+    .case-nav .case-nav-list{ counter-reset:sec; padding:0; overflow:visible; }
     .case-nav .case-nav-list li{ counter-increment:sec; }
-    .case-nav .case-nav-list a{ position:relative; display:block; padding:6px 0 6px 22px; font-size:13px; line-height:1.35;
-      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:color-mix(in srgb, var(--text) 42%, transparent); transition:color .2s ease, font-size .2s ease; }
+    .case-nav .case-nav-list .cn-dot{ display:none; }
+    .case-nav .case-nav-list a{ display:block; padding:6px 10px; border-radius:10px; font-size:13px; line-height:1.35;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:color-mix(in srgb, var(--text) 42%, transparent); transition:color .2s ease, background .2s ease; }
     .case-nav .case-nav-list a::before{ content:counter(sec, decimal-leading-zero); font-family:'Geist Mono', monospace; font-size:10.5px; margin-right:9px; opacity:.75; }
     .case-nav .case-nav-list a.done{ color:color-mix(in srgb, var(--text) 62%, transparent); }
-    .case-nav .case-nav-list a:hover{ color:var(--text); }
-    .case-nav .case-nav-list a.active{ color:var(--text); font-weight:600; font-size:14px; }
+    .case-nav .case-nav-list a:hover{ color:var(--text); background:color-mix(in srgb, var(--text) 5%, transparent); }
+    .case-nav .case-nav-list a.active{ color:var(--text); font-weight:600; background:color-mix(in srgb, var(--nav-accent, var(--accent)) 14%, transparent); }
     .case-nav .case-nav-list a.active::before{ color:var(--nav-accent, var(--accent)); opacity:1; }
-    .case-nav .case-nav-list .cn-dot{ position:absolute; z-index:1; left:2px; top:50%; width:8px; height:8px; margin-top:-4px;
-      border:1.5px solid color-mix(in srgb, var(--text) 28%, transparent); background:var(--bg); }
-    .case-nav .case-nav-list a.done .cn-dot{ background:var(--nav-accent, var(--accent)); border-color:var(--nav-accent, var(--accent)); transform:scale(.75); }
-    .case-nav .case-nav-list a.active .cn-dot{ background:var(--nav-accent, var(--accent)); border-color:var(--nav-accent, var(--accent)); transform:scale(1.3);
-      box-shadow:0 0 0 4px color-mix(in srgb, var(--nav-accent, var(--accent)) 22%, transparent); }
   }
 
   .case-block:last-of-type{ border-bottom:none; }
