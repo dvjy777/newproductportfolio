@@ -1973,16 +1973,15 @@
   .pick svg{ display:block; flex:0 0 auto; width:24px; height:24px; fill:none; stroke:var(--nav-accent, var(--accent)); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
   .pick b{ display:block; margin-top:10px; font-size:15px; font-weight:600; }
   .pick > span{ display:block; margin-top:3px; font-size:13.5px; line-height:1.45; color:var(--text-muted); }
-  .fixes{ display:grid; gap:10px; margin-top:20px; }
-  .pick.fix{ position:relative; padding-right:44px; }
+  .fixes{ display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; margin-top:20px; }
+  .pick.fix{ position:relative; display:flex; flex-direction:column; align-items:flex-start; text-align:left; padding:16px 16px 14px; }
   .pick.fix.static{ cursor:default; background:#F4F1EA; }
-  .fix-was, .fix-now{ display:flex; gap:10px; font-size:14px; line-height:1.45; }
-  .fix-was{ color:var(--text-muted); text-decoration:line-through; text-decoration-color:rgba(61,57,41,.35); }
-  .fix-now{ margin-top:6px; font-weight:500; }
-  .fix-was i, .fix-now i{ flex:0 0 auto; font-style:normal; font-size:11px; font-weight:600; letter-spacing:.04em; padding:2px 6px; border-radius:6px; height:fit-content; text-decoration:none; }
-  .fix-was i{ background:rgba(61,57,41,.08); }
-  .fix-now i{ background:var(--nav-accent, var(--accent)); color:#fff; }
-  .fix-play{ position:absolute; right:16px; top:50%; transform:translateY(-50%); font-style:normal; font-size:11px; color:var(--nav-accent, var(--accent)); }
+  .pick.fix .fix-n{ display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--nav-accent, var(--accent)); color:#fff; font-size:12px; font-weight:700; margin-bottom:10px; }
+  .fix-h{ font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); margin-bottom:3px; }
+  .fix-was{ font-size:14px; line-height:1.45; color:var(--text-muted); }
+  .fix-now{ align-self:stretch; margin-top:12px; padding-top:10px; border-top:1px dashed color-mix(in srgb, var(--text) 22%, transparent); font-size:14.5px; line-height:1.45; font-weight:600; color:var(--text); }
+  .fix-now::before{ content:'\2192  '; color:var(--nav-accent, var(--accent)); }
+  .fix-play{ margin-top:12px; font-style:normal; font-size:12px; font-weight:600; color:var(--nav-accent, var(--accent)); }
   /* the top prototype can be watched or used */
   .try-demo .proto-stage{ flex-direction:column; align-items:center; gap:18px; border:0; border-radius:26px; }
   .try-toggle{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
@@ -3404,8 +3403,9 @@
         }).join('') + '</div></div>';
       // before and after fixes; the ones with a demo play it on the phone beside them
       if(t.fixes) return '<div class="fixes">' + t.fixes.map(function(o, i){
-          var inner = '<span class="fix-was"><i>v1</i>'+o.was+'</span><span class="fix-now"><i>v2</i>'+o.now+'</span>';
-          return o.demo !== undefined ? '<button type="button" class="pick fix" aria-pressed="'+(i ? 'false' : 'true')+'"'+pickAttrs({demo:o.demo, d:o.now + '.'}, o.now)+'>'+inner+'<em class="fix-play" aria-hidden="true">&#9654;</em></button>' : '<div class="pick fix static">'+inner+'</div>';
+          // a card per fix: what v1 got wrong, then what v2 does; no strikethrough
+          var inner = '<span class="fix-n">'+(i + 1)+'</span><span class="fix-h">In v1</span><span class="fix-was">'+o.was+'</span><span class="fix-now">'+o.now+'</span>';
+          return o.demo !== undefined ? '<button type="button" class="pick fix" aria-pressed="'+(i ? 'false' : 'true')+'"'+pickAttrs({demo:o.demo, d:o.now + '.'}, o.now)+'>'+inner+'<em class="fix-play" aria-hidden="true">&#9654; Watch v2</em></button>' : '<div class="pick fix static">'+inner+'</div>';
         }).join('') + '</div>';
       // one phone that loops an action, with buttons underneath to switch actions
       if(t.phone){
