@@ -1361,6 +1361,9 @@
   .case-block{ padding:34px 0; border-bottom:1px solid var(--border); }
   /* ---------- case study navigator ---------- */
   .glance, .case-block{ scroll-margin-top:130px; }
+  /* no hairline separators inside case studies: sections are set apart by space instead */
+  #case-view :is(.case-block, .chapter-open, .case-intro, .meta-grid){ border-top:0; border-bottom:0; }
+  #case-view .case-block{ padding:44px 0; }
   .read-progress{
     position:fixed; left:0; right:0; top:0; height:2px; z-index:41;
     background:var(--nav-accent, var(--accent)); transform-origin:0 50%; transform:scaleX(0);
@@ -1485,6 +1488,31 @@
     .case-nav .case-nav-head b{ color:var(--nav-accent, var(--accent)); font-weight:600; font-variant-numeric:tabular-nums; }
     .case-nav .case-nav-list{ order:3; display:block; padding:2px 16px 14px; }
     .case-nav .case-nav-list a{ font-size:13px; line-height:1.35; padding:5px 0; }
+  }
+  /* wide screens, redesigned: no box, a thin progress line down the left that fills with the
+     project's colour as you read, a numbered marker per section, and the current one lit up */
+  @media (min-width:1024px){
+    html body .case-nav, html body .case-nav.shown, html body .case-nav.open, html body .case-nav.has-depth{
+      background:none !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; border-radius:0; overflow:visible; }
+    .case-nav .cn-bar{ padding:0 0 14px; }
+    .case-nav .case-nav-head{ padding:0 0 8px; font-family:'Geist Mono', monospace; font-size:10.5px; letter-spacing:.1em; }
+    .case-nav .case-nav-list{ position:relative; counter-reset:sec; padding:4px 0 6px; overflow:visible; }
+    .case-nav .case-nav-list::before, .case-nav .case-nav-list::after{ content:''; position:absolute; left:5.25px; top:16px; width:1.5px; border-radius:2px; }
+    .case-nav .case-nav-list::before{ bottom:18px; background:color-mix(in srgb, var(--text) 13%, transparent); }
+    .case-nav .case-nav-list::after{ height:calc((100% - 34px) * var(--progress, 0)); background:var(--nav-accent, var(--accent)); transition:height .15s linear; }
+    .case-nav .case-nav-list li{ counter-increment:sec; }
+    .case-nav .case-nav-list a{ position:relative; display:block; padding:6px 0 6px 22px; font-size:13px; line-height:1.35;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:color-mix(in srgb, var(--text) 42%, transparent); transition:color .2s ease, font-size .2s ease; }
+    .case-nav .case-nav-list a::before{ content:counter(sec, decimal-leading-zero); font-family:'Geist Mono', monospace; font-size:10.5px; margin-right:9px; opacity:.75; }
+    .case-nav .case-nav-list a.done{ color:color-mix(in srgb, var(--text) 62%, transparent); }
+    .case-nav .case-nav-list a:hover{ color:var(--text); }
+    .case-nav .case-nav-list a.active{ color:var(--text); font-weight:600; font-size:14px; }
+    .case-nav .case-nav-list a.active::before{ color:var(--nav-accent, var(--accent)); opacity:1; }
+    .case-nav .case-nav-list .cn-dot{ position:absolute; z-index:1; left:2px; top:50%; width:8px; height:8px; margin-top:-4px;
+      border:1.5px solid color-mix(in srgb, var(--text) 28%, transparent); background:var(--bg); }
+    .case-nav .case-nav-list a.done .cn-dot{ background:var(--nav-accent, var(--accent)); border-color:var(--nav-accent, var(--accent)); transform:scale(.75); }
+    .case-nav .case-nav-list a.active .cn-dot{ background:var(--nav-accent, var(--accent)); border-color:var(--nav-accent, var(--accent)); transform:scale(1.3);
+      box-shadow:0 0 0 4px color-mix(in srgb, var(--nav-accent, var(--accent)) 22%, transparent); }
   }
 
   .case-block:last-of-type{ border-bottom:none; }
@@ -3957,7 +3985,7 @@
         '<span class="cn-min" aria-hidden="true">min</span></div>' : '') + '</div>' +
       '<div class="case-nav-head"><span>Sections</span><b class="cn-count-wide"></b></div>' +
       '<ol class="case-nav-list">' + items.map(function(it, i){
-        return '<li><a href="#sec-' + i + '" data-i="' + i + '"><span class="cn-dot" aria-hidden="true"></span>' + it.label + '</a></li>';
+        return '<li><a href="#sec-' + i + '" data-i="' + i + '" title="' + it.label.replace(/"/g, '&quot;') + '"><span class="cn-dot" aria-hidden="true"></span>' + it.label + '</a></li>';
       }).join('') + '</ol>' +
       '<div class="case-nav-rail" aria-hidden="true"><div class="case-nav-fill"></div></div>';
     var bar = document.createElement('div');
