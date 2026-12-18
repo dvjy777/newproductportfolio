@@ -25,7 +25,7 @@
   var root = document.documentElement, st;
   function apply(){
     var m; try{ m = localStorage.getItem('theme'); }catch(e){}
-    if(m !== 'light' && m !== 'dark') m = 'time';
+    if(m !== 'dark' && m !== 'time') m = 'light';   // light is the default
     root.setAttribute('data-theme', m);
     if(m !== 'time'){ root.classList.toggle('light', m === 'light'); root.classList.remove('tm'); return; }
     var t = dusk(new Date()), A, B, k;
@@ -1611,6 +1611,54 @@
   .aw-hmw-app{ align-self:flex-end; font-size:clamp(11px,3.3vw,14px); font-weight:600; color:#FF375F; margin-bottom:8%; }
   .aw-hmw-scr p{ margin:0; font-size:clamp(14px,4.4vw,18.5px); line-height:1.28; font-weight:600; letter-spacing:-.01em; }
   /* Apple Watch case: the Crown flows as looping keyframes, two per row */
+  /* Apple Watch: before / after as two live watches you can use */
+  .awl-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; margin:26px 0 8px; }
+  @media(max-width:720px){ .awl-grid{ grid-template-columns:1fr; } }
+  .awl{ margin:0; border-radius:22px; background:#f7f7fa; color:#1d1d1f; padding:20px 18px 18px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .awl-tag{ align-self:flex-start; font-size:12.5px; font-weight:600; padding:5px 11px; border-radius:99px; background:#8e8e93; color:#fff; }
+  .awl.after .awl-tag{ background:#FF375F; }
+  .awl-w{ position:relative; width:14.3em; height:22.45em; font-size:clamp(12px,1.2vw,15px); font-family:-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height:1.15; }
+  .awl-w::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw@2x.png') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1.2em 1.4em rgba(40,30,40,.22)); }
+  .awl-case{ position:absolute; left:12.86%; top:21.82%; width:74.29%; height:56.36%; }
+  .awl-scr{ position:absolute; inset:-.1em; z-index:1; border-radius:2.6em; background:#000; overflow:hidden; color:#fff; }
+  .awl-s{ position:absolute; inset:0; display:flex; flex-direction:column; padding:1.05em .95em; opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s .3s; }
+  .awl-s.on{ opacity:1; visibility:visible; transition:opacity .3s ease; }
+  button.awl-s{ border:0; margin:0; font:inherit; color:#fff; background:#000; cursor:pointer; }
+  .awl-hd{ align-self:flex-end; text-align:right; font-size:.78em; font-weight:600; margin-bottom:.35em; }
+  .awl-hd b{ display:block; color:#3A9BFF; font-weight:600; }
+  .awl-row{ display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:.38em; padding:.62em .7em; border:0; border-radius:.75em; background:#232325; color:#fff; font:inherit; font-size:.82em; text-align:left; cursor:pointer; }
+  .awl-row.go{ animation:awlGlow 1.6s ease-in-out infinite; }
+  .awl-row.no{ animation:awlNo .35s ease; }
+  @keyframes awlGlow{ 0%,100%{ box-shadow:inset 0 0 0 .1em rgba(255,159,10,.25); } 50%{ box-shadow:inset 0 0 0 .13em rgba(255,159,10,.95); } }
+  @keyframes awlNo{ 25%{ transform:translateX(-.25em); } 75%{ transform:translateX(.25em); } }
+  .awl-sw{ position:relative; flex:none; width:2.3em; height:1.4em; border-radius:1em; background:#30D158; transition:background .25s; }
+  .awl-sw::after{ content:''; position:absolute; top:.15em; left:1.05em; width:1.1em; height:1.1em; border-radius:50%; background:#fff; transition:left .25s; }
+  .awl[data-step="4"] .awl-sw{ background:#48484a; } .awl[data-step="4"] .awl-sw::after{ left:.15em; }
+  .awl[data-step="4"] .awl-row.go{ animation:none; }
+  .awl-note{ margin:.6em .2em 0; font-size:.6em; line-height:1.3; color:rgba(255,255,255,.6); }
+  .awl-hr{ background:radial-gradient(circle at 50% 55%, rgba(229,19,43,.55), rgba(229,19,43,0) 62%); }
+  .awl-hr .aw-top{ display:flex; width:100%; align-items:center; justify-content:space-between; }
+  .awl-hr .aw-hw{ display:flex; align-items:center; justify-content:center; margin-top:1.3em; position:relative; }
+  .awl-c{ align-items:center; justify-content:center; text-align:center; }
+  .awl-c b{ display:block; }
+  .awl-c .aw-dots{ display:flex; justify-content:center; }
+  .awl-res{ margin-top:.8em !important; }
+  .awl[data-st="armed"] .awl-res{ color:#FF375F; font-weight:600; }
+  .awl-crown{ position:absolute; z-index:3; left:calc(100% + .35em); top:1.7em; width:1.4em; height:3em; padding:0; border:0; border-radius:.55em; background:transparent; cursor:pointer; }
+  .awl[data-st="hr"] .awl-crown, .awl[data-st="armed"] .awl-crown{ animation:awlCrown 1.6s ease-in-out infinite; }
+  @keyframes awlCrown{ 0%,100%{ box-shadow:0 0 0 .1em rgba(255,55,95,.15); } 50%{ box-shadow:0 0 0 .22em rgba(255,55,95,.7); } }
+  .awl-crown:focus-visible, .awl-row:focus-visible, button.awl-s:focus-visible{ outline:2px solid #FF375F; outline-offset:2px; }
+  .awl-hint{ min-height:2.7em; margin:0; max-width:30ch; text-align:center; font-size:13.5px; line-height:1.4; color:#3a3a3c; }
+  .awl-reset{ font:inherit; font-size:12.5px; font-weight:600; border:0; border-radius:99px; padding:6px 14px; background:rgba(0,0,0,.06); color:#3a3a3c; cursor:pointer; }
+  .awl-cap{ margin:0 0 30px; font-size:13px; color:var(--text-muted); text-align:center; }
+  /* What Apple already does: numbered pillar cards */
+  .awp{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:12px; margin:22px 0 28px; }
+  .awp > div{ border-radius:20px; padding:20px; background:color-mix(in srgb, var(--text) 4.5%, transparent); }
+  .awp .n{ display:block; font-family:'Geist Mono', monospace; font-size:12px; color:#FF375F; margin-bottom:10px; }
+  .awp h4{ margin:0 0 6px; font-size:16px; font-weight:600; }
+  .awp p{ margin:0; font-size:14px; line-height:1.5; color:var(--text-muted); }
+  .awp p + p{ margin-top:8px; color:var(--text); }
+  @media (prefers-reduced-motion: reduce){ .awl *{ animation:none !important; } }
   .awm-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; margin:26px 0 34px; }
   @media(min-width:1100px){ .awm-grid.three{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
   .awm{ margin:0; border-radius:18px; overflow:hidden; background:#f7f7fa; }
@@ -2859,13 +2907,30 @@
       research:[
         '<strong>Why wearables.</strong> Wearables now sense heart rate, HRV, ECG, blood oxygen, motion, skin conductance and more, and and people already feel they have lost track of their data. In a 2023 Pew Research survey of 5,101 U.S. adults, 81% were concerned about how companies use the data they collect, 67% said they understand little to nothing about what companies do with it, and 56% often click “agree” without reading the privacy policy (<a href="https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/" target="_blank" rel="noopener">Pew Research Center, 2023</a>).',
         '<strong>The cases.</strong> I looked at <em>Rosenbach v. Six Flags</em> and <em>Patel v. Facebook</em> under Illinois\' Biometric Information Privacy Act (BIPA), <em>Spoljaric v. Savarese</em> on Fitbit data in discovery, <em>State v. Dabate</em>, where Fitbit data contradicted a murder suspect\'s timeline, and the 2016 Apple–FBI encryption dispute.',
-        '<strong>The legal landscape.</strong> BIPA, HIPAA, the FTC Act and its Health Breach Notification Rule, and state laws such as Washington\'s My Health My Data Act. I also read Apple\'s own health data policy: data minimization, on-device processing, transparency and control, and security.',
+        '<strong>The legal landscape.</strong> BIPA, HIPAA, the FTC Act and its Health Breach Notification Rule, and state laws such as Washington\'s My Health My Data Act.',
         '<strong>The opportunity.</strong> Apple\'s App Tracking Transparency already flipped tracking from automatic to asked. What if consent on the watch worked the same way, recurring and specific, and never a one-time binding agreement?'
       ],
       chapters:[
+        {title:'What Apple already does', entries:[
+          'Apple builds its privacy approach on four pillars. The proposal doesn\'t replace them. It brings them to the moment of sensing, on the wrist (<a href="https://www.apple.com/privacy/" target="_blank" rel="noopener">Apple Privacy</a>).',
+          {awPillars:[
+            ['Data minimization', 'Collect only the data a feature needs.', 'In the proposal: consent is asked per sensor, not for everything at once.'],
+            ['On-device processing', 'Process data on the device whenever possible.', 'In the proposal: sensing status and control live on the watch itself.'],
+            ['Transparency and control', 'Show people what is collected and let them decide.', 'In the proposal: every sensing screen shows what is on and until when.'],
+            ['Security', 'Protect the data that is collected, on the device and in iCloud.', 'In the proposal: a hard pause means nothing new is recorded at all.']
+          ]},
+          '<strong>HealthKit access.</strong> Apps get health data through HealthKit, and access is already fairly granular (<a href="https://developer.apple.com/documentation/healthkit/protecting-user-privacy" target="_blank" rel="noopener">Apple Developer</a>):',
+          {awPillars:[
+            ['Per data type', 'Apps ask to read and to write each kind of data separately, like heart rate or sleep.'],
+            ['Denials stay private', 'An app can\'t tell if you denied read access. It just sees no data.'],
+            ['Changeable later', 'Access can be changed anytime in the Health app\'s settings.'],
+            ['No ads, no selling', 'App Store rules bar using HealthKit data for advertising or selling it.']
+          ]},
+          'The gap: HealthKit asks per data type, but only once, when an app first asks. After that, sensing keeps going in the background. The proposal keeps the per-type choice and makes it recurring.'
+        ]},
         {title:'The prototype', entries:[
           'Today, turning off heart rate means four levels of menus, and it is all or nothing. The proposal puts control on the Crown, right where heart rate is sensed.',
-          {media:[{src:'images/apple-watch/before-after.jpg', alt:'Before: four Apple Watch screens to turn off heart rate, from Settings to Privacy and Security to Health to Heart Rate. After: one gesture, pressing the Crown twice while heart rate shows to pause all sensing, then tapping the screen and pressing the Crown to resume.'}], caption:'Before and after: turning off heart rate, from four steps to one gesture', wide:true},
+          {awLive:{caption:'Before and after: turning off heart rate, from four steps to one gesture. Both watches work.'}},
           {watchHmw:'How might we make consent recurring and particularized without overwhelming the user?'},
           'Consent uses the Digital Crown as a deliberate physical action. Turning the Crown means agree, pressing it twice is an instant hard pause, and every screen ties back to a case or law from the research.',
           {awFlows:[
@@ -3255,6 +3320,44 @@
     });
   }, 1500);
 
+  // Apple Watch live before / after: tap through today's menus, or use the Crown
+  (function(){
+    var TIPS = ['Try it: turn off heart rate the way it works today.', 'Step 1 of 4: Privacy & Security.', 'Step 2 of 4: Health.', 'Step 3 of 4: Heart Rate.', 'Done in 4 taps, and it stays off until you remember to come back.'];
+    function show(f, i){ f.querySelectorAll('.awl-s').forEach(function(s){ s.classList.toggle('on', +s.dataset.i === i); }); }
+    function hint(f, t){ f.querySelector('.awl-hint').textContent = t; }
+    function setAfter(f, st){
+      f.dataset.st = st; show(f, st === 'hr' ? 0 : st === 'hp' ? 1 : 2);
+      f.querySelector('.awl-res').textContent = st === 'armed' ? 'Now press the Crown' : 'Tap screen + press Crown to resume';
+    }
+    document.addEventListener('click', function(e){
+      var b = e.target.closest('[data-awl]'); if(!b) return;
+      var f = b.closest('.awl'), a = b.dataset.awl; if(!f) return;
+      if(a === 'reset'){
+        clearTimeout(f._t);
+        if(f.classList.contains('before')){ f.dataset.step = 0; show(f, 0); hint(f, TIPS[0]); }
+        else { setAfter(f, 'hr'); hint(f, 'Try it: press the Crown twice.'); }
+        return;
+      }
+      if(f.classList.contains('before')){
+        var n = +f.dataset.step;
+        if(a === 'nope'){ b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+        if(a === 'next'){ n++; f.dataset.step = n; show(f, n); hint(f, TIPS[n]); return; }
+        if(a === 'toggle' && n === 3){ f.dataset.step = 4; hint(f, TIPS[4]); }
+        return;
+      }
+      var st = f.dataset.st, now = Date.now();
+      if(a === 'crown'){
+        if(st === 'hr'){
+          if(now - (f._last || 0) < 700){
+            f._last = 0; setAfter(f, 'hp'); hint(f, 'Hard pause: nothing is recorded or analyzed.');
+            f._t = setTimeout(function(){ setAfter(f, 'paused'); hint(f, 'To resume, tap the screen, then press the Crown.'); }, 1900);
+          } else { f._last = now; hint(f, 'Once more, quickly.'); }
+        } else if(st === 'armed'){ setAfter(f, 'hr'); hint(f, 'Sensing is back on. Resuming takes two steps, so it never restarts by accident.'); }
+        else if(st === 'paused'){ hint(f, 'Tap the screen first, then press the Crown.'); }
+      } else if(a === 'screen' && st === 'paused'){ setAfter(f, 'armed'); hint(f, 'Now press the Crown.'); }
+    });
+  })();
+
   // homepage recordings: play while visible, and let the Ekpyrosis light follow its video
   (function(){
     var vids = grid.querySelectorAll('video');
@@ -3380,6 +3483,29 @@
         '<blockquote class="statement-quote" aria-label="'+t.hmw.replace(/"/g, '&quot;')+'"><span class="qm">“</span>' +
         t.hmw.split(' ').map(function(w, i){ return '<span class="rw" aria-hidden="true" style="--i:'+i+'">'+w+'</span>'; }).join(' ') + '<span class="qm">”</span></blockquote>'+(t.src ? '<p class="hmw-src">'+t.src+'</p>' : '')+'</div></div>';
       // label + text pairs, e.g. brand purpose, target and personality
+      // before / after as two live watches: today's four menus vs. the Crown gesture
+      if(t.awLive){
+        var W = function(inner, crown){ return '<div class="awl-w"><div class="awl-case"><div class="awl-scr">'+inner+'</div>'+(crown ? '<button type="button" class="awl-crown" data-awl="crown" aria-label="Digital Crown"></button>' : '')+'</div></div>'; };
+        var L = function(i, title, rows){ return '<div class="awl-s'+(i ? '' : ' on')+'" data-i="'+i+'"><div class="awl-hd">10:09<b>'+title+'</b></div>' +
+          rows.map(function(r){ return '<button type="button" class="awl-row'+(r[1] ? ' go' : '')+'" data-awl="'+(r[1] ? 'next' : 'nope')+'">'+r[0]+'</button>'; }).join('') + '</div>'; };
+        var before = '<figure class="awl before" data-step="0"><span class="awl-tag">Today · 4 steps</span>' + W(
+            L(0, 'Settings', [['General'], ['Accessibility'], ['Privacy &amp; Security', 1]]) +
+            L(1, 'Privacy', [['Location Services'], ['Health', 1], ['Analytics']]) +
+            L(2, 'Health', [['Heart Rate', 1], ['Blood Oxygen'], ['Respiratory Rate']]) +
+            '<div class="awl-s" data-i="3"><div class="awl-hd">10:09<b>Heart Rate</b></div><button type="button" class="awl-row go" data-awl="toggle">Heart Rate<span class="awl-sw"></span></button>' +
+            '<p class="awl-note">Turning off Heart Rate also turns off heart rate notifications and AFib History.</p></div>', false) +
+          '<p class="awl-hint" aria-live="polite">Try it: turn off heart rate the way it works today.</p><button type="button" class="awl-reset" data-awl="reset">Start over</button></figure>';
+        var after = '<figure class="awl after" data-st="hr"><span class="awl-tag">Proposed · 1 gesture</span>' + W(
+            '<div class="awl-s awl-hr on" data-i="0"><span class="aw-top"><b class="aw-pill"><i></i>Until Jan 2</b><b class="aw-time">10:09</b></span>' +
+              '<span class="aw-hw"><svg class="aw-heart" viewBox="0 0 100 90"><defs><radialGradient id="awL" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".6" stop-color="#e5132b"/><stop offset="1" stop-color="#8a0715"/></radialGradient></defs><path d="M50 88C20 64 2 47 2 27 2 12 14 2 28 2c9 0 17 5 22 13C55 7 63 2 72 2c14 0 26 10 26 25 0 20-18 37-48 61z" fill="url(#awL)"/></svg>' +
+              '<b class="aw-bpm">86<small>BPM</small></b></span></div>' +
+            '<div class="awl-s awl-c" data-i="1"><b class="aw-time r">10:09</b><b class="aw-hp">Hard pause</b><span class="aw-dots"><i></i><i></i>×2</span><b class="aw-big">All sensing stopped</b><b class="aw-sm">Nothing is recorded or analyzed.</b></div>' +
+            '<button type="button" class="awl-s awl-c" data-i="2" data-awl="screen" aria-label="Watch screen"><b class="aw-pp">❚❚ Sensing paused</b><b class="aw-clock">10:13</b><b class="aw-since">Paused since 9:26</b><b class="aw-sm awl-res">Tap screen + press Crown to resume</b></button>', true) +
+          '<p class="awl-hint" aria-live="polite">Try it: press the Crown twice.</p><button type="button" class="awl-reset" data-awl="reset">Start over</button></figure>';
+        return '<div class="awl-grid">' + before + after + '</div>' + (t.awLive.caption ? '<p class="awl-cap">'+t.awLive.caption+'</p>' : '');
+      }
+      // numbered cards, e.g. Apple's privacy pillars
+      if(t.awPillars) return '<div class="awp">' + t.awPillars.map(function(c, i){ return '<div><span class="n">'+String(i + 1).padStart(2, '0')+'</span><h4>'+c[0]+'</h4><p>'+c[1]+'</p>'+(c[2] ? '<p>'+c[2]+'</p>' : '')+'</div>'; }).join('') + '</div>';
       if(t.defs) return '<dl class="case-defs">' + t.defs.map(function(d){ return '<div>'+(d[2] ? '<div class="def-art" aria-hidden="true">'+d[2]+'</div>' : '')+'<dt>'+d[0]+'</dt><dd>'+d[1]+'</dd></div>'; }).join('') + '</dl>';
       // simple paths of square blue steps, e.g. how people use a feature
       // audit: each annotated screen sits beside its own numbered issues, so the numbers line up without flipping back and forth
