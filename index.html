@@ -1201,6 +1201,34 @@
   .case-table.compact table{ min-width:0; }
   .case-table.compact tbody th{ white-space:normal; width:34%; }
   .case-fig figcaption{ font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:.04em; color:var(--text-muted); margin-top:10px; }
+  /* Netflix: before / after testing, a toggle between two rows of real screens */
+  .nfba{ margin:26px 0 34px; }
+  .nfba-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+  .nfba-seg{ display:inline-flex; padding:4px; border-radius:99px; background:rgba(128,128,128,.14); }
+  .nfba-seg button{ font:inherit; font-size:13px; font-weight:600; border:0; border-radius:99px; padding:8px 16px; background:transparent; color:var(--text-muted); cursor:pointer; transition:background .25s, color .25s; }
+  .nfba[data-s="b"] .nfba-seg [data-k="b"], .nfba[data-s="a"] .nfba-seg [data-k="a"]{ background:#f5f5f5; color:#141414; }
+  .nfba[data-s="a"] .nfba-seg [data-k="a"]{ background:#E50914; color:#fff; }
+  .nfba-hint{ font-size:12.5px; color:var(--text-muted); }
+  .nfba-stage{ position:relative; display:grid; border-radius:22px; padding:clamp(18px,3vw,34px) clamp(12px,2.5vw,30px); overflow:hidden;
+    background:radial-gradient(ellipse 70% 60% at 50% 125%, rgba(229,9,20,.30), rgba(229,9,20,0) 70%), #141414; }
+  .nfba-row{ grid-area:1/1; display:flex; justify-content:center; align-items:flex-start; gap:clamp(10px,2vw,22px); transition:opacity .45s ease, transform .45s ease; }
+  .nfba[data-s="b"] .nfba-row.a, .nfba[data-s="a"] .nfba-row.b{ opacity:0; transform:translateY(10px); pointer-events:none; }
+  .nfba-ph{ flex:0 1 230px; min-width:0; text-align:center; }
+  .nfba-ph img{ display:block; width:100%; aspect-ratio:393/852; object-fit:cover; border-radius:22px; border:3px solid #2a2a2a; box-shadow:0 16px 36px rgba(0,0,0,.55); }
+  .nfba-ph span{ display:block; margin-top:10px; font-size:12px; line-height:1.35; color:rgba(255,255,255,.7); }
+  .nfba-note{ margin:14px 0 0; font-size:14.5px; line-height:1.55; color:var(--text); display:grid; }
+  .nfba-note span{ grid-area:1/1; transition:opacity .35s; }
+  .nfba[data-s="b"] .nfba-note .a, .nfba[data-s="a"] .nfba-note .b{ opacity:0; }
+  .nfba-note b{ font-weight:600; }
+  .nfba-note .b b{ color:var(--text-muted); } .nfba-note .a b{ color:#E50914; }
+  /* Netflix: smaller fixes as heard -> changed cards */
+  .nffx{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin:18px 0 30px; }
+  .nffx-c{ border-radius:16px; padding:16px 16px 15px; background:rgba(128,128,128,.08); border:1px solid rgba(128,128,128,.16); }
+  .nffx-n{ display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#E50914; color:#fff; font-size:12px; font-weight:700; margin-bottom:10px; }
+  .nffx-h{ font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); margin:0 0 4px; }
+  .nffx-q{ font-size:14px; line-height:1.45; color:var(--text-muted); margin:0 0 12px; }
+  .nffx-a{ font-size:15px; line-height:1.45; font-weight:600; color:var(--text); margin:0; padding-top:10px; border-top:1px dashed rgba(128,128,128,.3); }
+  .nffx-a::before{ content:'→ '; color:#E50914; }
   /* Netflix overview: the six steps of a Watch Together night */
   .nfo{ list-style:none; margin:0; padding:18px 18px 14px; border-radius:18px; background:radial-gradient(ellipse 90% 50% at 50% 115%, rgba(229,9,20,.22), rgba(229,9,20,0) 70%), #141414; color:#f2f2f2; }
   .nfo li{ position:relative; display:grid; grid-template-columns:38px 1fr auto; align-items:center; gap:12px; padding:9px 0; }
@@ -2570,7 +2598,7 @@
       ]
     },
     {
-      slug:'netflix', company:'Netflix', tagline:'Product design · 2026',
+      slug:'netflix', company:'Netflix', tagline:'Streaming, entertainment · 2026',
       title:'Netflix: Watch Together', word:'Netflix',
       accent:'#E50914',
       // Netflix's own palette: #141414 background, #E50914 red, a red glow rising from the bottom like the title screens
@@ -2636,22 +2664,58 @@
         {kicker:'Change 2', title:'Breaks: from a vote to a pause', summary:'Nobody wanted to vote on a bathroom break.', entries:[
           '<strong>Before testing.</strong> Anyone could request a break from their phone, and the show only paused if the majority approved. Testers didn\'t buy it. Their reactions were "Why vote?", "Boo", and "So Gen-Z", and one asked for breaks long enough to nap.',
           '<strong>After testing.</strong> I removed the vote. The host\'s phone is the remote, so the group just talks it out in the room and the host pauses. A lighter version is still an option: requests without voting that the host approves, with saved scenes playing during the break.',
-          {media:[{src:'images/netflix/break-compare.jpg', alt:'Before: the remote screen with a Request break button, a sheet to choose 30 seconds, 5 or 10 minutes, and a vote tracker showing 3 of 4 voted. After: the same remote with only Pause, Save scene and End episode.'}], caption:'Before and after: the break vote is gone, and the host just pauses', wide:true}
+          {ba:{
+            before:[
+              {src:'images/netflix/ba/break-b1.jpg', t:'The remote, with Request break', alt:'Before: the host remote with a red Request break button under Save scene.'},
+              {src:'images/netflix/ba/break-b2.jpg', t:'Pick a length: 30 sec, 5 or 10 min', alt:'Before: a Request break sheet with 30 seconds, 5 minutes and 10 minutes, and a note that 3 approvals are needed.'},
+              {src:'images/netflix/ba/break-b3.jpg', t:'Everyone votes to approve', alt:'Before: a break request vote, 2 of 4 voted, with Approve and Deny buttons.'}
+            ],
+            after:[
+              {src:'images/netflix/ba/break-a1.jpg', t:'The remote, no request button', alt:'After: the host remote with only Pause, Save scene and End episode.'},
+              {src:'images/netflix/ba/break-a2.jpg', t:'The host just pauses', alt:'After: the same remote, paused, with a Play button.'}
+            ],
+            beforeNote:'Three screens and a group vote just to take a break.',
+            afterNote:'One tap. The group talks it out in the room, and the host pauses.'
+          }},
         ]},
         {kicker:'Change 3', title:'Best scene: from a bracket to a debrief', summary:'The competition went, and the saved scenes stayed.', entries:[
           '<strong>Before testing.</strong> After the show, each person picked a favorite saved scene, and the group voted through a bracket until one won. Testers called it "too mechanical" and "time consuming", and said the screens felt complex.',
           '<strong>After testing.</strong> Saving scenes was the part people liked, so I kept it and dropped the competition. If the host chooses to debrief, the saved scenes replay on the TV. Anyone can react or skip, and the host can star one as the group\'s best. Guests in a browser are asked to get the app to keep their scenes.',
-          {media:[{src:'images/netflix/scene-compare.jpg', alt:'Before: picking a favorite scene, a bracket round on the TV, and a results screen naming the best scene. After: a debrief screen replaying a saved scene with reactions, a prompt to make it the group\'s best, and a browser screen asking guests to download the app.'}], caption:'Before and after: from a bracket to an optional debrief', wide:true},
+          {ba:{
+            before:[
+              {src:'images/netflix/ba/scene-b1.jpg', t:'Everyone picks a favorite scene', alt:'Before: Pick your favourite scene, a list of four saved scenes with one selected.'},
+              {src:'images/netflix/ba/scene-b2.jpg', t:'Scenes face off in a bracket', alt:'Before: a semifinal round, tap your favorite between two scenes.'},
+              {src:'images/netflix/ba/scene-b3.jpg', t:'A winner, then a spoiler check', alt:'Before: the winning scene, The cockpit standoff, with why it won, a clip option and a spoiler toggle.'}
+            ],
+            after:[
+              {src:'images/netflix/ba/scene-a1.jpg', t:'Saved scenes replay on the TV', alt:'After: the debrief remote replaying a saved scene, with reactions and Previous and Next scene.'},
+              {src:'images/netflix/ba/scene-a2.jpg', t:'The host can star the group\'s best', alt:'After: a prompt asking to make this the group\'s best scene, with one star per session.'},
+              {src:'images/netflix/ba/scene-a3.jpg', t:'Browser guests get the app to keep theirs', alt:'After: a browser screen telling guests to download the Netflix app to view their saved scenes.'}
+            ],
+            beforeNote:'A tournament with rounds and votes. Testers called it "too mechanical."',
+            afterNote:'An optional replay. Reactions and one star replace the rounds.'
+          }},
           {decision:'Keep what people liked about an idea, and cut the mechanics around it.'}
         ]},
         {title:'Smaller fixes from testing', entries:[
-          'Six people tested the prototype. These changes came straight from what they ran into.',
-          {fixes:[
-            {was:'Yes, Maybe and No were the same color, so people mis-tapped', now:'Each answer has its own color'},
-            {was:'Swipe cards only had a short description', now:'Cards show cast, director and a country tag'},
-            {was:'"Not tonight" framed the question negatively', now:'Reworded to "Okay with these tonight?"'},
-            {was:'Saved scenes had nowhere to go', now:'A working Saved tab'},
-            {was:'Emoji reactions popped up during the show', now:'Reactions moved to the debrief'}
+          'Six people tested the prototype. The swipe card changed the most, so it\'s shown below; the rest are smaller changes.',
+          {ba:{
+            before:[
+              {src:'images/netflix/ba/card-b.jpg', t:'Gray buttons, short description', alt:'Before: a swipe card for Nobody Wants This with three gray No, Maybe and Yes buttons.'}
+            ],
+            after:[
+              {src:'images/netflix/ba/card-a.jpg', t:'Colored answers, a country tag', alt:'After: the same swipe card with a red No, orange Maybe and green Yes, a country and language tag, and a Cast and more button.'},
+              {src:'images/netflix/ba/cardback-a.jpg', t:'Flip for cast and creator', alt:'After: the back of the card listing the cast, the creator, and more like this.'}
+            ],
+            beforeNote:'Same-color buttons led to mis-taps, and the card didn\'t say enough to decide.',
+            afterNote:'Each answer has its own color, and flipping the card shows the cast and creator.'
+          }},
+          {nfFixes:[
+            {heard:'Same-color buttons caused mis-taps', changed:'Yes, Maybe and No each get a color'},
+            {heard:'Cards didn\'t say enough to decide', changed:'Cast, director and a country tag'},
+            {heard:'"Not tonight" sounded negative', changed:'Reworded to "Okay with these tonight?"'},
+            {heard:'Saved scenes had nowhere to go', changed:'A working Saved tab'},
+            {heard:'Emoji reactions distracted during the show', changed:'Reactions moved to the debrief'}
           ]}
         ]},
         {title:'Reflection', entries:[
@@ -2666,7 +2730,7 @@
       ],
     },
     {
-      slug:'apple-watch-consent', company:'Apple Watch', tagline:'Speculative design · 2026 · COMING SOON',
+      slug:'apple-watch-consent', company:'Apple Watch', tagline:'Data privacy, consent · 2026 · COMING SOON',
       title:'Apple Watch: Consent on the wrist', word:'Consent',
       inProgress:true,
       accent:'#FF375F',
@@ -3163,6 +3227,15 @@
     function entryHtml(t){
       if(typeof t === 'string') return '<p class="body-text">'+cites(t)+'</p>';
       if(t.flow) return flowHtml(t);
+      if(t.ba){
+        var row = function(k, list){ return '<div class="nfba-row '+k+'"'+(k === 'a' ? ' aria-hidden="true"' : '')+'>' + list.map(function(x){ return '<div class="nfba-ph"><img src="'+x.src+'" alt="'+x.alt.replace(/"/g, '&quot;')+'" loading="lazy"><span>'+x.t+'</span></div>'; }).join('') + '</div>'; };
+        return '<figure class="case-fig nfba" data-s="b"><div class="nfba-bar"><div class="nfba-seg" role="group" aria-label="Compare before and after testing">' +
+          '<button type="button" data-k="b" onclick="var f=this.closest(\'.nfba\');f.dataset.s=\'b\';f.querySelector(\'.nfba-row.b\').removeAttribute(\'aria-hidden\');f.querySelector(\'.nfba-row.a\').setAttribute(\'aria-hidden\',\'true\')">Before testing</button>' +
+          '<button type="button" data-k="a" onclick="var f=this.closest(\'.nfba\');f.dataset.s=\'a\';f.querySelector(\'.nfba-row.a\').removeAttribute(\'aria-hidden\');f.querySelector(\'.nfba-row.b\').setAttribute(\'aria-hidden\',\'true\')">After testing</button></div>' +
+          '<span class="nfba-hint">Tap to compare</span></div><div class="nfba-stage">' + row('b', t.ba.before) + row('a', t.ba.after) + '</div>' +
+          '<p class="nfba-note"><span class="b"><b>Before.</b> '+t.ba.beforeNote+'</span><span class="a"><b>After.</b> '+t.ba.afterNote+'</span></p></figure>';
+      }
+      if(t.nfFixes) return '<div class="nffx">' + t.nfFixes.map(function(f, i){ return '<div class="nffx-c"><span class="nffx-n">'+(i + 1)+'</span><p class="nffx-h">Testers said</p><p class="nffx-q">'+f.heard+'</p><p class="nffx-a">'+f.changed+'</p></div>'; }).join('') + '</div>';
       if(t.nfLoop){
         var st = t.nfLoop, n = st.length, dur = 21;
         var imgs = function(k){ return st.map(function(x, i){ return '<img src="images/netflix/flow/'+k+'-'+x.id+'.jpg" alt="" loading="lazy" style="animation-delay:'+(i*dur/n - dur)+'s">'; }).join(''); };
