@@ -1833,7 +1833,7 @@
   /* chapter openers */
   .chapter-open{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:clamp(18px,3vw,40px); align-items:end; padding:12px 0 26px; margin-bottom:26px; border-bottom:1px solid var(--border); }
   .co-num{ font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:clamp(72px,11vw,150px); font-weight:500; line-height:.82; letter-spacing:-.04em; color:var(--nav-accent, var(--accent)); }
-  .chapter-open .chapter-kicker{ margin-bottom:6px; }
+  .chapter-open .chapter-kicker{ display:none; }   /* no eyebrows above chapter titles; the big number already says which change */
   #case-view .chapter-open h4.label{ margin:0; }
   .co-sum{ margin:10px 0 0; font-size:18px; line-height:1.5; color:var(--text-muted); max-width:52ch; }
   /* before / after slider */
@@ -3563,7 +3563,6 @@
 
     caseView.innerHTML =
       '<button class="back-link" id="backBtn">&#8592; Back</button>'+
-      '<div class="label">'+p.company.toUpperCase()+' · '+p.tagline+'</div>'+
       '<h1 class="case-title">'+p.title+'</h1>'+
       (p.depth ? '<div class="depth-panel" role="radiogroup" aria-label="How much time do you have?"><p class="dp-label">How much time do you have?</p><div class="dp-opts" style="--i:'+(D - 1)+'">' +
         [[1, '1 min', 'The gist'], [2, '5 min', 'Key decisions'], [3, '10 min', 'The full story']].map(function(o){
