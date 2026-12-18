@@ -713,7 +713,7 @@
   .hero-bricks .hb-hint{ display:block; margin-top:2px; text-align:center; font-size:11px; color:var(--text-muted); opacity:0; transition:opacity .4s ease; }
   .hero-bricks[data-three]:hover .hb-hint{ opacity:1; }
   .hero-bricks[data-three]{ position:relative; }
-  .hero-bricks.zoomed{ position:fixed; inset:0; width:auto; margin:0; z-index:300; background:rgba(26,20,15,.94); cursor:default; animation:hbFade .35s ease; }
+  .hero-bricks.zoomed{ position:fixed; inset:0; width:auto; margin:0; z-index:300; background:#1a140f; cursor:default; animation:hbFade .35s ease; }
   @keyframes hbFade{ from{ background:rgba(26,20,15,0); } }
   .hero-bricks.zoomed canvas{ width:100% !important; height:100% !important; }
   .hero-bricks.zoomed .hb-you, .hero-bricks.zoomed .hb-hint{ display:none; }
@@ -5217,6 +5217,7 @@
     function openSearch(){ bar.classList.add('searching'); bar.classList.remove('show-ctl'); setTimeout(function(){ ui.input.focus(); if(ui.input.plBack) ui.input.plBack(); }, 30); }
     function closeSearch(quiet){ if(!ui) return; ui.results.hidden = true; ui.input.value = ''; bar.classList.remove('searching'); if(!quiet && document.activeElement === ui.input) ui.input.blur(); }
     bar.addEventListener('click', toggle);
+    window.hbMusic = { play:play, stop:stop, playing:function(){ return playing; } };   // the record player in the hero room uses this
     bar.addEventListener('keydown', function(e){ if(!playing && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); play(); } });
   })();
 
@@ -5917,8 +5918,8 @@ function init(){
   function tube(pts, r, m, g){ return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(q[0], q[1], q[2]))), 48, r, 10), m, 0, 0, 0, g); }
   function at(g, x, z, ry){ const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = ry || 0; g.add(h); return h; }
   const deg = d => d * Math.PI / 180;
-  const leds = [], screens = [], flames = [], winHits = [], fireHits = [];
-  let catBody, dogTail, bulbs = [], board, fireLight;
+  const leds = [], screens = [], flames = [], winHits = [], fireHits = [], recHits = [], dogHits = [];
+  let catBody, dogTail, bulbs = [], board, fireLight, vinyl, toneArm, dog, armK = 0, trickT0 = -1e9, trickKind = 1;
   const BOARD = { x:-7.7, y:6.7, z:-9.13, w:6.6, h:4.2 };
   const WIN = { xs:[2.2, 6.7, 11.2], w:3.3, y0:1.7, ys:7.6 };
   function woodTex(rx, ry){                                                     // walnut panels with a wavy grain, 2 studs wide
@@ -6060,9 +6061,13 @@ function init(){
   });
   piece(G => {                                                                                  // record player, speakers, a dome lamp, a black bubble vase
     const g = at(G, -7.2, -2.3);
-    brick(g, 1.6, 1.1, .3, '#8a5a36', -4.3, 2.4, -6.8, false);
-    mesh(new THREE.CylinderGeometry(.45, .45, .06, 28), black, -3.65, 2.75, -6.25, g);
-    mesh(new THREE.BoxGeometry(.05, .05, .6), chrome, -2.95, 2.8, -6.3, g);
+    recHits.push(brick(g, 1.6, 1.1, .3, '#8a5a36', -4.3, 2.4, -6.8, false), mesh(new THREE.CylinderGeometry(.45, .45, .06, 28), black, -3.65, 2.73, -6.25, g));
+    vinyl = new THREE.Group(); vinyl.position.set(-3.65, 2.78, -6.25); g.add(vinyl);   // spins whenever the music bar plays
+    recHits.push(mesh(new THREE.CylinderGeometry(.42, .42, .03, 32), mat('#111113', { roughness:.25 }), 0, 0, 0, vinyl),
+      mesh(new THREE.CylinderGeometry(.14, .14, .035, 24), mat('#e0566a'), 0, 0, 0, vinyl), mesh(new THREE.BoxGeometry(.05, .04, .12), mat('#f3ece0'), .07, .02, 0, vinyl));
+    recHits.push(mesh(new THREE.CylinderGeometry(.08, .08, .16, 12), chrome, -2.88, 2.78, -6.7, g));
+    toneArm = new THREE.Group(); toneArm.position.set(-2.88, 2.87, -6.7); g.add(toneArm);
+    recHits.push(mesh(new THREE.BoxGeometry(.04, .04, .8), chrome, 0, 0, .4, toneArm), mesh(new THREE.BoxGeometry(.09, .05, .13), black, 0, -.02, .82, toneArm));
     [-4.6, -1.9].forEach(x => { mesh(rbox(.8, 1.1, .7), mat('#2a1d14'), x, 2.95, -6.3, g); mesh(new THREE.CylinderGeometry(.22, .22, .04, 20), black, x, 2.85, -5.94, g).rotation.x = Math.PI / 2; });
     [[0, 0, 0, .42], [.32, .25, .1, .3], [-.3, .3, -.05, .3], [.05, .62, 0, .3], [-.18, -.2, .2, .26]].forEach(q => mesh(sph(q[3], 20, 16), mat('#141416', { roughness:.25 }), 2.1 + q[0], 3.05 + q[1], -6.2 + q[2], g));
     mesh(new THREE.CylinderGeometry(.12, .3, .8, 18), black, 3.3, 2.8, -6.3, g);
@@ -6166,18 +6171,19 @@ function init(){
     mesh(sph(.16), cream, -.72, .9, .7, h);
     mesh(new THREE.TorusGeometry(.62, .1, 8, 20, Math.PI * .9), fur, 0, .77, 0, h).rotation.set(Math.PI / 2, 0, .6);
   });
-  piece(g => {                                                                                  // the dog, by the end of the sofa
+  piece(g => {                                                                                  // the dog, by the end of the sofa: one group so it can do tricks
     const coat = mat('#8a5a3b', { roughness:.7 }), light = mat('#e9d6bc', { roughness:.7 }), dark = mat('#1a1410', { roughness:.4 });
-    const dx = -1.3, dz = 4.6;
-    mesh(rbox(.9, .8, 1.5), coat, dx, 1.1, dz - .4, g);
-    [[-.28, -.9], [.28, -.9], [-.28, .15], [.28, .15]].forEach(q => mesh(rbox(.24, .55, .24), coat, dx + q[0], .68, dz + q[1], g));
-    mesh(rbox(.78, .72, .74), coat, dx, 1.75, dz + .4, g);
-    mesh(rbox(.44, .32, .36), light, dx, 1.6, dz + .85, g);
-    mesh(sph(.08), dark, dx, 1.72, dz + 1.04, g);
-    [-.18, .18].forEach(x => mesh(sph(.07), dark, dx + x, 1.92, dz + .77, g));
-    [-.44, .44].forEach(x => { const ear = mesh(rbox(.16, .5, .34), mat('#5e3b25'), dx + x, 1.78, dz + .35, g); ear.rotation.z = x > 0 ? -.2 : .2; });
-    dogTail = new THREE.Group(); dogTail.position.set(dx, 1.35, dz - 1.12); g.add(dogTail);
+    dog = new THREE.Group(); dog.position.set(-1.3, 1.1, 4.6); g.add(dog);
+    mesh(rbox(.9, .8, 1.5), coat, 0, 0, -.4, dog);
+    [[-.28, -.9], [.28, -.9], [-.28, .15], [.28, .15]].forEach(q => mesh(rbox(.24, .55, .24), coat, q[0], -.42, q[1], dog));
+    mesh(rbox(.78, .72, .74), coat, 0, .65, .4, dog);
+    mesh(rbox(.44, .32, .36), light, 0, .5, .85, dog);
+    mesh(sph(.08), dark, 0, .62, 1.04, dog);
+    [-.18, .18].forEach(x => mesh(sph(.07), dark, x, .82, .77, dog));
+    [-.44, .44].forEach(x => { const ear = mesh(rbox(.16, .5, .34), mat('#5e3b25'), x, .68, .35, dog); ear.rotation.z = x > 0 ? -.2 : .2; });
+    dogTail = new THREE.Group(); dogTail.position.set(0, .25, -1.12); dog.add(dogTail);
     mesh(rbox(.14, .55, .14), coat, 0, .25, -.05, dogTail).rotation.x = -.5;
+    dog.traverse(o => { if(o.isMesh) dogHits.push(o); });
   });
 
   // the figure: a hooded designer at the desk, back to us. Give it a photo and it becomes you:
@@ -6217,12 +6223,12 @@ function init(){
 
   box.dataset.three = '1'; box.classList.add('three');
   box.appendChild(renderer.domElement);
-  const hint = document.createElement('span'); hint.className = 'hb-hint'; hint.textContent = 'Drag to look around · click the photo wall, a window or the fire'; box.appendChild(hint);
+  const hint = document.createElement('span'); hint.className = 'hb-hint'; hint.textContent = 'Drag to look around · click things to visit them'; box.appendChild(hint);
   box.title = '';
 
   // put yourself in: a selfie or a dropped photo. The picture is read here in the browser and never sent anywhere.
   const ui = document.createElement('div'); ui.className = 'hb-you';
-  ui.innerHTML = '<button type="button" class="hb-btn" data-act="open">Put yourself in</button>' +
+  ui.innerHTML = '<button type="button" class="hb-btn" data-act="explore">Explore the room</button><button type="button" class="hb-btn" data-act="open">Put yourself in</button>' +
     '<span class="hb-pick"><button type="button" class="hb-btn" data-act="cam">Take a photo</button><button type="button" class="hb-btn" data-act="file">Choose a photo</button></span>' +
     '<button type="button" class="hb-btn" data-act="reset" hidden>Back to the designer</button>' +
     '<input type="file" accept="image/*" hidden><small>Your photo stays on your device.</small>';
@@ -6236,6 +6242,7 @@ function init(){
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if(!b) return;
     const act = b.dataset.act;
+    if(act === 'explore') openWall(explore);
     if(act === 'open') ui.classList.toggle('open');
     if(act === 'file') fileIn.click();
     if(act === 'reset') becomeDesigner();
@@ -6352,11 +6359,37 @@ function init(){
   const SPOTS = {
     window:{ hits:winHits, target:new THREE.Vector3(6.7, 5.4, -9.6), size:[14.4, 9.6], text:() => 'Out the window, it\'s ' + paintSky() + ' in New York.',
              mid:() => { outside.visible = true; glassMat.opacity = .08; } },
+    record:{ target:new THREE.Vector3(-10.6, 2.8, -8.5), from:new THREE.Vector3(-9.9, 5.6, -4.6), text:recText },
+    dog:{ target:new THREE.Vector3(-1.3, 2.0, 4.6), from:new THREE.Vector3(3.4, 4.8, 14.2), text:() => 'Good dog. Click for another trick.', arrive:() => trick() },
     fire:{ hits:fireHits, target:new THREE.Vector3(-12.8, 3.3, -1.2), from:new THREE.Vector3(-2.6, 5.4, 2.8), text:() => 'Pull up a chair.' }
   };
+  const music = () => window.hbMusic, isPlaying = () => !!(music() && music().playing());
+  function recText(){ return isPlaying() ? 'Needle down. Click the record to lift it.' : 'Click the record to drop the needle.'; }
+  function toggleRecord(){ if(!music()) return; isPlaying() ? music().stop() : music().play(); caption(recText()); }
+  function trick(){ trickT0 = performance.now(); trickKind = (trickKind + 1) % 2; }
+  // explore: the room full screen, free to orbit, zoom and pan, and everything clickable
+  let exploring = false, exploreAt = null;
+  const HERO = { a:controls.minPolarAngle, b:controls.maxPolarAngle, c:controls.minAzimuthAngle, d:controls.maxAzimuthAngle };
+  function ctrlMode(free){
+    controls.enableZoom = controls.enablePan = free; controls.screenSpacePanning = true; controls.minDistance = free ? 4 : 0; controls.maxDistance = free ? 85 : Infinity;
+    controls.minPolarAngle = free ? .12 : HERO.a; controls.maxPolarAngle = free ? 1.5 : HERO.b;
+    controls.minAzimuthAngle = free ? -1.8 : HERO.c; controls.maxAzimuthAngle = free ? 2.05 : HERO.d;
+  }
+  function backLabel(){ zoomUi.querySelector('[data-z="back"]').textContent = exploring && view === 'explore' ? '← Back to the page' : '← Back to the room'; }
+  function explore(){
+    exploring = true; view = 'explore'; zoomUi.classList.add('spot'); backLabel();
+    caption('Drag to look around · scroll or pinch to zoom · click things to visit them'); setTimeout(() => { if(view === 'explore') caption(null); }, 5000);
+    flyTo(new THREE.Vector3(19, 14, 23), new THREE.Vector3(-1, 3.4, -1), 1200, () => { ctrlMode(true); controls.enabled = true; });
+  }
+  function goTo(fn){ exploreAt = { p:camera.position.clone(), q:controls.target.clone() }; controls.enabled = false; fn(); backLabel(); }
+  function backToExplore(){
+    leaveSpot(); zoomUi.classList.add('spot'); controls.enabled = false; view = 'explore'; backLabel();
+    flyTo(exploreAt.p, exploreAt.q, 900, () => { controls.enabled = true; });
+  }
+  function goBack(){ if(exploring && view !== 'explore') backToExplore(); else closeWall(); }
   function lookAtSpot(sp){
     view = 'spot'; zoomUi.classList.add('spot'); caption(sp.text());
-    flyTo(sp.from ? sp.from.clone() : new THREE.Vector3(sp.target.x, sp.target.y, sp.target.z + distFor(sp.size[0], sp.size[1])), sp.target.clone(), 1300, null, sp.mid);
+    flyTo(sp.from ? sp.from.clone() : new THREE.Vector3(sp.target.x, sp.target.y, sp.target.z + distFor(sp.size[0], sp.size[1])), sp.target.clone(), 1300, sp.arrive || null, sp.mid);
   }
   function leaveSpot(){ outside.visible = false; glassMat.opacity = .92; caption(null); }
   const zoomUi = document.createElement('div'); zoomUi.className = 'hb-zoomui';
@@ -6373,16 +6406,16 @@ function init(){
   }
   function closeWall(){
     if(view === 'room') return;
-    leaveSpot();
+    leaveSpot(); controls.enabled = false;
     flyTo(saved.p, saved.q, 900, () => {
-      view = 'room'; box.classList.remove('zoomed'); document.documentElement.style.overflow = '';
+      view = 'room'; exploring = false; ctrlMode(false); zoomUi.classList.remove('spot'); box.classList.remove('zoomed'); document.documentElement.style.overflow = '';
       if(spacer){ spacer.parentNode.insertBefore(box, spacer); spacer.remove(); spacer = null; }
       setSize(box.clientWidth, Math.round(box.clientWidth * 1.02)); controls.enabled = true;
     });
   }
   addEventListener('resize', () => { if(view !== 'room') setSize(innerWidth, innerHeight); });
-  addEventListener('keydown', e => { if(e.key === 'Escape' && view !== 'room' && !dlg.open){ if(view === 'pin') lookAtBoard(); else closeWall(); } });
-  zoomUi.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if(!b) return; if(b.dataset.z === 'back') closeWall(); else openForm(); });
+  addEventListener('keydown', e => { if(e.key === 'Escape' && view !== 'room' && !dlg.open && !fly){ if(view === 'pin') lookAtBoard(); else goBack(); } });
+  zoomUi.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if(!b) return; if(b.dataset.z === 'back') goBack(); else openForm(); });
 
   // the form: a photo, a first name, a note, and a clear yes to showing it publicly after review
   const dlg = document.createElement('dialog'); dlg.className = 'hb-dialog';
@@ -6437,12 +6470,18 @@ function init(){
     if(!tap || fly) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
-    if(view === 'room'){
-      const h = ray.intersectObjects([board, ...winHits, ...fireHits])[0];
-      if(!h) rebuild(); else if(h.object === board) openWall(); else { const sp = winHits.includes(h.object) ? SPOTS.window : SPOTS.fire; openWall(() => lookAtSpot(sp)); }
+    const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits])[0], o = h && h.object;
+    if(view === 'room' || view === 'explore'){
+      if(!o){ if(view === 'room') rebuild(); return; }
+      const enter = fn => view === 'room' ? openWall(fn) : goTo(fn);
+      if(o === board) enter(lookAtBoard);
+      else if(winHits.includes(o)) enter(() => lookAtSpot(SPOTS.window));
+      else if(fireHits.includes(o)) enter(() => lookAtSpot(SPOTS.fire));
+      else if(recHits.includes(o)){ if(music() && !isPlaying()) music().play(); enter(() => lookAtSpot(SPOTS.record)); }   // play inside the click, so the browser allows sound
+      else enter(() => lookAtSpot(SPOTS.dog));
       return;
     }
-    if(view === 'spot') return;
+    if(view === 'spot'){ if(o && recHits.includes(o)) toggleRecord(); else if(o && dogHits.includes(o)) trick(); return; }
     if(view === 'pin'){ lookAtBoard(); return; }
     const hit = ray.intersectObject(board)[0];
     if(!hit) return;
@@ -6471,9 +6510,16 @@ function init(){
       if(still) return; if(s <= 0){ p.visible = false; return; } p.visible = true; p.position.y = s >= 1 ? 0 : 14 * (1 - back(s)); });
     if(now - last > 120){ last = now; screens.forEach(sc => drawScreen(sc, t)); leds.forEach((m, i) => m.emissiveIntensity = (Math.sin(t * 2.2 + i * 1.7) > -.2) ? 2 : .2); }
     if(chest && !still) chest.position.y = 2.7 + Math.sin(t * 1.5) * .03;
+    if(toneArm){ armK += ((isPlaying() ? 1 : 0) - armK) * .06; toneArm.rotation.set(.04 * armK, -.72 * armK, 0); if(armK > .9 && !still) vinyl.rotation.y -= .055; }
     if(!still){
       if(catBody) catBody.scale.y = .55 + Math.sin(t * 1.6) * .03;
-      if(dogTail) dogTail.rotation.z = Math.sin(t * 9) * .55;
+      if(dogTail) dogTail.rotation.z = Math.sin(t * (now - trickT0 < 3500 ? 20 : 9)) * .55;
+      if(dog){ const k = (now - trickT0) / 1400;                                  // tricks: a spinning hop, or a roll over
+        if(k >= 0 && k < 1){ const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, hop = Math.sin(Math.PI * k);
+          if(trickKind === 0){ dog.rotation.set(0, e * Math.PI * 2, 0); dog.position.y = 1.1 + hop * 1.5; }
+          else { dog.rotation.set(0, 0, e * Math.PI * 2); dog.position.y = 1.1 + hop * .8; }
+        } else { dog.rotation.set(0, 0, 0); dog.position.y = 1.1; }
+      }
       flames.forEach(f => { const u = f.userData, sc = u.h * (.75 + .35 * (.5 + .5 * Math.sin(t * 7 + u.k)) * (.7 + .3 * Math.sin(t * 3.3 + u.k * 2))); f.scale.set(u.w, sc, u.w); f.position.y = 1.3 + sc / 2; f.rotation.z = .08 * Math.sin(t * 4 + u.k); });
       if(fireLight) fireLight.intensity = 8 + 1.6 * Math.sin(t * 13) + 1.2 * Math.sin(t * 5.3);
     }
@@ -6488,7 +6534,10 @@ function init(){
       camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.q0, fly.q1, e); camera.lookAt(controls.target);
       if(fly.mid && k > .55){ fly.mid(); fly.mid = null; }
       if(k >= 1){ const done = fly.done; fly = null; if(done) done(); }
-    } else if(view === 'room') controls.update();
+    } else if(view === 'room' || view === 'explore'){
+      if(view === 'explore') controls.target.clamp(new THREE.Vector3(-13, .5, -9), new THREE.Vector3(13, 10, 9));
+      controls.update();
+    }
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
   }
