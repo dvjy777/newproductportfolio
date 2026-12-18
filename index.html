@@ -5922,7 +5922,7 @@ function init(){
   function tube(pts, r, m, g){ return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(q[0], q[1], q[2]))), 48, r, 10), m, 0, 0, 0, g); }
   function at(g, x, z, ry){ const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = ry || 0; g.add(h); return h; }
   const deg = d => d * Math.PI / 180;
-  const leds = [], screens = [], flames = [], winHits = [], fireHits = [], recHits = [], dogHits = [], figHits = [];
+  const leds = [], screens = [], flames = [], winHits = [], fireHits = [], recHits = [], dogHits = [], figHits = [], bookHits = [], caseBooks = [];
   let catBody, dogTail, bulbs = [], board, fireLight, vinyl, toneArm, dog, armK = 0, trickT0 = -1e9, trickKind = 1;
   const BOARD = { x:-7.7, y:6.7, z:-9.13, w:6.6, h:4.2 };
   const WIN = { xs:[2.2, 6.7, 11.2], w:3.3, y0:1.7, ys:7.6 };
@@ -6166,7 +6166,7 @@ function init(){
     [[0, .45, 0, .8], [-.5, .6, .3, .75], [.55, .58, -.2, .7], [-.2, .8, -.3, .65], [.4, .86, .35, .6], [0, 1, .1, .5]].forEach((q, i) => {
       const l = mesh(sph(q[3]), i % 2 ? leaf2 : leaf, x + q[0], y0 + q[1] * top, z + q[2], g); l.scale.set(1.25, .45, .9); l.rotation.z = q[0] * .6; });
   }
-  piece(g => { plant(g, 21.0, -7.6, 1.6, 6, 1.6); plant(g, 10.6, 11.8, 1.4, 4.8); plant(g, -12.6, 11.6, 1.6, 5.5); });
+  piece(g => { plant(g, 21.1, -3.3, 1.4, 5, 1.6); plant(g, 10.6, 11.8, 1.4, 4.8); plant(g, -12.6, 11.6, 1.6, 5.5); });
   const shadeMat = new THREE.MeshStandardMaterial({ color:'#ffe6bf', emissive:'#ffb766', emissiveIntensity:1.4, side:THREE.DoubleSide, roughness:.8 });
   function tableLamp(g, x, y, z, k){                                            // a glowing drum shade on a walnut base
     mesh(new THREE.CylinderGeometry(.16, .26, .9, 16), mat('#2a1d14', { roughness:.4 }), x, y + .45, z, g);
@@ -6190,12 +6190,28 @@ function init(){
     const cols = ['#6b1f26', '#c8452f', '#e9dcc6', '#2d4f8a', '#3f5a3a', '#d9a04a', '#1b1a18', '#8a5a36', '#efe6d4'].map(c => new THREE.Color(c));
     const books = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness:.7 }), 260), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
     let n = 0;
-    ys.slice(0, 6).forEach(y => { let x = 14.55;
-      while(x < 21.4 && n < 260){ if(Math.random() < .1){ x += .5 + Math.random() * .6; continue; }
+    ys.slice(0, 6).forEach((y, k) => { let x = 14.55;
+      while(x < 21.4 && n < 260){ if(k === 3 && x > 17.5 && x < 20.5){ x = 20.55; continue; } if(Math.random() < .1){ x += .5 + Math.random() * .6; continue; }
         const w = .14 + Math.random() * .16, h = .85 + Math.random() * .45;
         m4.compose(new THREE.Vector3(x + w / 2, y + .06 + h / 2, -8.7), q, new THREE.Vector3(w, h, .9)); books.setMatrixAt(n, m4); books.setColorAt(n, cols[(Math.random() * cols.length) | 0]); n++; x += w + .02; } });
     books.count = n; books.instanceMatrix.needsUpdate = true; books.instanceColor.needsUpdate = true; books.receiveShadow = true; g.add(books);
     const l = new THREE.PointLight('#ffc98a', 7, 13, 1.6); l.position.set(18, 6.5, -6.2); g.add(l);
+    // the middle shelf holds the case studies: one book per project, its name on the spine
+    const PROJ = [['claude', 'Claude', '#c8452f'], ['chance-ai', 'Chance AI', '#2d4f8a'], ['netflix', 'Netflix Watch Together', '#6b1f26'], ['apple-watch-consent', 'Apple Watch', '#1b1a18'],
+                  ['inyun', 'Inyun', '#3f5a3a'], ['ekpyrosis', 'Ekpyrosis', '#d9a04a'], ['animi', 'Animi', '#8a5a36']];
+    const brassBand = mat('#c9a15a', { metalness:.8, roughness:.3 });
+    PROJ.forEach((pr, i) => {
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 512; const c = cv.getContext('2d');
+      c.fillStyle = pr[2]; c.fillRect(0, 0, 64, 512);
+      c.save(); c.translate(32, 256); c.rotate(-Math.PI / 2); c.fillStyle = pr[2] === '#d9a04a' ? '#2a1d14' : '#f1e6d2';
+      c.font = '600 ' + (pr[1].length > 12 ? 24 : 30) + 'px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(pr[1], 0, 2); c.restore();
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      const side = mat(pr[2], { roughness:.6 }), face = new THREE.MeshStandardMaterial({ map:tex, roughness:.55 });
+      const b = new THREE.Mesh(new THREE.BoxGeometry(.36, 1.34, .95), [side, side, side, side, face, side]);
+      b.position.set(17.8 + i * .39, 6.56 + .67, -8.6); b.castShadow = b.receiveShadow = true; b.userData = { slug:pr[0], name:pr[1], z0:-8.6 };
+      const band = mesh(new THREE.BoxGeometry(.37, .06, .96), brassBand, 0, .5, 0, b); band.userData.book = b;
+      g.add(b); caseBooks.push(b); bookHits.push(b, band);
+    });
   });
   piece(g => {                                                                                  // a low cream sofa on the platform between two table lamps
     const cream = mat('#e6d6bd', { roughness:.9 }), walnut = mat('#5a3820', { roughness:.45 });
@@ -6213,7 +6229,7 @@ function init(){
     mesh(new THREE.CylinderGeometry(1.4, 1.2, 1.0, 28), mat('#3a3633', { roughness:.85 }), 15.6, 2.1, -6.6, g);
     tube([[15.6, 2.5, -6.6], [15.3, 4.2, -6.8], [16, 5.8, -7], [15.4, 7.2, -6.7]], .2, mat('#4a3526'), g);
     const leaf = mat('#6f8a4a', { roughness:.7 }), leaf2 = mat('#566f3a', { roughness:.7 });
-    [[15.4, 7.6, -6.7, 1.9], [14.2, 7.1, -6.2, 1.3], [16.6, 7.3, -7.3, 1.4], [16, 8.3, -6.2, 1.2], [14.8, 8.1, -7.4, 1.1]].forEach((q, i) => mesh(sph(q[3], 16, 12), i % 2 ? leaf2 : leaf, q[0], q[1], q[2], g).scale.set(1, .42, 1));
+    [[15.4, 7.6, -6.7, 1.9], [14.2, 7.1, -6.2, 1.3], [15.9, 7.3, -6.6, 1.1], [16, 8.3, -6.2, 1.2], [14.8, 8.1, -7.4, 1.1]].forEach((q, i) => mesh(sph(q[3], 16, 12), i % 2 ? leaf2 : leaf, q[0], q[1], q[2], g).scale.set(1, .42, 1));
     const sp = new THREE.SpotLight('#ffcf8a', 16, 11, .65, .5, 1.2); sp.position.set(15.6, 2.8, -4.6); sp.target.position.set(15.4, 7.6, -6.8); g.add(sp, sp.target);
   });
   piece(g => {                                                                                  // more open floor at the front: a long rug, a leather pouf, a mushroom lamp by the sofa
@@ -6223,6 +6239,29 @@ function init(){
     const cap = mesh(new THREE.SphereGeometry(.6, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), glowMat('#ffc98a', 1.3), -3.3, 2.3, -6.4, g); cap.castShadow = false;
     mesh(new THREE.CylinderGeometry(.12, .2, .45, 14), mat('#e7c7a0'), -3.3, 2.1, -6.4, g);
     const l = new THREE.PointLight('#ffb978', 4, 8, 1.6); l.position.set(-3.3, 2.1, -6.0); g.add(l);
+  });
+  piece(g => {                                                                                  // soft contact shadows where things meet the floor and walls, and warm pools of lamp light
+    const tex = (w, h, paint) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; paint(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const radial = rgb => tex(128, 128, (c, w) => { const gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(.45, 'rgba(' + rgb + ',.55)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); c.fillStyle = gr; c.fillRect(0, 0, w, w); });
+    const shadeTex = radial('20,10,4'), poolTex = radial('255,178,104');
+    const wallTex = tex(8, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(20,10,4,1)'); gr.addColorStop(1, 'rgba(20,10,4,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+    const decal = (map, o, additive) => new THREE.MeshBasicMaterial({ map, transparent:true, opacity:o, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, blending:additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const flat = (m, x, y, z, sx, sz) => { const d = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), m); d.rotation.x = -Math.PI / 2; d.position.set(x, y, z); d.renderOrder = 2; g.add(d); return d; };
+    // contact shadows: [x, floor y, z, width, depth, strength]
+    [[-6.2, .47, -1.2, 10.5, 10.5, .32], [-6.2, .5, -1.2, 3.8, 3.8, .55], [-9.1, .47, -5.3, 2.8, 2.8, .55], [-9.3, .47, 3.0, 2.8, 2.8, .55], [4.5, .47, -5, 2.8, 2.8, .55], [8.9, .47, -5, 2.8, 2.8, .55],
+     [6.7, .47, -6.6, 1.6, 1.6, .5], [-10.4, .44, 6.1, 1.8, 1.4, .5], [-1.3, .44, 4.6, 1.6, 2.6, .45], [-2.6, .47, 11.0, 2.8, 2.8, .55], [-3.3, .44, -6.4, 1.8, 1.8, .5], [-.3, .44, -7.5, 1.8, 1.8, .45],
+     [10.6, .44, 11.8, 2.6, 2.6, .5], [-12.6, .44, 11.6, 2.6, 2.6, .5], [20.9, 1.66, 3.2, 3.0, 9.0, .5], [17.9, 1.66, 3.2, 3.0, 4.6, .55], [19.8, 1.63, -5, 2.8, 2.8, .55], [15.6, 1.63, -6.6, 3.8, 3.8, .55], [21.1, 1.63, -3.3, 2.2, 2.2, .5]]
+      .forEach(q => flat(decal(shadeTex, q[5]), q[0], q[1], q[2], q[3], q[4]));
+    flat(decal(wallTex, .42), 3.9, .43, -8.2, 36.4, 2.2);                                     // along the back wall
+    flat(decal(wallTex, .42), -12.9, .43, 1.7, 22.6, 2.2).rotation.set(-Math.PI / 2, 0, Math.PI / 2, 'YXZ');
+    [[12.2, .43], [13.1, .83], [14, 1.23]].forEach(q => flat(decal(wallTex, .3), q[0] - .9, q[1], 1.85, 22.3, 1.8).rotation.set(-Math.PI / 2, 0, -Math.PI / 2, 'YXZ'));   // at the foot of each step
+    // light pools on the floor: [x, y, z, size, strength]
+    [[20.4, 1.68, -1.5, 3.4, .5], [20.4, 1.68, 7.9, 3.4, .5], [17.6, 1.68, -6.7, 4.5, .45], [-3.3, .46, -6.4, 4, .45], [-6.2, .52, -1.2, 6.5, .3], [-12.9, .46, -8.2, 4.5, .4], [-10.4, .5, -1.2, 6, .32], [19.2, 1.68, 10.4, 3, .2]]
+      .forEach(q => flat(decal(poolTex, q[4], true), q[0], q[1], q[2], q[3], q[3]));
+    // light washing up the walls behind the lamps
+    const wash = (x, y, z, w, h, o, ry) => { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), decal(poolTex, o, true)); d.position.set(x, y, z); d.rotation.y = ry || 0; d.renderOrder = 2; g.add(d); };
+    wash(-3.6, 4.4, -9.26, 4.2, 7, .32); wash(-12.2, 3.8, -9.26, 3.4, 6, .3); wash(-13.96, 3.8, -7.6, 3.4, 6, .3, Math.PI / 2); wash(-13.96, 3.2, -1.2, 6, 6, .22, Math.PI / 2);
+    g.traverse(o => { o.castShadow = o.receiveShadow = false; });
   });
   piece(g => {                                                                                  // a sleeping cat on the sofa
     const h = at(g, -2.45, -1.2), fur = mat('#e39a4f', { roughness:.75 }), cream = mat('#f6e2c4', { roughness:.75 }); h.position.y = 1.05;
@@ -6285,7 +6324,7 @@ function init(){
 
   box.dataset.three = '1'; box.classList.add('three');
   box.appendChild(renderer.domElement);
-  const hint = document.createElement('span'); hint.className = 'hb-hint'; hint.textContent = 'Drag to look around · click things to visit them, or the figure to walk around'; box.appendChild(hint);
+  const hint = document.createElement('span'); hint.className = 'hb-hint'; hint.textContent = 'Drag to look around · click things to visit them: the books are my case studies'; box.appendChild(hint);
   box.title = '';
 
   // put yourself in: a selfie or a dropped photo. The picture is read here in the browser and never sent anywhere.
@@ -6423,12 +6462,21 @@ function init(){
              mid:() => { outside.visible = true; glassMat.opacity = .08; } },
     record:{ target:new THREE.Vector3(-10.6, 2.8, -8.5), from:new THREE.Vector3(-9.9, 5.6, -4.6), text:recText },
     dog:{ target:new THREE.Vector3(-1.3, 2.0, 4.6), from:new THREE.Vector3(3.4, 4.8, 14.2), text:() => 'Good dog. Click for another trick.', arrive:() => trick() },
+    books:{ target:new THREE.Vector3(19.0, 7.2, -8.4), from:new THREE.Vector3(19.0, 7.9, -3.3), text:() => 'Every book here is a case study. Click one.' },
     fire:{ hits:fireHits, target:new THREE.Vector3(-12.8, 3.3, -1.2), from:new THREE.Vector3(-2.6, 5.4, 2.8), text:() => 'Pull up a chair.' }
   };
   const music = () => window.hbMusic, isPlaying = () => !!(music() && music().playing());
   function recText(){ return isPlaying() ? 'Needle down. Click the record to lift it.' : 'Click the record to drop the needle.'; }
   function toggleRecord(){ if(!music()) return; isPlaying() ? music().stop() : music().play(); caption(recText()); }
   function trick(){ trickT0 = performance.now(); trickKind = (trickKind + 1) % 2; }
+  let picked = null;
+  function pickBook(o){
+    const b = o.userData.book || o;
+    if(picked !== b){ picked = b; caption(b.userData.name + ': click it again to open the case study.'); return; }
+    caption('Opening ' + b.userData.name + '…'); picked = null;
+    if(view === 'walk' || view === 'walkin') leaveWalk();
+    closeWall(); setTimeout(() => { location.hash = '#work/' + b.userData.slug; }, 950);
+  }
   // explore: the room full screen, free to orbit, zoom and pan, and everything clickable
   let exploring = false, exploreAt = null;
   const HERO = { a:controls.minPolarAngle, b:controls.maxPolarAngle, c:controls.minAzimuthAngle, d:controls.maxAzimuthAngle };
@@ -6494,7 +6542,7 @@ function init(){
     view = 'spot'; zoomUi.classList.add('spot'); caption(sp.text());
     flyTo(sp.from ? sp.from.clone() : new THREE.Vector3(sp.target.x, sp.target.y, sp.target.z + distFor(sp.size[0], sp.size[1])), sp.target.clone(), 1300, sp.arrive || null, sp.mid);
   }
-  function leaveSpot(){ outside.visible = false; glassMat.opacity = .92; caption(null); }
+  function leaveSpot(){ picked = null; outside.visible = false; glassMat.opacity = .92; caption(null); }
   const zoomUi = document.createElement('div'); zoomUi.className = 'hb-zoomui';
   zoomUi.innerHTML = '<button type="button" class="hb-btn" data-z="back">← Back to the room</button><p class="hb-cap" aria-live="polite"></p>' +
     '<nav class="hb-pad" aria-label="Walk"><button type="button" class="hb-btn" data-k="f" aria-label="Forward">▲</button><button type="button" class="hb-btn" data-k="tl" aria-label="Turn left">◀</button><button type="button" class="hb-btn" data-k="b" aria-label="Back">▼</button><button type="button" class="hb-btn" data-k="tr" aria-label="Turn right">▶</button></nav>' +
@@ -6576,8 +6624,8 @@ function init(){
     if(!tap || fly) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
-    if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits])[0]; if(w) recHits.includes(w.object) ? toggleRecord() : trick(); return; }
-    const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits])[0], o = h && h.object;
+    if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits])[0]; if(w) bookHits.includes(w.object) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
+    const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits, ...bookHits])[0], o = h && h.object;
     if(view === 'room' || view === 'explore'){
       if(!o){ if(view === 'room') rebuild(); return; }
       const enter = fn => view === 'room' ? openWall(fn) : goTo(fn);
@@ -6586,10 +6634,11 @@ function init(){
       else if(fireHits.includes(o)) enter(() => lookAtSpot(SPOTS.fire));
       else if(recHits.includes(o)){ if(music() && !isPlaying()) music().play(); enter(() => lookAtSpot(SPOTS.record)); }   // play inside the click, so the browser allows sound
       else if(figHits.includes(o)) enter(enterWalk);
+      else if(bookHits.includes(o)) enter(() => lookAtSpot(SPOTS.books));
       else enter(() => lookAtSpot(SPOTS.dog));
       return;
     }
-    if(view === 'spot'){ if(o && recHits.includes(o)) toggleRecord(); else if(o && dogHits.includes(o)) trick(); return; }
+    if(view === 'spot'){ if(o && bookHits.includes(o)) pickBook(o); else if(o && recHits.includes(o)) toggleRecord(); else if(o && dogHits.includes(o)) trick(); return; }
     if(view === 'pin'){ lookAtBoard(); return; }
     const hit = ray.intersectObject(board)[0];
     if(!hit) return;
@@ -6637,6 +6686,7 @@ function init(){
       const w = (now - waveT0) / 1000;
       armR.rotation.z = (w > 0 && w < 2.6 && !still) ? Math.min(1, w * 3, (2.6 - w) * 3) * (2.6 + .35 * Math.sin(w * 11)) : 0;
     }
+    caseBooks.forEach(b => { b.position.z += (b.userData.z0 + (b === picked ? .6 : 0) - b.position.z) * .15; });   // the chosen book slides out
     if(view === 'walk' && !fly) stepWalk(now);
     else if(fly){
       const k = Math.min(1, (now - fly.t0) / fly.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
