@@ -890,6 +890,7 @@
   /* a project that's on the home page but not open yet: no link, no hover summary */
   .card.locked{ cursor:default; }
   .card.locked .progress-pill{ color:#fff; background:rgba(255,255,255,.14); border-color:transparent; }
+  .card.locked .thumb[style*="#f6f5f3"] .progress-pill{ color:#3D3929; background:rgba(61,57,41,.08); }
   .case-hero .hero-logo .nf-cover{ width:auto; }
   .case-hero .hero-logo .nf-title{ font-size:clamp(40px,7vw,88px); }
   .case-hero .hero-logo .nf-bar{ width:clamp(220px,34vw,420px); }
@@ -898,7 +899,6 @@
   .thumb.light .tag{ color:#3D3929; }
   .progress-pill{
     position:absolute; top:16px; right:16px; z-index:2;
-  .card.locked .thumb[style*="#f6f5f3"] .progress-pill{ color:#3D3929; background:rgba(61,57,41,.08); }
     font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
     color:#9A4A2E; background:rgba(217,119,87,.14); border:1px solid rgba(217,119,87,.35);
     padding:5px 10px; border-radius:999px;
@@ -2039,6 +2039,11 @@
     <div class="work-grid" id="workGrid"></div>
   </section>
 
+  <section class="section" id="spatial">
+    <div class="section-head"><h2 class="serif">Spatial / Experimental</h2></div>
+    <div class="work-grid" id="spatialGrid"></div>
+  </section>
+
   <section class="section" id="experience">
     <div class="exp-layout">
       <div id="timeline" class="prose"></div>
@@ -3064,8 +3069,10 @@
   function heroGlow(p){ return p.heroPhone && p.heroPhone.glow; }
   function heroBackground(p){ return heroGlow(p) ? '' : (p.heroBg || p.coverBg || p.gradient); }
 
-  var grid = document.getElementById('workGrid');
+  var grid = document.getElementById('workGrid'), workGrid = grid, spatialGrid = document.getElementById('spatialGrid');
+  var SPATIAL = ['inyun', 'ekpyrosis', 'animi'];   // the imaginative, spatial projects get their own section
   projects.forEach(function(p){
+    grid = SPATIAL.indexOf(p.slug) > -1 ? spatialGrid : workGrid;
     if(p.comingSoon){
       var d = document.createElement('div');
       d.className = 'card coming-soon';
@@ -3123,24 +3130,26 @@
 
   // wide screens: deal the cards into two columns (1st left, 2nd right, ...) and vary the
   // image heights so the columns interlock; phones get one column in the original order
-  (function(){
-    var cards = [].slice.call(grid.children);
-    var ratios = ['16/10', '4/3', '4/3', '16/10', '16/10', '4/3', '4/3'];   // Claude, Chance, Netflix, Apple Watch, INYUN, Ekpyrosis, ANIMI
+  function arrangeGrid(g, ratios){
+    var cards = [].slice.call(g.children);
     var mq = window.matchMedia('(min-width:700px)');
     function arrange(){
-      grid.innerHTML = '';
-      grid.classList.toggle('two', mq.matches);
+      g.innerHTML = '';
+      g.classList.toggle('two', mq.matches);
       if(mq.matches){
         var cols = [document.createElement('div'), document.createElement('div')];
-        cols.forEach(function(c){ c.className = 'work-col'; grid.appendChild(c); });
+        cols.forEach(function(c){ c.className = 'work-col'; g.appendChild(c); });
         cards.forEach(function(c, i){ c.firstElementChild.style.setProperty('--ar', ratios[i % ratios.length]); cols[i % 2].appendChild(c); });
       } else {
-        cards.forEach(function(c){ c.firstElementChild.style.removeProperty('--ar'); grid.appendChild(c); });
+        cards.forEach(function(c){ c.firstElementChild.style.removeProperty('--ar'); g.appendChild(c); });
       }
     }
     arrange();
     if(mq.addEventListener) mq.addEventListener('change', arrange); else mq.addListener(arrange);
-  })();
+  }
+  arrangeGrid(workGrid, ['16/10', '4/3', '4/3', '16/10']);      // Claude, Chance, Netflix, Apple Watch
+  arrangeGrid(spatialGrid, ['16/10', '4/3', '4/3']);            // INYUN, Ekpyrosis, ANIMI
+  grid = document.getElementById('home-view') || document;     // later hooks look across both sections
 
   // homepage recordings: play while visible, and let the Ekpyrosis light follow its video
   (function(){
