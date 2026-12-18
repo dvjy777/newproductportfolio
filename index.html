@@ -683,6 +683,30 @@
   .overlay-close .dot::after{ transform:translate(-50%,-50%) rotate(-45deg); }
   .overlay-close:hover .dot{ transform:scale(1.15); }
 
+  /* hero: a little toy-brick desk that builds itself, then idles (our own bricks, not a branded set) */
+  .hero-bricks{ display:none; flex-shrink:0; width:230px; margin-left:auto; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  @media(min-width:900px){ .hero-bricks{ display:block; } }
+  .hero-bricks svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .hero-bricks .hb{ transform-box:fill-box; }
+  .hero-bricks.wait .hb{ opacity:0; }
+  .hero-bricks.go .hb{ animation:hbDrop .62s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(var(--i) * 105ms + 250ms); }
+  @keyframes hbDrop{ 0%{ transform:translateY(-150px); opacity:0; } 35%{ opacity:1; } 100%{ transform:none; opacity:1; } }
+  .hero-bricks.idle .hb{ transition:transform .28s cubic-bezier(.34,1.56,.64,1); }
+  .hero-bricks.idle .hb:hover{ transform:translateY(-4px); }
+  .hero-bricks .scr{ fill:var(--accent); }
+  .hero-bricks.idle .scr{ animation:hbGlow 3.2s ease-in-out infinite; }
+  @keyframes hbGlow{ 50%{ opacity:.78; } }
+  .hero-bricks .ln{ transform-box:fill-box; transform-origin:left center; transform:scaleX(0); }
+  .hero-bricks.idle .ln{ animation:hbType 4.8s ease-out infinite; animation-delay:calc(var(--j) * 450ms); }
+  @keyframes hbType{ 0%{ transform:scaleX(0); } 18%,82%{ transform:scaleX(1); } 100%{ transform:scaleX(0); } }
+  .hero-bricks .steam{ fill:none; stroke:var(--text-muted); stroke-width:2; stroke-linecap:round; opacity:0; }
+  .hero-bricks.idle .steam{ animation:hbSteam 2.8s ease-out infinite; }
+  .hero-bricks.idle .steam + .steam{ animation-delay:1.4s; }
+  @keyframes hbSteam{ 0%{ opacity:0; transform:translateY(4px); } 30%{ opacity:.55; } 100%{ opacity:0; transform:translateY(-12px); } }
+  .hero-bricks .leaf{ transform-box:fill-box; transform-origin:50% 100%; }
+  .hero-bricks.idle .leaf{ animation:hbSway 3.6s ease-in-out infinite; }
+  @keyframes hbSway{ 0%,100%{ transform:rotate(-3deg); } 50%{ transform:rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce){ .hero-bricks .hb, .hero-bricks .scr, .hero-bricks .leaf{ animation:none !important; opacity:1 !important; } .hero-bricks .ln{ transform:none; animation:none !important; } }
   /* ---------- hero ---------- */
   .hero{ padding:56px 0 40px; animation:rise .6s ease both; }
   .hero-row{ display:flex; flex-direction:column; align-items:flex-start; gap:22px; }
@@ -2222,6 +2246,7 @@
       <div class="hero-text">
         <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who turns complex problems into simple solutions."><span class="hl on">I'm David, a product designer who turns complex problems into <span class="hint-anchor">simple solutions</span>.</span><span class="hl idle">I'm David, a product designer who <em>builds</em> AI and spatial experiences.</span><span class="hl idle">I'm David, a product designer who brings <em>delight</em> to everyday products.</span></h1>
       </div>
+      <div class="hero-bricks wait" id="heroBricks" aria-hidden="true" title="Click to rebuild"></div>
     </div>
     <!-- the bar motif from the branding site: its colors follow the time in New York, shift to a project when you
          hover its card, and open into a strip of links to every project when you hover or tap it -->
@@ -3388,6 +3413,48 @@
   arrangeGrid(workGrid, ['16/10', '4/3', '4/3', '16/10']);      // Claude, Chance, Netflix, Apple Watch
   arrangeGrid(spatialGrid, ['16/10', '4/3', '4/3']);            // INYUN, Ekpyrosis, ANIMI
   grid = document.getElementById('home-view') || document;     // later hooks look across both sections
+
+  // hero bricks: draw the little desk, drop it in brick by brick, then let it idle; click to rebuild
+  (function(){
+    var box = document.getElementById('heroBricks'); if(!box) return;
+    var U = 14, i = 0, out = '';
+    function brick(x, y, w, h, col, studs, extra){
+      var g = '<g class="hb" style="--i:'+(i++)+'">';
+      if(studs) for(var k = 0; k < Math.round(w / U); k++) g += '<rect x="'+(x + k*U + U*.2)+'" y="'+(y - 4)+'" width="'+(U*.6)+'" height="4.5" rx="1.2" fill="'+col+'"/><rect x="'+(x + k*U + U*.2)+'" y="'+(y - 4)+'" width="'+(U*.6)+'" height="1.6" rx=".8" fill="#fff" opacity=".28"/>';
+      g += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2.2" fill="'+col+'"/>' +
+        '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="2" rx="1" fill="#fff" opacity=".22"/>' +
+        '<rect x="'+x+'" y="'+(y + h - 3)+'" width="'+w+'" height="3" rx="1.2" fill="#000" opacity=".16"/>' + (extra || '') + '</g>';
+      out += g;
+    }
+    brick(16, 144, 168, 7, '#b9bec7', true);                 // base plate
+    brick(30, 128, 28, 16, '#4b5563', false); brick(142, 128, 28, 16, '#4b5563', false);   // desk legs
+    brick(30, 112, 28, 16, '#4b5563', false); brick(142, 112, 28, 16, '#4b5563', false);
+    brick(16, 102, 168, 10, '#c98a4b', true);                // desk top
+    brick(58, 96, 70, 6, '#9aa1ac', false);                  // laptop base
+    brick(62, 52, 62, 44, '#2f3540', false,                  // laptop screen, glowing and typing
+      '<rect class="scr" x="67" y="57" width="52" height="34" rx="2"/>' +
+      '<rect class="ln" style="--j:0" x="72" y="63" width="30" height="3" rx="1.5" fill="#fff" opacity=".85"/>' +
+      '<rect class="ln" style="--j:1" x="72" y="70" width="40" height="3" rx="1.5" fill="#fff" opacity=".6"/>' +
+      '<rect class="ln" style="--j:2" x="72" y="77" width="22" height="3" rx="1.5" fill="#fff" opacity=".6"/>');
+    brick(30, 86, 15, 16, '#e8e2d6', true,                   // mug, with steam
+      '<path d="M45 90h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#e8e2d6" stroke-width="2.4"/>' +
+      '<path class="steam" d="M34 74c-3-4 3-6 0-10"/><path class="steam" d="M41 76c-3-4 3-6 0-10"/>');
+    brick(146, 86, 24, 16, '#c4643a', true);                 // plant pot
+    out += '<g class="hb" style="--i:'+(i++)+'"><g class="leaf">' +
+      '<circle cx="158" cy="68" r="10" fill="#3f9b5c"/><circle cx="149" cy="76" r="7" fill="#4caf6a"/><circle cx="167" cy="77" r="7" fill="#378a51"/>' +
+      '<circle cx="158" cy="62" r="2.6" fill="#fff" opacity=".25"/></g></g>';   // leaves
+    box.innerHTML = '<svg viewBox="0 0 200 160">' + out + '</svg>';
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, t;
+    function build(){
+      clearTimeout(t);
+      if(still){ box.className = 'hero-bricks idle'; return; }
+      box.className = 'hero-bricks wait'; void box.offsetWidth;
+      box.className = 'hero-bricks go';
+      t = setTimeout(function(){ box.className = 'hero-bricks idle'; }, i * 105 + 1000);
+    }
+    build();
+    box.addEventListener('click', build);
+  })();
 
   // theme switch: light / dark / time of day, remembered across visits
   (function(){
