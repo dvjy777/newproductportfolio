@@ -5851,9 +5851,9 @@ function init(){
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(27, W / H, .1, 300);
-  camera.position.set(25, 22, 28);
+  camera.position.set(27, 24, 31);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 3, -.5); controls.enableZoom = false; controls.enablePan = false;
+  controls.target.set(-1.4, 3.4, -.3); controls.enableZoom = false; controls.enablePan = false;
   controls.enableDamping = true; controls.dampingFactor = .08; controls.rotateSpeed = .75;
   controls.minPolarAngle = .5; controls.maxPolarAngle = 1.3; controls.minAzimuthAngle = -1.25; controls.maxAzimuthAngle = 1.45;
   controls.update();
@@ -5954,6 +5954,63 @@ function init(){
       mesh(new THREE.TubeGeometry(curve, 24, .07, 8), mat('#14161b', { roughness:.6 }), 0, 0, 0, g);
     });
   });
+  // cosy things: a rug, a sleeping cat, a dog, plants, a warm lamp, books and string lights
+  const sph = (r, ws = 18, hs = 14) => new THREE.SphereGeometry(r, ws, hs);
+  let catBody, dogTail, bulbs = [];
+  piece(g => {                                                                                  // striped rug
+    ['#c8754e', '#e8d3b0', '#c8754e', '#e8d3b0', '#c8754e'].forEach((c, i) => brick(g, 6, .8, .2, c, 1.6, .4, .5 + i * .8, false));
+  });
+  piece(g => {                                                                                  // cushion and a sleeping cat
+    mesh(new THREE.CylinderGeometry(.95, 1, .35, 26), mat('#7d8b6a', { roughness:.8 }), 5.6, .78, 2.6, g);
+    const fur = mat('#e39a4f', { roughness:.75 }), cream = mat('#f6e2c4', { roughness:.75 });
+    catBody = mesh(sph(.62), fur, 5.6, 1.18, 2.6, g); catBody.scale.set(1.15, .55, .9);
+    const head = mesh(sph(.34), fur, 5.0, 1.2, 3.05, g); head.scale.set(1, .85, 1);
+    [-.17, .17].forEach(x => { const e = mesh(new THREE.ConeGeometry(.12, .24, 4), fur, 5.0 + x, 1.48, 3.0, g); e.rotation.y = Math.PI / 4; });
+    mesh(sph(.16), cream, 4.88, 1.13, 3.3, g);
+    const tail = mesh(new THREE.TorusGeometry(.62, .1, 8, 20, Math.PI * .9), fur, 5.6, 1.0, 2.6, g); tail.rotation.set(Math.PI / 2, 0, .6);
+  });
+  piece(g => {                                                                                  // a small dog looking at you
+    const coat = mat('#8a5a3b', { roughness:.7 }), light = mat('#e9d6bc', { roughness:.7 }), dark = mat('#1a1410', { roughness:.4 });
+    mesh(rbox(.9, .8, 1.5), coat, 3.0, 1.1, 3.4, g);
+    [[-.28, 2.9], [.28, 2.9], [-.28, 3.95], [.28, 3.95]].forEach(q => mesh(rbox(.24, .55, .24), coat, 3.0 + q[0], .68, q[1], g));
+    mesh(rbox(.78, .72, .74), coat, 3.0, 1.75, 4.2, g);
+    mesh(rbox(.44, .32, .36), light, 3.0, 1.6, 4.65, g);
+    mesh(sph(.08), dark, 3.0, 1.72, 4.84, g);
+    [-.18, .18].forEach(x => mesh(sph(.07), dark, 3.0 + x, 1.92, 4.57, g));
+    [-.44, .44].forEach(x => { const ear = mesh(rbox(.16, .5, .34), mat('#5e3b25'), 3.0 + x, 1.78, 4.15, g); ear.rotation.z = x > 0 ? -.2 : .2; });
+    dogTail = new THREE.Group(); dogTail.position.set(3.0, 1.35, 2.68); g.add(dogTail);
+    const t = mesh(rbox(.14, .55, .14), coat, 0, .25, -.05, dogTail); t.rotation.x = -.5;
+  });
+  piece(g => {                                                                                  // tall plant in the back corner
+    brick(g, 2, 2, 2.4, '#b8643c', -7.9, .4, -3.9, false);
+    mesh(new THREE.CylinderGeometry(.85, .85, .12, 24), mat('#3a2a20'), -6.9, 2.82, -2.9, g);
+    const leaf = mat('#3f9b5c', { roughness:.55 }), leaf2 = mat('#2f7d48', { roughness:.55 });
+    [[0, 6.0, 0, .95], [-.6, 7.1, .3, .85], [.65, 6.8, -.2, .8], [-.2, 8.1, -.3, .75], [.4, 8.4, .35, .7], [-.8, 5.6, -.5, .7], [.85, 5.4, .4, .65], [0, 9.0, .1, .55]].forEach((q, i) => {
+      const l = mesh(sph(q[3]), i % 2 ? leaf2 : leaf, -6.9 + q[0], q[1], -2.9 + q[2], g); l.scale.set(1.25, .45, .9); l.rotation.z = q[0] * .6; });
+    mesh(new THREE.CylinderGeometry(.06, .08, 6, 8), mat('#4a6b3a'), -6.9, 5.8, -2.9, g);
+  });
+  piece(g => {                                                                                  // trailing vine on the rack
+    mesh(new THREE.CylinderGeometry(.42, .34, .6, 18), mat('#e8e2d6'), 6.2, 7.95, -2.4, g);
+    const leaf = mat('#4fae68', { roughness:.55 });
+    for(let i = 0; i < 9; i++) mesh(sph(.17 - i * .007, 10, 8), leaf, 6.2 + Math.sin(i * 1.3) * .18, 8.2 - i * .42, -1.65 + Math.sin(i * .7) * .06, g);
+    for(let i = 0; i < 6; i++) mesh(sph(.15, 10, 8), leaf, 6.75 + Math.cos(i) * .1, 8.1 - i * .38, -1.75, g);
+  });
+  piece(g => {                                                                                  // floor lamp, books and a mug
+    mesh(new THREE.CylinderGeometry(.5, .6, .14, 20), mat('#2b2f38'), -7, .47, 3.6, g);
+    mesh(new THREE.CylinderGeometry(.06, .06, 5.2, 10), mat('#2b2f38'), -7, 3.0, 3.6, g);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(.55, .95, 1.1, 24, 1, true), new THREE.MeshStandardMaterial({ color:'#f6dfb6', emissive:'#ffc979', emissiveIntensity:.9, side:THREE.DoubleSide }));
+    shade.position.set(-7, 5.6, 3.6); g.add(shade);
+    const glow = new THREE.PointLight('#ffbe73', 6, 9, 1.6); glow.position.set(-7, 5.1, 3.6); g.add(glow);
+    ['#b5543a', '#e1c590', '#3f6b8a', '#7d8b6a'].forEach((c, i) => { const b = mesh(rbox(1.5 - i * .1, .28, 1.05), mat(c), -5.6, .54 + i * .28, 3.4, g); b.rotation.y = i * .18 - .2; });
+    mesh(new THREE.CylinderGeometry(.24, .24, .5, 16), mat('#d9a07a'), -5.6, 1.9, 3.4, g);
+  });
+  piece(g => {                                                                                  // string lights along the top of the wall
+    const pts = []; for(let i = 0; i <= 24; i++){ const x = -7.6 + i * (15.2 / 24); pts.push(new THREE.Vector3(x, 9.35 - .45 * Math.sin(Math.PI * ((i % 12) / 12)), -3.85)); }
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .025, 6), mat('#3a2f28'), 0, 0, 0, g);
+    pts.forEach((p, i) => { if(i % 2) return; const m = new THREE.MeshStandardMaterial({ color:'#ffe2a8', emissive:'#ffc35c', emissiveIntensity:1.6 });
+      const b = new THREE.Mesh(sph(.11, 10, 8), m); b.position.copy(p).add(new THREE.Vector3(0, -.12, .05)); g.add(b); bulbs.push(m); });
+  });
+
   // the figure: a hooded designer at the desk, back to us. Give it a photo and it becomes you:
   // skin, hair and shirt colours come from the picture, then it turns round and waves.
   let chest, fig, hood, stripe, you, armR, turnFrom = 0, turnTo = 0, turnT0 = -1e9, waveT0 = -1e9;
@@ -6094,6 +6151,11 @@ function init(){
       if(still) return; if(s <= 0){ p.visible = false; return; } p.visible = true; p.position.y = s >= 1 ? 0 : 14 * (1 - back(s)); });
     if(now - last > 120){ last = now; screens.forEach(sc => drawScreen(sc, t)); leds.forEach((m, i) => m.emissiveIntensity = (Math.sin(t * 2.2 + i * 1.7) > -.2) ? 2 : .2); }
     if(chest && !still) chest.position.y = 2.7 + Math.sin(t * 1.5) * .03;
+    if(!still){
+      if(catBody) catBody.scale.y = .55 + Math.sin(t * 1.6) * .03;
+      if(dogTail) dogTail.rotation.z = Math.sin(t * 9) * .55;
+      bulbs.forEach((m, i) => m.emissiveIntensity = 1.2 + .6 * Math.sin(t * 1.3 + i * 2.1));
+    }
     if(fig){                                                                  // turn round, then wave
       const k = Math.min(1, (now - turnT0) / 1100), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       fig.rotation.y = turnFrom + (turnTo - turnFrom) * (still ? 1 : e);
