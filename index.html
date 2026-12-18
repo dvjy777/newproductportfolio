@@ -781,28 +781,23 @@
     .ethos-line{ grid-area:auto; font-size:20px; }
     .ethos-line .w{ opacity:1; filter:none; transform:none; transition:none; }
   }
-  .timeline-row{
-    display:grid; grid-template-columns:74px 1fr; gap:18px;
-    padding:14px 0; border-top:1px solid var(--border);
-    transition:opacity .3s ease;
-  }
-  .timeline-row:first-of-type{ border-top:none; }
-  .timeline-row .year{ font-family:'Geist Mono',monospace; font-size:13px; color:var(--text-muted); padding-top:2px; }
-  .timeline-row .company{ font-weight:600; font-size:16px; }
-  .timeline-row .role{ color:var(--text-muted); font-size:14px; margin-top:2px; }
-  .timeline-row .role-desc{
-    margin:0; max-height:0; opacity:0; overflow:hidden; font-size:14px; line-height:1.6;
-    color:var(--text-muted); max-width:56ch;
-    transition:max-height .4s ease, opacity .3s ease .05s, margin-top .35s ease;
-  }
-  /* the row a visitor is on stays exactly where it is (nothing ever repositions
-     under the cursor); the others simply dim, and the description grows inside
-     the hovered row itself, pushing only what comes after it downward */
-  #timeline.hovering .timeline-row:not(.active){ opacity:.32; }
-  .timeline-row.active .role-desc{ max-height:240px; opacity:1; margin-top:10px; }
-  @media (prefers-reduced-motion: reduce){
-    .timeline-row, .timeline-row .role-desc{ transition:none; }
-  }
+  /* experience: a vertical timeline, a line down the left with a dot per role; the current role glows */
+  #timeline{ position:relative; padding-left:34px; }
+  #timeline::before{ content:''; position:absolute; left:6px; top:10px; bottom:10px; width:1.5px;
+    background:linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--text) 16%, transparent) 30%, color-mix(in srgb, var(--text) 10%, transparent)); }
+  .timeline-row{ position:relative; padding:0 0 34px; }
+  .timeline-row:last-child{ padding-bottom:0; }
+  .timeline-row .tl-mark{ position:absolute; left:-34px; top:5px; width:13px; height:13px; border-radius:50%;
+    background:var(--bg); border:1.5px solid color-mix(in srgb, var(--text) 35%, transparent); transition:border-color .3s, background .3s; }
+  .timeline-row.now .tl-mark{ background:var(--accent); border-color:var(--accent); box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); animation:tlPulse 2.6s ease-in-out infinite; }
+  @keyframes tlPulse{ 50%{ box-shadow:0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent); } }
+  .timeline-row:hover .tl-mark{ border-color:var(--accent); }
+  .timeline-row .year{ font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; }
+  .timeline-row.now .year{ color:var(--accent); }
+  .timeline-row .company{ font-weight:600; font-size:clamp(18px, 1.8vw, 21px); letter-spacing:-.01em; }
+  .timeline-row .role{ color:var(--text-muted); font-size:14.5px; margin-top:3px; }
+  .timeline-row .role-desc{ margin:10px 0 0; font-size:15px; line-height:1.65; color:color-mix(in srgb, var(--text) 82%, transparent); max-width:60ch; }
+  @media (prefers-reduced-motion: reduce){ .timeline-row.now .tl-mark{ animation:none; } }
 
   /* ---------- project cards ---------- */
   .work-grid{ display:flex; flex-direction:column; gap:32px; }
@@ -2104,6 +2099,7 @@
   </section>
 
   <section class="section" id="experience">
+    <div class="section-head"><h2 class="serif">Experience</h2></div>
     <div class="exp-layout">
       <div id="timeline" class="prose"></div>
       <aside class="ethos" id="ethos" aria-label="My ethos">
@@ -3087,32 +3083,12 @@
   var timelineEl = document.getElementById('timeline');
   timeline.forEach(function(row, i){
     var el = document.createElement('div');
-    el.className = 'timeline-row';
-    el.tabIndex = 0;
+    el.className = 'timeline-row' + (row.year === 'Present' ? ' now' : '');
     el.innerHTML =
-      '<div class="year mono">'+row.year+'</div>'+
-      '<div><div class="company">'+row.company+'</div><div class="role">'+row.role+'</div>'+
-      (row.desc ? '<p class="role-desc">'+row.desc+'</p>' : '')+
-      '</div>';
-    if(row.desc){
-      // The hovered row never moves or resizes itself out from under the cursor.
-      // Others just dim in place; the description grows inside this same row,
-      // pushing only what comes after it downward. Nothing reflows above or
-      // under the pointer, so hovering any row stays stable.
-      var activate = function(){
-        timelineEl.classList.add('hovering');
-        Array.prototype.forEach.call(timelineEl.children, function(child){ child.classList.remove('active'); });
-        el.classList.add('active');
-      };
-      var deactivate = function(){
-        el.classList.remove('active');
-        timelineEl.classList.remove('hovering');
-      };
-      el.addEventListener('mouseenter', activate);
-      el.addEventListener('mouseleave', deactivate);
-      el.addEventListener('focus', activate);
-      el.addEventListener('blur', deactivate);
-    }
+      '<span class="tl-mark" aria-hidden="true"></span>'+
+      '<div class="year">'+row.year+'</div>'+
+      '<div class="company">'+row.company+'</div><div class="role">'+row.role+'</div>'+
+      (row.desc ? '<p class="role-desc">'+row.desc+'</p>' : '');
     timelineEl.appendChild(el);
   });
 
