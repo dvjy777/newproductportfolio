@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "David Jinho Yang's portfolio. A static site plus small functions in api/.",
+  "dependencies": {
+    "@vercel/blob": "^3.0.0"
+  }
+}
