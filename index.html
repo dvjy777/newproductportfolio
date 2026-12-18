@@ -1618,6 +1618,11 @@
   .case-hmw.band{ position:relative; overflow:hidden; margin:40px 0; padding:clamp(32px,4.5vw,56px) clamp(22px,3.5vw,44px); border-radius:24px;
     background:var(--hmw-bg, linear-gradient(120deg, color-mix(in srgb, var(--nav-accent, var(--accent)) 8%, #fff) 0%, color-mix(in srgb, var(--nav-accent, var(--accent)) 4%, #fff) 60%, color-mix(in srgb, var(--nav-accent, var(--accent)) 10%, #fff) 100%)); }
   .case-hmw.band .hmw-inner{ position:relative; z-index:1; max-width:980px; }
+  /* a dark band for case studies with a dark brand, e.g. Netflix */
+  #case-view .case-hmw.band.dark{ --hmw-ink:#ff3b45; background:radial-gradient(ellipse 80% 90% at 100% 120%, rgba(229,9,20,.45), rgba(229,9,20,0) 65%), #141414; border:1px solid rgba(229,9,20,.25); }
+  #case-view .case-hmw.band.dark .statement-quote{ color:#f5f5f5; }
+  #case-view .case-hmw.band.dark .hmw-mark{ opacity:.14; }
+  #case-view .case-hmw.band.dark .hmw-src{ margin:18px 0 0; font-size:13px; color:rgba(255,255,255,.6); }
   .case-hmw.band .label{ color:var(--hmw-ink, var(--nav-accent, var(--accent))); margin-bottom:14px; }
   .case-hmw.band .qm{ color:var(--hmw-ink, var(--nav-accent, var(--accent))); }
   .statement .case-hmw.band{ margin-top:0; }
@@ -2605,7 +2610,7 @@
       research:[
         '<strong>The question.</strong> Why does streaming offer so much, yet make decisions feel so difficult? 30% of people say choosing has taken longer than watching itself (Nielsen Gracenote), and browsing time goes up 23% when people watch with a partner or a group (Roku).',
         '<strong>What we heard.</strong> We interviewed 9 people, ages 20 to 53. 4 of 9 said group disagreement or uncertainty made choosing take longer, and 2 of 9 described a night that ended with nothing watched. Saved lists didn\'t help either: 7 of 9 rarely use one or don\'t have one at all.',
-        {pull:'People watching together need a low-effort way to find something everyone is willing to watch.'},
+        {hmw:'People watching together need a low-effort way to find something everyone is willing to watch, because individual preferences and rankings drag out the choice and rarely lead to a shared decision.', label:'Problem statement', mark:'“', dark:true, src:'Written after 9 interviews, where 4 people said group disagreement made choosing take longer.'},
         '<strong>Why Netflix.</strong> It was the platform our interviewees mentioned most, it has more than 325 million members, and it is already pushing into live and social viewing.',
         '<strong>The gap.</strong> Netflix puts its recommendation algorithm at the center of its strategy, but the home screen still hands people row after row of titles. Instead of the joy of discovery, the grid often leads to choice paralysis, and it gets worse when a whole room has to agree.',
         {media:[{src:'images/netflix/netflix-grid.jpg', alt:'Netflix\'s current browse screen: row after row of title posters, with labels like Tight on Time, Asian Movies, Emotional Movies and Your Next Watch.'}], caption:'Netflix today: rows of personalized picks, and no way to choose as a group', wide:true}
@@ -3177,9 +3182,9 @@
       if(t.pull) return '<blockquote class="case-pull">“'+t.pull+'”</blockquote>';
       if(t.soon) return '<p class="body-text case-soon">'+t.soon+'</p>';
       // a large How might we statement, the same as the ones under the overview
-      if(t.hmw) return '<div class="case-hmw band" data-reveal><span class="hmw-mark" aria-hidden="true">'+(t.mark || '?')+'</span><div class="hmw-inner">'+(t.label ? '<div class="label">'+t.label+'</div>' : '')+
+      if(t.hmw) return '<div class="case-hmw band'+(t.dark ? ' dark' : '')+'" data-reveal><span class="hmw-mark" aria-hidden="true">'+(t.mark || '?')+'</span><div class="hmw-inner">'+(t.label ? '<div class="label">'+t.label+'</div>' : '')+
         '<blockquote class="statement-quote" aria-label="'+t.hmw.replace(/"/g, '&quot;')+'"><span class="qm">“</span>' +
-        t.hmw.split(' ').map(function(w, i){ return '<span class="rw" aria-hidden="true" style="--i:'+i+'">'+w+'</span>'; }).join(' ') + '<span class="qm">”</span></blockquote></div></div>';
+        t.hmw.split(' ').map(function(w, i){ return '<span class="rw" aria-hidden="true" style="--i:'+i+'">'+w+'</span>'; }).join(' ') + '<span class="qm">”</span></blockquote>'+(t.src ? '<p class="hmw-src">'+t.src+'</p>' : '')+'</div></div>';
       // label + text pairs, e.g. brand purpose, target and personality
       if(t.defs) return '<dl class="case-defs">' + t.defs.map(function(d){ return '<div>'+(d[2] ? '<div class="def-art" aria-hidden="true">'+d[2]+'</div>' : '')+'<dt>'+d[0]+'</dt><dd>'+d[1]+'</dd></div>'; }).join('') + '</dl>';
       // simple paths of square blue steps, e.g. how people use a feature
