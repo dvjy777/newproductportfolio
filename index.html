@@ -1621,6 +1621,10 @@
   .aw-hmw-app{ align-self:flex-end; font-size:clamp(11px,3.3vw,14px); font-weight:600; color:#8E8CFF; margin-bottom:8%; }
   .aw-hmw-scr p{ margin:0; font-size:clamp(14px,4.4vw,18.5px); line-height:1.28; font-weight:600; letter-spacing:-.01em; }
   /* Apple Watch case: the Crown flows as looping keyframes, two per row */
+  /* Apple Watch overview: the Apple logo on a bright tile beside the paragraph */
+  .aw-ov{ display:grid; place-items:center; width:100%; aspect-ratio:1/1; max-width:340px; margin-left:auto; border-radius:28px;
+    background:radial-gradient(70% 70% at 50% 45%, #ffffff, rgba(255,255,255,0) 70%), linear-gradient(160deg, #f4f4ff, #e6e6fb); }
+  .aw-ov img{ width:34%; height:auto; }
   /* Apple Watch: the opportunity, a standout panel with the precedent and the idea side by side */
   .awo{ display:grid; grid-template-columns:1.15fr 1fr; gap:28px 40px; align-items:center; margin:26px 0 10px; padding:clamp(26px,4vw,46px); border-radius:28px;
     background:radial-gradient(120% 90% at 100% 0%, rgba(94,92,230,.22), rgba(94,92,230,0) 60%), color-mix(in srgb, #5E5CE6 7%, var(--bg)); }
@@ -2960,6 +2964,7 @@
             '<span class="aw-s s2"><b class="aw-time r">10:09</b><b class="aw-hp">Hard pause</b><span class="aw-dots"><i></i><i></i>×2</span><b class="aw-big">All sensing stopped</b><b class="aw-sm">Nothing is recorded or analyzed.</b></span>' +
             '<span class="aw-s s3"><b class="aw-pp">❚❚ Sensing paused</b><b class="aw-clock">10:13</b><b class="aw-since">Paused since 9:26</b></span>' +
           '</span></span><span class="aw-band b"></span></div>',
+      overviewArt:'<div class="aw-ov"><img src="images/apple-watch/apple-logo.svg" alt="Apple logo"></div>',
       blurb:'What if consent on a wearable were recurring and particular, instead of a one-time checkbox? A speculative Apple Watch built on media law research.',
       meta:[
         ['Role', 'Product Designer, Legal Researcher'],
