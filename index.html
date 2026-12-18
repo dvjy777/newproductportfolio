@@ -468,12 +468,22 @@
   .mascot-fly .mf-wrap{ position:absolute; left:-11px; top:-11px; pointer-events:none; }
   body.mascot-dragging, body.mascot-dragging *{ cursor:grabbing !important; -webkit-user-select:none; user-select:none; }
   .card.mascot-over .thumb{ outline:2px solid var(--card-accent, var(--accent)); outline-offset:5px; }
-  .mascot-tip{ position:fixed; left:0; top:0; z-index:299; width:min(290px, calc(100vw - 24px)); padding:12px 14px; border-radius:12px;
-    background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:0 18px 40px -14px rgba(0,0,0,.5);
-    font-size:13.5px; line-height:1.5; pointer-events:none; opacity:0; transform:translateY(4px) scale(.98); transition:opacity .18s ease, transform .18s ease; }
+  /* the card the mascot shows over a project: tinted glass in the project's colour, no border or shadow */
+  .mascot-tip{ --mt:var(--accent); position:fixed; left:0; top:0; z-index:299; width:min(300px, calc(100vw - 24px)); padding:16px 16px 14px; border-radius:20px;
+    background:linear-gradient(160deg, color-mix(in srgb, var(--mt) 16%, transparent), color-mix(in srgb, var(--mt) 4%, transparent)), color-mix(in srgb, var(--surface) 78%, transparent);
+    -webkit-backdrop-filter:blur(20px) saturate(1.6); backdrop-filter:blur(20px) saturate(1.6); color:var(--text);
+    font-size:13.5px; line-height:1.5; pointer-events:none; opacity:0; transform:scale(.88); transform-origin:left top;
+    transition:opacity .2s ease, transform .35s cubic-bezier(.34,1.56,.64,1); }
   .mascot-tip.on{ opacity:1; transform:none; }
-  .mascot-tip b{ display:block; font-size:14.5px; font-weight:600; }
-  .mascot-tip .mt-tag{ display:block; color:var(--text-muted); font-size:12px; margin:1px 0 6px; }
+  .mascot-tip .mt-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; font-weight:600; }
+  .mascot-tip .mt-co{ display:inline-flex; align-items:center; gap:6px; color:var(--mt); }
+  .mascot-tip .mt-co i{ width:8px; height:8px; border-radius:50%; background:var(--mt); }
+  .mascot-tip .mt-yr{ font-family:'Geist Mono', monospace; font-weight:500; color:var(--text-muted); }
+  .mascot-tip b{ display:block; margin:8px 0 4px; font-size:17px; font-weight:600; line-height:1.25; letter-spacing:-.01em; }
+  .mascot-tip p{ margin:0; color:var(--text-muted); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .mascot-tip .mt-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .mascot-tip .mt-chips span{ max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:4px 10px; border-radius:99px; font-size:11.5px; font-weight:500; background:color-mix(in srgb, var(--text) 7%, transparent); }
+  .mascot-tip .mt-chips .soon{ background:color-mix(in srgb, var(--mt) 18%, transparent); color:var(--mt); font-weight:600; }
   .menu-btn .dot{
     width:26px; height:26px; border-radius:50%; background:var(--accent);
     position:relative; animation:dotBreathe 3.2s ease-in-out infinite;
@@ -1611,6 +1621,24 @@
   .aw-hmw-app{ align-self:flex-end; font-size:clamp(11px,3.3vw,14px); font-weight:600; color:#FF375F; margin-bottom:8%; }
   .aw-hmw-scr p{ margin:0; font-size:clamp(14px,4.4vw,18.5px); line-height:1.28; font-weight:600; letter-spacing:-.01em; }
   /* Apple Watch case: the Crown flows as looping keyframes, two per row */
+  /* Apple Watch: the opportunity, a standout panel with the precedent and the idea side by side */
+  .awo{ display:grid; grid-template-columns:1.15fr 1fr; gap:28px 40px; align-items:center; margin:26px 0 10px; padding:clamp(26px,4vw,46px); border-radius:28px;
+    background:radial-gradient(120% 90% at 100% 0%, rgba(255,55,95,.22), rgba(255,55,95,0) 60%), color-mix(in srgb, #FF375F 7%, var(--bg)); }
+  .awo h3{ margin:0 0 14px; font-size:clamp(26px,3.2vw,38px); font-weight:600; line-height:1.15; letter-spacing:-.02em; }
+  .awo h3 em{ font-style:normal; color:#FF375F; }
+  .awo p{ margin:0; font-size:15.5px; line-height:1.6; color:var(--text-muted); max-width:46ch; }
+  .awo-art{ display:flex; flex-direction:column; align-items:center; gap:12px; font-family:-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .awo-att{ width:min(270px,100%); border-radius:16px; overflow:hidden; background:rgba(242,242,247,.92); color:#000; text-align:center; }
+  .awo-att b{ display:block; padding:16px 16px 4px; font-size:14.5px; font-weight:600; line-height:1.3; }
+  .awo-att span{ display:block; padding:0 16px 14px; font-size:12px; color:#3c3c43; }
+  .awo-att i{ display:block; padding:11px; font-style:normal; font-size:15px; color:#007AFF; background:linear-gradient(rgba(60,60,67,.18),rgba(60,60,67,.18)) top/100% 1px no-repeat; }
+  .awo-att i:last-child{ font-weight:600; }
+  .awo-via{ font-size:12px; font-weight:600; color:var(--text-muted); }
+  .awo-w{ width:150px; padding:16px 14px; border-radius:36px; background:#000; color:#fff; text-align:center; }
+  .awo-w small{ display:block; font-size:11px; font-weight:600; color:#FF375F; }
+  .awo-w b{ display:block; margin:6px 0 10px; font-size:14px; line-height:1.25; }
+  .awo-w span{ display:inline-block; padding:4px 10px; border-radius:99px; background:rgba(255,255,255,.14); font-size:10.5px; font-weight:600; }
+  @media(max-width:760px){ .awo{ grid-template-columns:1fr; } }
   /* Apple Watch research: what the watch captures, the Pew rings, and watch-screen bentos */
   .aws{ display:grid; grid-template-columns:1fr auto 1fr; gap:18px 26px; align-items:center; margin:22px 0 10px; padding:26px 24px; border-radius:22px; background:#f7f7fa; color:#1d1d1f; }
   .aws-col h5{ margin:0 0 10px; font-size:12px; font-weight:600; letter-spacing:.02em; color:#6e6e73; }
@@ -2969,7 +2997,7 @@
           ['Federal', 'FTC', 'FTC Act and Health Breach Notification Rule', 'Bans deceptive data practices, and makes health apps outside HIPAA report breaches.'],
           ['Washington', '2023', 'My Health My Data Act', 'Consent before collecting consumer health data, defined broadly, and people can sue.']
         ]},
-        '<strong>The opportunity.</strong> Apple\'s App Tracking Transparency already flipped tracking from automatic to asked. What if consent on the watch worked the same way, recurring and specific, and never a one-time binding agreement?'
+        {awOpp:{h:'Tracking went from automatic to <em>asked</em>. Body data can too.', p:'Apple\'s App Tracking Transparency already flipped tracking on iPhone from automatic to asked. What if consent on the watch worked the same way: recurring and specific, and never a one-time binding agreement?'}}
       ],
       chapters:[
         {title:'What Apple already does', entries:[
@@ -3544,6 +3572,11 @@
         '<blockquote class="statement-quote" aria-label="'+t.hmw.replace(/"/g, '&quot;')+'"><span class="qm">“</span>' +
         t.hmw.split(' ').map(function(w, i){ return '<span class="rw" aria-hidden="true" style="--i:'+i+'">'+w+'</span>'; }).join(' ') + '<span class="qm">”</span></blockquote>'+(t.src ? '<p class="hmw-src">'+t.src+'</p>' : '')+'</div></div>';
       // label + text pairs, e.g. brand purpose, target and personality
+      // the opportunity: a statement beside the precedent (App Tracking Transparency) and the idea on the watch
+      if(t.awOpp) return '<figure class="awo"><div><h3>'+t.awOpp.h+'</h3><p>'+t.awOpp.p+'</p></div><div class="awo-art" aria-hidden="true">' +
+        '<div class="awo-att"><b>Allow “App” to track your activity across other companies’ apps and websites?</b><span>App Tracking Transparency, iPhone</span><i>Ask App Not to Track</i><i>Allow</i></div>' +
+        '<span class="awo-via">The same idea, on the wrist ↓</span>' +
+        '<div class="awo-w"><small>Heart rate</small><b>Keep sensing until Jan 2?</b><span>Turn the Crown to agree</span></div></div></figure>';
       // Apple Watch: what the watch captures, sensor by sensor
       if(t.awSensors){
         var col = function(h, list, out){ return '<div class="aws-col"><h5>'+h+'</h5>' + list.map(function(x){ return '<div class="aws-i'+(out ? ' out' : '')+'"><i></i><b>'+x[0]+'</b><span>'+x[1]+' · <em>'+x[2]+'</em></span></div>'; }).join('') + '</div>'; };
@@ -5455,8 +5488,10 @@
       var p = card && bySlug[card.dataset.slug];
       if(!p){ tip.classList.remove('on'); overCard = null; return; }
       card.classList.add('mascot-over');
-      var text = p.blurb || (p.glance && p.glance.problem) || '';
-      tip.innerHTML = '<b>'+p.title+'</b><span class="mt-tag">'+p.company+' · '+p.tagline+'</span>'+text;
+      var text = p.blurb || (p.glance && p.glance.problem) || '', yr = (String(p.tagline || '').match(/20\d\d/) || [''])[0];
+      var chips = (p.meta || []).slice(0, 2).map(function(m){ return '<span>'+m[1]+'</span>'; }).join('') + (p.locked || p.inProgress ? '<span class="soon">Coming soon</span>' : '');
+      tip.style.setProperty('--mt', p.accent || 'var(--accent)');
+      tip.innerHTML = '<div class="mt-top"><span class="mt-co"><i></i>'+p.company+'</span><span class="mt-yr">'+yr+'</span></div><b>'+p.title+'</b><p>'+text+'</p>' + (chips ? '<div class="mt-chips">'+chips+'</div>' : '');
       tip.classList.add('on');
     }
     function release(){
@@ -5502,6 +5537,7 @@
           var lx = st.tx + 26 + tw > innerWidth - 12 ? st.tx - 26 - tw : st.tx + 26;
           var ly = Math.max(12, Math.min(innerHeight - th - 12, st.ty + 18));
           tip.style.left = lx + 'px'; tip.style.top = ly + 'px';
+          tip.style.transformOrigin = (lx < st.tx ? 'right ' : 'left ') + (ly < st.ty - 4 ? 'bottom' : 'top');
         }
       } else {
         fly.style.pointerEvents = '';
