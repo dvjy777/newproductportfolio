@@ -933,6 +933,18 @@
     transition:transform .3s ease;
   }
   .card:hover .thumb{ transform:translateY(-4px); }
+  /* resting on a card: the image takes the page */
+  .cf-anim{ transition:opacity .4s ease !important; }
+  .cf-fade{ opacity:0 !important; pointer-events:none !important; }
+  .card .thumb.cf-on, .card .thumb.cf-back{ position:relative; z-index:60; transform-origin:0 0; transition:transform .6s cubic-bezier(.2,.75,.2,1), border-radius .6s ease !important; }
+  .card .thumb.cf-on .thumb-hover, .card .thumb.cf-on .soon-badge{ opacity:0 !important; }
+  .card:hover .thumb.cf-on .soon-mark{ opacity:1; }
+  .cf-desc{ position:fixed; z-index:61; opacity:0; transform:translateY(12px); transition:opacity .4s ease .12s, transform .5s cubic-bezier(.2,.75,.2,1) .12s; }
+  .cf-desc.in{ opacity:1; transform:none; }
+  .cf-desc .card-cap{ margin:0; }
+  .cf-desc p{ margin:10px 0 0; max-width:46ch; font-family:'General Sans',sans-serif; font-weight:500; font-size:22px; line-height:1.35; color:var(--text); }
+  .cf-desc .cf-meta{ margin-top:8px; font-size:14px; color:var(--text-muted); }
+  .cf-desc .cf-go{ display:inline-block; margin-top:14px; font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); text-decoration:none; }
   /* home cards as glass squircles: no border; the artwork bends at the curved edge (clip + filter set in JS) */
   .work-grid .thumb.has-lens{ border:0; isolation:isolate; }
   .thumb > .lens{ position:absolute; inset:0; z-index:0; container-type:size; }
@@ -3469,6 +3481,55 @@
         '<span class="fc-tray"><span class="fc-tx"><b>'+c.name+'</b><span class="fc-meta"><em>'+c.topic+'</em>&#9825; '+c.likes+'</span></span><span class="fc-try">Try it</span></span></div>';
     }).join('') + '</div>';
   }
+
+  // rest on a card's image and it grows to fill the page: everything else fades away and the description appears below.
+  // Move off it, scroll or press Escape and it settles back. Fine pointers on wide screens only.
+  (function(){
+    var mq = matchMedia('(hover:hover) and (pointer:fine) and (min-width:960px)');
+    var timer = 0, on = null, faded = [], desc = null, entered = false, start = null;
+    function esc(t){ return String(t || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function open(thumb){
+      var card = thumb.closest('.card'), p = projects.filter(function(x){ return x.slug === card.dataset.slug; })[0]; if(!p) return;
+      var r = thumb.getBoundingClientRect(), ar = r.width / r.height;
+      var W = Math.min(innerWidth - 120, 1120, (innerHeight - 250) * ar), H = W / ar, L = (innerWidth - W) / 2, T = 64, k = W / r.width;
+      on = thumb; entered = false;
+      for(var el = thumb; el && el !== document.body; el = el.parentElement){
+        Array.prototype.forEach.call(el.parentElement.children, function(c){ if(c !== el && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE'){ c.classList.add('cf-anim', 'cf-fade'); faded.push(c); } });
+      }
+      thumb.classList.add('cf-on');
+      thumb.style.transform = 'translate(' + (L - r.left) + 'px,' + (T - r.top) + 'px) scale(' + k + ')';
+      var meta = p.comingSoon ? [p.role].concat(p.keywords || []) : [p.role, p.timeline];
+      desc = document.createElement('div'); desc.className = 'cf-desc';
+      desc.style.cssText = 'left:' + L + 'px; top:' + (T + H + 22) + 'px; width:' + W + 'px';
+      desc.innerHTML = '<div class="cf-cap">' + cardCaption(p) + '</div>' + (p.blurb ? '<p>' + p.blurb + '</p>' : '') +
+        '<div class="cf-meta">' + meta.filter(function(m){ return typeof m === 'string' && m; }).map(esc).join(' · ') + '</div>' +
+        (p.comingSoon || p.locked ? '<span class="cf-go">Coming soon</span>' : '<a class="cf-go" href="#work/' + p.slug + '">View case study →</a>');
+      document.body.appendChild(desc); faded.push(desc);
+      requestAnimationFrame(function(){ desc && desc.classList.add('in'); });
+    }
+    function close(){
+      clearTimeout(timer); if(!on) return;
+      var t = on; on = null; t.style.transform = ''; t.classList.remove('cf-on'); t.classList.add('cf-back');
+      if(desc){ var d = desc; desc = null; d.classList.remove('in'); setTimeout(function(){ d.remove(); }, 350); }
+      var f = faded; faded = []; f.forEach(function(c){ c.classList.remove('cf-fade'); });
+      setTimeout(function(){ t.classList.remove('cf-back'); f.forEach(function(c){ c.classList.remove('cf-anim'); }); }, 600);
+    }
+    document.addEventListener('mouseover', function(e){
+      if(!mq.matches || on) return;
+      var t = e.target.closest && e.target.closest('.card .thumb'); clearTimeout(timer);
+      if(t){ start = [e.clientX, e.clientY]; timer = setTimeout(function(){ if(t.matches(':hover')) open(t); }, 480); }
+    });
+    document.addEventListener('mousemove', function(e){
+      if(!on) return;
+      var a = on.getBoundingClientRect(), b = desc ? desc.getBoundingClientRect() : a;
+      var inside = e.clientX >= a.left && e.clientX <= a.right && e.clientY >= a.top && e.clientY <= Math.max(a.bottom, b.bottom);
+      if(inside) entered = true;
+      else if(entered || Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 140) close();
+    });
+    addEventListener('wheel', close, { passive:true }); addEventListener('scroll', function(){ if(on) close(); }, { passive:true });
+    addEventListener('resize', close); addEventListener('hashchange', close);
+    addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  })();
 
   // caption under each card: "Name / Kind Year", e.g. "INYUN / Product design 2026"
   function cardCaption(p){
