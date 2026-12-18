@@ -5956,6 +5956,24 @@ function init(){
     const sp = new THREE.SpotLight('#ffd9a6', 8, 11, .9, .9, 1.2); sp.position.set(BOARD.x, BOARD.y + BOARD.h / 2 + .4, BOARD.z + 1.4);
     sp.target.position.set(BOARD.x, BOARD.y - .4, BOARD.z); g.add(sp, sp.target);
   });
+  // three colour-field canvases, our own: soft-edged blocks of colour on a deep ground, hung unframed
+  function colorField(w, h, ground, blocks){
+    const cv = document.createElement('canvas'); cv.width = 300; cv.height = Math.round(300 * h / w); const x = cv.getContext('2d'), W = cv.width, H = cv.height;
+    x.fillStyle = ground; x.fillRect(0, 0, W, H);
+    blocks.forEach(b => { for(let k = 0; k < 4; k++){ x.filter = 'blur(' + (7 - k) + 'px)'; x.globalAlpha = .55 + k * .12; x.fillStyle = b[2];
+      x.fillRect(W * (.07 + k * .004), H * b[0] + k, W * (.86 - k * .008), H * (b[1] - b[0]) - k * 2); } });
+    x.filter = 'none'; x.globalAlpha = .07;
+    for(let i = 0; i < 1800; i++){ x.fillStyle = Math.random() < .5 ? '#000' : '#fff'; x.fillRect(Math.random() * W, Math.random() * H, Math.random() * 6 + 1, 1); }
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const side = new THREE.MeshStandardMaterial({ color:ground, roughness:.9 }), face = new THREE.MeshStandardMaterial({ map:tex, roughness:.92 });
+    return new THREE.Mesh(new THREE.BoxGeometry(w, h, .14), [side, side, side, side, face, side]);
+  }
+  function hang(g, m, x, y, z, ry){ m.position.set(x, y, z); m.rotation.y = ry || 0; m.castShadow = true; g.add(m); }
+  piece(g => {
+    hang(g, colorField(3.0, 4.4, '#8a1c22', [[.06, .3, '#e0566a'], [.36, .4, '#c2343e'], [.46, .94, '#5a0d14']]), -7.4, 6.7, -6.9);
+    hang(g, colorField(2.2, 3.4, '#1d6b74', [[.07, .44, '#0f3d39'], [.5, .55, '#3a9b93'], [.61, .93, '#0d4842']]), 4.55, 6.3, -6.9);
+    hang(g, colorField(4.2, 2.2, '#e1822b', [[.1, .52, '#f4b03c'], [.62, .9, '#cf3f26']]), -10.9, 8.9, -3.5, Math.PI / 2);
+  });
   piece(g => {                                                                                  // long black sideboard on chrome legs
     brick(g, 9, 1.5, 1.5, '#1d1d1f', -5, .9, -6.95, false);
     [-4.85, 3.85].forEach(x => [-6.8, -5.6].forEach(z => mesh(new THREE.CylinderGeometry(.05, .05, .5, 8), chrome, x, .65, z, g)));
