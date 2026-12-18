@@ -464,9 +464,8 @@
   .menu-btn.flown .dot{ opacity:0; transition:none; }
   .mascot-fly{ position:fixed; left:0; top:0; z-index:300; width:26px; height:26px; display:none; cursor:grab; touch-action:none; will-change:transform; }
   .mascot-fly.on{ display:block; }
-  .mascot-fly .mb{ position:absolute; inset:0; border-radius:50%; background:var(--accent); box-shadow:inset 0 -3px 5px rgba(0,40,45,.25), 0 10px 22px -8px rgba(0,0,0,.45); }
-  .mascot-fly .me{ position:absolute; top:50%; left:50%; width:4px; height:4px; margin:-2px 0 0 -2px; border-radius:50%; background:var(--bg); transition:transform .08s ease-out; }
-  .mascot-fly .me.l{ margin-left:-8px; } .mascot-fly .me.r{ margin-left:4px; }
+  /* the flying mascot reuses the header orb's own 3D styles (shading, highlight, eyes) */
+  .mascot-fly .mf-wrap{ position:absolute; left:-11px; top:-11px; pointer-events:none; }
   body.mascot-dragging, body.mascot-dragging *{ cursor:grabbing !important; -webkit-user-select:none; user-select:none; }
   .card.mascot-over .thumb{ outline:2px solid var(--card-accent, var(--accent)); outline-offset:5px; }
   .mascot-tip{ position:fixed; left:0; top:0; z-index:299; width:min(290px, calc(100vw - 24px)); padding:12px 14px; border-radius:12px;
@@ -5197,20 +5196,22 @@
   // Drag it over a project card for a quick summary. Let go and it drops onto the page with a bounce,
   // then hops back up to its spot, falling short a time or two when home is far away.
   (function(){
-    var R = 13, G = .9, DRAG_PX = 8, fly = null, tip = null, st = null, press = null, raf = 0, last = 0, overCard = null;
+    var R = 13, G = .9, DRAG_PX = 8, fly = null, flyDot = null, flyEyes = [], tip = null, st = null, press = null, raf = 0, last = 0, overCard = null;
+    var mx = -999, my = -999, mouse = false;
     var bySlug = {}; projects.forEach(function(p){ bySlug[p.slug] = p; });
     function ensure(){
       if(fly) return;
       fly = document.createElement('div'); fly.className = 'mascot-fly'; fly.setAttribute('aria-hidden', 'true');
-      fly.innerHTML = '<span class="mb"><i class="me l"></i><i class="me r"></i></span>';
+      fly.innerHTML = '<span class="menu-btn quiet mf-wrap"><span class="dot"><span class="eye eye-l"></span><span class="eye eye-r"></span></span></span>';
+      flyDot = fly.querySelector('.dot'); flyEyes = fly.querySelectorAll('.eye');
       tip = document.createElement('div'); tip.className = 'mascot-tip'; tip.setAttribute('aria-hidden', 'true');
       document.body.appendChild(tip); document.body.appendChild(fly);
       fly.addEventListener('pointerdown', function(e){ if(!st || e.button !== 0) return; e.preventDefault(); grab(e); });
     }
     function home(){ var r = menuDot.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }
-    function grab(e){
-      st.mode = 'drag'; st.tx = e.clientX; st.ty = e.clientY; st.moves = []; st.tries = 0;
-      document.body.classList.add('mascot-dragging');
+    function grab(e, carry){
+      st.mode = 'drag'; st.carry = !!carry; st.tx = e.clientX; st.ty = e.clientY; st.moves = []; st.tries = 0;
+      if(!carry) document.body.classList.add('mascot-dragging');
     }
     function startDrag(e){
       ensure(); cancelHold();
@@ -5234,6 +5235,7 @@
     }
     function release(){
       document.body.classList.remove('mascot-dragging');
+      st.carry = false; st.noGrab = performance.now() + 1200;
       setOver(null);
       if(!menuMotionOk){ finish(); return; }
       var m = st.moves, now = performance.now(), a = m[0];
@@ -5276,6 +5278,7 @@
           tip.style.left = lx + 'px'; tip.style.top = ly + 'px';
         }
       } else {
+        fly.style.pointerEvents = '';
         st.vy += G * k; st.x += st.vx * k; st.y += st.vy * k;
         if(st.x < R){ st.x = R; st.vx = Math.abs(st.vx) * .6; }
         if(st.x > innerWidth - R){ st.x = innerWidth - R; st.vx = -Math.abs(st.vx) * .6; }
@@ -5285,6 +5288,10 @@
           if(st.vy > 3){ st.squash = Math.min(.45, st.vy / 40); st.vy *= -.5; st.vx *= .8; }
           else { st.vy = 0; st.vx *= Math.pow(.82, k); }
           if(st.mode === 'hop') st.mode = 'fall';
+        }
+        // once it has fallen, hovering over it picks it up: it sticks to the cursor until a click drops it
+        if(mouse && now > (st.noGrab || 0) && Math.hypot(mx - st.x, my - st.y) < R + 10){
+          grab({ clientX:mx, clientY:my }, true); raf = requestAnimationFrame(tick); return;
         }
         if(st.mode === 'fall' && st.y >= floor && Math.abs(st.vy) < .5 && Math.abs(st.vx) < .4){
           st.rest += 16.7 * k;
@@ -5296,16 +5303,28 @@
       var sp = Math.hypot(st.vx, st.vy), str = 1 + Math.min(sp / 45, .35), ang = Math.atan2(st.vy, st.vx);
       var sq = st.squash, sx = 1 + sq, sy = 1 - sq * .8, grow = st.mode === 'drag' ? 1.25 : 1;
       fly.style.transform = 'translate(' + (st.x - R) + 'px,' + (st.y - R + sq * 6) + 'px) scale(' + grow + ') scale(' + sx + ',' + sy + ') rotate(' + ang + 'rad) scale(' + str + ',' + (1 / str) + ') rotate(' + (-ang) + 'rad)';
-      var ex = Math.max(-3, Math.min(3, st.vx * .3)), ey = Math.max(-3, Math.min(3, st.vy * .3));
-      fly.querySelectorAll('.me').forEach(function(e){ e.style.transform = 'translate(' + ex + 'px,' + ey + 'px)'; });
+      // eyes and highlight turn like the header orb's: toward where it's heading, or toward the cursor when it's still
+      var dx = st.vx * 14, dy = st.vy * 14;
+      if(Math.hypot(dx, dy) < 20 && mouse){ dx = mx - st.x; dy = my - st.y; }
+      var dist = Math.hypot(dx, dy) || 1, turn = Math.min(1, dist / 260), nx = dx / dist, ny = dy / dist;
+      var et = 'translate(calc(-50% + ' + (nx * turn * 3.4).toFixed(2) + 'px), calc(-50% + ' + (ny * turn * 3.4).toFixed(2) + 'px)) scale(' + (1 - Math.abs(nx) * turn * .4).toFixed(2) + ',' + (1 - Math.abs(ny) * turn * .4).toFixed(2) + ')';
+      flyEyes[0].style.transform = et; flyEyes[1].style.transform = et;
+      flyDot.style.setProperty('--lx', (36 + nx * turn * 22).toFixed(1) + '%');
+      flyDot.style.setProperty('--ly', (30 + ny * turn * 22).toFixed(1) + '%');
       raf = requestAnimationFrame(tick);
     }
     menuBtn.addEventListener('pointerdown', function(e){ if(e.button !== 0 || st) return; press = { x:e.clientX, y:e.clientY, id:e.pointerId }; });
     document.addEventListener('pointermove', function(e){
+      mouse = e.pointerType === 'mouse'; mx = e.clientX; my = e.clientY;
       if(press && !st && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_PX){ press = null; startDrag(e); }
       if(st && st.mode === 'drag'){ st.tx = e.clientX; st.ty = e.clientY; st.moves.push([e.clientX, e.clientY, performance.now()]); if(st.moves.length > 12) st.moves.shift(); }
     });
-    function up(){ press = null; if(st && st.mode === 'drag') release(); }
+    function up(){ press = null; if(st && st.mode === 'drag' && !st.carry) release(); }
+    function drop(){ if(st && st.carry) release(); }
+    // while carried, the next click drops it (and doesn't also click what's underneath)
+    document.addEventListener('click', function(e){ if(st && st.carry){ e.preventDefault(); e.stopImmediatePropagation(); drop(); } }, true);
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') drop(); });
+    document.documentElement.addEventListener('mouseleave', drop);
     document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
     menuBtn.addEventListener('click', function(e){ if(menuBtn.dataset.dragged){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     window.addEventListener('blur', up);
