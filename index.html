@@ -6,7 +6,38 @@
 <link rel="preload" href="fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/GeistMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/GeneralSans-Medium.woff" as="font" type="font/woff" crossorigin>
-<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light');}catch(e){}</script>
+<script>
+/* theme: light, dark, or time (default). Time follows the visitor's clock: white by day, warming toward cream
+   in the late afternoon, then a dusk slate that deepens into night. The text flips once, at dusk, so it never
+   sits on a mid-gray it can't be read on. */
+(function(){
+  var L ={bg:[255,255,255],surface:[255,255,255],text:[50,64,79],muted:[100,115,132],border:[226,232,238],accent:[11,151,165],soft:[224,245,246]};
+  var LE={bg:[240,234,223],surface:[246,242,234],text:[52,58,66],muted:[104,108,114],border:[222,214,200],accent:[10,128,140],soft:[228,238,232]};
+  var DE={bg:[32,39,56],surface:[42,50,70],text:[232,235,240],muted:[156,166,182],border:[56,64,86],accent:[95,221,228],soft:[22,48,58]};
+  var D ={bg:[11,12,16],surface:[20,22,28],text:[230,233,238],muted:[139,149,163],border:[37,42,51],accent:[95,221,228],soft:[15,43,48]};
+  var NAME={muted:'text-muted', soft:'accent-soft'};
+  function mix(a,b,k){ return a.map(function(v,i){ return Math.round(v + (b[i]-v)*k); }).join(' '); }
+  function dusk(d){ var h = d.getHours() + d.getMinutes()/60;
+    if(h >= 7 && h < 15) return 0;
+    if(h >= 15 && h < 21) return (h-15)/6;
+    if(h >= 5 && h < 7) return 1 - (h-5)/2;
+    return 1; }
+  var root = document.documentElement, st;
+  function apply(){
+    var m; try{ m = localStorage.getItem('theme'); }catch(e){}
+    if(m !== 'light' && m !== 'dark') m = 'time';
+    root.setAttribute('data-theme', m);
+    if(m !== 'time'){ root.classList.toggle('light', m === 'light'); root.classList.remove('tm'); return; }
+    var t = dusk(new Date()), A, B, k;
+    if(t < .5){ A = L; B = LE; k = t*2; } else { A = DE; B = D; k = (t-.5)*2; }
+    root.classList.toggle('light', t < .5); root.classList.add('tm');
+    var css = ''; for(var n in A) css += '--'+(NAME[n] || n)+':rgb('+mix(A[n], B[n], k)+') !important;';
+    if(!st){ st = document.createElement('style'); document.head.appendChild(st); }
+    st.textContent = 'html.tm, html.tm body{'+css+'}';
+  }
+  window.__applyTheme = apply; apply(); setInterval(apply, 60000);
+})();
+</script>
 <style>
   /* Geist + Geist Mono, self-hosted (SIL Open Font License 1.1) — the same
      typefaces the reference site uses, embedded directly since they are not
@@ -503,12 +534,12 @@
   .menu-btn .dot.revealed::before, .menu-btn .dot.revealed::after{ z-index:1; }
 
   .menu-wrap{ position:relative; display:flex; align-items:center; gap:6px; }
-  /* light / dark toggle: shows the mode you'd switch to */
-  .theme-btn{ order:3; display:grid; place-items:center; width:34px; height:34px; margin-left:6px; padding:0; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--text-muted); cursor:pointer; transition:color .2s, border-color .2s, background .2s; }
-  .theme-btn:hover, .theme-btn:focus-visible{ color:var(--text); background:color-mix(in srgb, var(--text) 7%, transparent); }
-  .theme-btn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .theme-btn .ti-moon{ display:none; }
-  html.light .theme-btn .ti-sun{ display:none; } html.light .theme-btn .ti-moon{ display:block; }
+  /* theme switch: light / dark / time of day */
+  .theme-seg{ order:3; display:flex; gap:2px; margin-left:6px; padding:3px; border-radius:999px; border:1px solid var(--border); }
+  .theme-seg button{ display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--text-muted); cursor:pointer; transition:color .2s, background .2s; }
+  .theme-seg button:hover, .theme-seg button:focus-visible{ color:var(--text); }
+  .theme-seg button[aria-pressed="true"]{ color:var(--text); background:color-mix(in srgb, var(--text) 11%, transparent); }
+  .theme-seg svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 
   /* the hint beside the mascot: a shimmer across the words, an arrow nudging toward
      the mascot, and a ring that shrinks into it to show the press-and-hold */
@@ -2009,7 +2040,11 @@
     <div class="role">PRODUCT DESIGNER + PROTOTYPER</div>
   </a>
   <div class="menu-wrap">
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Light / dark"><svg class="ti-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="ti-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8 8 0 0 1 9.4 4a8 8 0 1 0 10.6 10.6z"/></svg></button>
+    <div class="theme-seg" id="themeSeg" role="group" aria-label="Theme">
+      <button type="button" data-mode="light" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+      <button type="button" data-mode="dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8 8 0 0 1 9.4 4a8 8 0 1 0 10.6 10.6z"/></svg></button>
+      <button type="button" data-mode="time" aria-label="Follow the time of day" title="Time of day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+    </div>
     <p class="hold-hint" id="holdHint"><span class="hh-text"><span class="hh-idle"><span class="hh-verb">Click and hold</span> for creative work</span><span class="hh-busy">Keep holding…</span></span><span class="hh-arrow" aria-hidden="true">→</span></p>
     <button class="menu-btn quiet" id="menuBtn" aria-label="Press and hold for my design and branding work"><span class="dot"><span class="eye eye-l"></span><span class="eye eye-r"></span></span></button>
   </div>
@@ -3184,15 +3219,16 @@
   arrangeGrid(spatialGrid, ['16/10', '4/3', '4/3']);            // INYUN, Ekpyrosis, ANIMI
   grid = document.getElementById('home-view') || document;     // later hooks look across both sections
 
-  // light / dark toggle, remembered across visits
+  // theme switch: light / dark / time of day, remembered across visits
   (function(){
-    var b = document.getElementById('themeBtn'), root = document.documentElement;
-    function label(){ b.setAttribute('aria-label', root.classList.contains('light') ? 'Switch to dark mode' : 'Switch to light mode'); }
-    label();
-    b.addEventListener('click', function(){
-      var light = root.classList.toggle('light');
-      try{ localStorage.setItem('theme', light ? 'light' : 'dark'); }catch(e){}
-      label();
+    var seg = document.getElementById('themeSeg'), root = document.documentElement;
+    function mark(){ var m = root.getAttribute('data-theme');
+      seg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'); }); }
+    mark();
+    seg.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      try{ localStorage.setItem('theme', b.dataset.mode); }catch(err){}
+      window.__applyTheme(); mark();
     });
   })();
 
