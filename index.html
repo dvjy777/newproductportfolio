@@ -38,6 +38,7 @@
   window.__applyTheme = apply; apply(); setInterval(apply, 60000);
 })();
 </script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&text=Neuropal&display=swap">
 <style>
   /* Geist + Geist Mono, self-hosted (SIL Open Font License 1.1) — the same
      typefaces the reference site uses, embedded directly since they are not
@@ -970,6 +971,7 @@
   }
   .card.coming-soon:hover .thumb .soon-badge{ opacity:1; }
   .card.coming-soon h3, .card.coming-soon .meta{ color:var(--text-muted); }
+  .thumb .soon-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Instrument Serif', Georgia, serif; font-size:clamp(34px,5vw,56px); color:#fff; letter-spacing:-.01em; pointer-events:none; }
 
   /* a project shown by its logo (the Claude redesign), with an in-progress pill */
   .thumb-logo{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
@@ -3369,6 +3371,11 @@
         '<strong>Custom 3D assets.</strong> Early tests pairing Claude image generation with Meshy AI\'s image to 3D model generation, to bring exported GLB models into the web experience.',
         {carousel:[{src:'images/animi/meshy-masks.jpg', alt:'Chrome mask generated as an image', cap:'Image to image with Claude, then image to 3D model with Meshy AI'}, {src:'images/animi/meshy-model.jpg', alt:'Mask turned into 3D models with Meshy AI', cap:'Image to image with Claude, then image to 3D model with Meshy AI'}, {src:'images/animi/future.png', alt:'Opportunities: better storytelling, backend development, AI integration, brand identity', cap:'Moving forward: opportunities'}]}
       ]
+    },
+    {
+      slug:'neuropal', company:'Neuropal', tagline:'THESIS', comingSoon:true, inProgress:true,
+      soonMark:'Neuropal',
+      coverBg:'radial-gradient(ellipse 42% 55% at 30% 38%, rgba(102,238,252,.30), rgba(102,238,252,0) 70%), radial-gradient(ellipse 36% 48% at 72% 64%, rgba(255,79,193,.20), rgba(255,79,193,0) 70%), radial-gradient(ellipse 30% 40% at 60% 28%, rgba(230,240,255,.16), rgba(230,240,255,0) 70%), #0b0b0c'
     }
   ];
 
@@ -3417,6 +3424,7 @@
       d.innerHTML =
         '<div class="thumb" style="background:'+(p.coverBg || p.gradient)+'">'+
           '<span class="tag">'+p.company+'</span>'+
+          (p.soonMark ? '<span class="soon-mark">'+p.soonMark+'</span>' : '')+
           '<span class="soon-badge">Coming soon</span>'+
         '</div>'+
         cardCaption(p);
