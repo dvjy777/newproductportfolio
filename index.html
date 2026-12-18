@@ -971,7 +971,8 @@
   }
   .card.coming-soon:hover .thumb .soon-badge{ opacity:1; }
   .card.coming-soon h3, .card.coming-soon .meta{ color:var(--text-muted); }
-  .thumb .soon-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Instrument Serif', Georgia, serif; font-size:clamp(34px,5vw,56px); color:#fff; letter-spacing:-.01em; pointer-events:none; }
+  .thumb .soon-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Instrument Serif', Georgia, serif; font-size:clamp(34px,5vw,56px); color:#fff; letter-spacing:-.01em; pointer-events:none; transition:opacity .3s ease; }
+  .card:hover .thumb .soon-mark{ opacity:0; }
 
   /* a project shown by its logo (the Claude redesign), with an in-progress pill */
   .thumb-logo{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
@@ -1257,6 +1258,8 @@
     margin-top:14px; font-family:'Geist Mono',monospace; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.7);
     transform:translateY(10px); transition:transform .45s cubic-bezier(.2,.7,.2,1) .05s;
   }
+  .thumb-hover .kw{ margin-top:10px; font-style:normal; font-size:13px; line-height:1.45; color:rgba(255,255,255,.78); transform:translateY(10px); transition:transform .45s cubic-bezier(.2,.7,.2,1) .03s; }
+  .card:hover .thumb-hover .kw{ transform:none; }
   .card:hover .thumb-hover, .card:focus-visible .thumb-hover{ opacity:1; }
   .card:hover .thumb-hover p, .card:hover .thumb-hover span, .card:focus-visible .thumb-hover p, .card:focus-visible .thumb-hover span{ transform:none; }
   .thumb .tag{ transition:opacity .25s ease; }
@@ -3373,8 +3376,11 @@
       ]
     },
     {
-      slug:'neuropal', company:'Neuropal', tagline:'THESIS', comingSoon:true, inProgress:true,
+      slug:'neuropal', company:'Neuropal', tagline:'COMING SOON', comingSoon:true,
       soonMark:'Neuropal',
+      blurb:'Translating your signals into a live interface.',
+      role:'Researcher, product designer',
+      keywords:['EEG', 'Wearables', 'Affective computing', 'Generative interfaces'],
       coverBg:'radial-gradient(ellipse 42% 55% at 30% 38%, rgba(102,238,252,.30), rgba(102,238,252,0) 70%), radial-gradient(ellipse 36% 48% at 72% 64%, rgba(255,79,193,.20), rgba(255,79,193,0) 70%), radial-gradient(ellipse 30% 40% at 60% 28%, rgba(230,240,255,.16), rgba(230,240,255,0) 70%), #0b0b0c'
     }
   ];
@@ -3425,7 +3431,7 @@
         '<div class="thumb" style="background:'+(p.coverBg || p.gradient)+'">'+
           '<span class="tag">'+p.company+'</span>'+
           (p.soonMark ? '<span class="soon-mark">'+p.soonMark+'</span>' : '')+
-          '<span class="soon-badge">Coming soon</span>'+
+          (p.blurb ? '<div class="thumb-hover"><p>'+p.blurb+'</p>'+(p.role || p.keywords ? '<em class="kw">'+[p.role].concat(p.keywords || []).filter(Boolean).join(' · ')+'</em>' : '')+'<span>Coming soon</span></div>' : '<span class="soon-badge">Coming soon</span>')+
         '</div>'+
         cardCaption(p);
       grid.appendChild(d);
