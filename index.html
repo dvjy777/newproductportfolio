@@ -1160,6 +1160,16 @@
   .thumb .thumb-stage > .phone-mock{ width:37cqh; padding:1.1cqh; border-radius:6cqh; }
   .thumb .thumb-stage .phone-mock .screen{ border-radius:5cqh; }
   .thumb .thumb-stage .proto-screen.card-demo{ width:auto; height:78cqh; border-radius:5.5cqh; }
+  /* Claude card: a laptop with the phone standing in front of its right corner */
+  .thumb .card-duo{ position:relative; display:flex; align-items:center; }
+  .thumb .card-duo .proto-screen.card-demo{ position:relative; z-index:2; margin-left:-16cqh; margin-top:6cqh; height:72cqh; }
+  .thumb .mac-mock{ width:100cqh; flex:none; margin-top:-6cqh; }
+  .thumb .mac-mock .lid{ position:relative; padding:2cqh 2cqh 2.6cqh; border-radius:3cqh 3cqh .8cqh .8cqh; background:#0d0d0d; box-shadow:0 0 0 1px rgba(61,57,41,.18), 0 3cqh 7cqh rgba(61,57,41,.22); }
+  .thumb .mac-mock .lid::before{ content:''; position:absolute; left:50%; top:.7cqh; width:9cqh; height:1.4cqh; transform:translateX(-50%); border-radius:0 0 1cqh 1cqh; background:#050505; z-index:1; }
+  .thumb .mac-mock .proto-screen.mac-scr{ position:relative; width:100%; aspect-ratio:16/10; height:auto; border-radius:.9cqh; box-shadow:none; background:#262624; }
+  .thumb .mac-mock .mac-scr iframe{ position:absolute; left:0; top:0; width:1280px; height:800px; transform-origin:0 0; }
+  .thumb .mac-mock .base{ position:relative; height:2.6cqh; margin:0 -7cqh; border-radius:.4cqh .4cqh 2.6cqh 2.6cqh; background:linear-gradient(#e4e5e8, #b4b6bb 60%, #8a8c91); }
+  .thumb .mac-mock .base::before{ content:''; position:absolute; left:50%; top:0; width:15cqh; height:1.1cqh; transform:translateX(-50%); border-radius:0 0 1.2cqh 1.2cqh; background:#a3a5aa; }
   .thumb .thumb-stage .phone-mock::before{ top:2.2cqh; height:2.4cqh; }
   .thumb .thumb-stage .phone-mock .status{ font-size:1.5cqh; }
   .thumb .thumb-stage .device-pair{ height:100%; align-items:center; gap:4cqh; }
@@ -2382,6 +2392,7 @@
       blurb:'Highlight a phrase in Claude\'s answer, ask about it on the side, then decide what to keep. A redesign for people whose chats pile up.',
       heroNote:'Personal concept · not affiliated with Anthropic',
       cardDemo:'claude-prototype/?embed=1&slow=1.6',
+      cardDesktop:'claude-prototype/desktop.html',   // the same idea on a laptop: it started from deep research in a wide window
       role:'Product designer', timeline:'2 weeks',
       tools:'Figma, FigJam, Claude, HTML, CSS, JavaScript',
       skills:['User interviews', 'Competitive analysis', 'Interaction design', 'Interactive prototyping'],
@@ -3360,7 +3371,8 @@
     a.dataset.slug = p.slug;
     if(p.accent) a.style.setProperty('--card-accent', p.accent);
     var devices = p.cardFloat ? floatCardsHtml(p.cardFloat) : p.cardPhone ? phoneMockHtml({phone:p.cardPhone.src, poster:p.cardPhone.poster, alt:p.cardPhone.alt, bare:p.cardPhone.bare}) :
-      p.cardDemo ? '<div class="proto-screen card-demo"><iframe src="'+p.cardDemo+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div>' : heroDevicesHtml(p);
+      p.cardDemo ? (p.cardDesktop ? '<div class="card-duo"><div class="mac-mock"><div class="lid"><div class="proto-screen mac-scr"><iframe src="'+p.cardDesktop+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div></div><div class="base"></div></div>' : '') +
+        '<div class="proto-screen card-demo"><iframe src="'+p.cardDemo+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div>' + (p.cardDesktop ? '</div>' : '') : heroDevicesHtml(p);
     var bg = devices ? heroBackground(p) : (p.coverBg || p.gradient);
     a.innerHTML =
       '<div class="thumb'+(devices ? ' has-devices' : '')+(heroGlow(p) ? ' has-glow' : '')+(p.cover ? ' has-cover' : '')+(p.coverDark ? ' dark' : '')+(p.coverLight ? ' light' : '')+'" style="background:'+bg+'">'+
@@ -4188,6 +4200,12 @@
     } else {
       vids.forEach(play);
     }
+  }
+
+  // the laptop screens show a 1280 x 800 page, scaled to fit
+  if('ResizeObserver' in window){
+    var macFit = new ResizeObserver(function(es){ es.forEach(function(e){ var f = e.target.querySelector('iframe'); if(f) f.style.transform = 'scale(' + (e.target.clientWidth / 1280) + ')'; }); });
+    setTimeout(function(){ document.querySelectorAll('.mac-scr').forEach(function(s){ macFit.observe(s); }); }, 0);
   }
 
   // Prototype embeds only animate while on screen, so several loops on one

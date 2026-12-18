@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Side Quests · desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<style>
+  /* Side Quests on a desktop: the same idea as the phone, with room for a side panel.
+     A scripted loop: select a phrase, ask on the side, keep it as a branch. */
+  *{ box-sizing:border-box; }
+  :root{ --app:#262624; --side:#1F1E1D; --ink:#F4F1EA; --mute:#A8A396; --line:rgba(255,255,255,.07); --acc:#D97757; --hl:rgba(217,119,87,.32);
+    --serif:'Source Serif 4', Georgia, serif; --ease:cubic-bezier(.2,.9,.25,1); }
+  html, body{ margin:0; width:1280px; height:800px; overflow:hidden; background:var(--app); color:var(--ink); font:14px/1.45 Inter, -apple-system, sans-serif; }
+  .win{ position:absolute; inset:0; display:grid; grid-template-columns:248px 1fr; }
+
+  /* sidebar */
+  .side{ background:var(--side); padding:18px 14px; display:flex; flex-direction:column; gap:4px; }
+  .brand{ display:flex; align-items:center; gap:9px; font-size:15px; font-weight:600; padding:2px 8px 16px; }
+  .brand svg{ width:22px; height:22px; }
+  .newchat{ display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; color:var(--ink); font-weight:500; }
+  .newchat i{ width:20px; height:20px; border-radius:50%; background:var(--acc); display:grid; place-items:center; font-style:normal; font-size:14px; line-height:1; color:#fff; }
+  .side h5{ margin:18px 10px 6px; font-size:11px; font-weight:500; color:var(--mute); }
+  .chat-item{ padding:7px 10px; border-radius:9px; color:#D8D3C7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat-item.on{ background:rgba(255,255,255,.07); color:var(--ink); }
+  .branch-item{ margin-left:16px; display:flex; align-items:center; gap:8px; padding:0 10px; height:0; opacity:0; overflow:hidden; border-radius:9px; color:#E9E4D8; font-size:13px;
+    transition:height .5s var(--ease), opacity .4s ease .1s, padding .5s var(--ease); }
+  .branch-item b{ width:8px; height:8px; border-radius:50%; background:var(--acc); flex:0 0 auto; }
+  .show-branch .branch-item{ height:32px; opacity:1; padding:7px 10px; }
+
+  /* main area: chat on the left, the side panel slides in on the right */
+  .main{ position:relative; display:grid; grid-template-columns:1fr 0px; transition:grid-template-columns .7s var(--ease); overflow:hidden; }
+  .split .main{ grid-template-columns:1fr 440px; }
+  .top{ position:absolute; left:0; right:0; top:0; height:52px; display:flex; align-items:center; padding:0 28px; color:#D8D3C7; font-weight:500; border-bottom:1px solid var(--line); z-index:2; background:var(--app); }
+  .chat{ padding:84px 0 120px; overflow:hidden; min-width:0; }
+  .col{ width:min(640px, calc(100% - 64px)); margin:0 auto; transition:width .7s var(--ease); }
+  .user{ margin:0 0 26px auto; width:max-content; max-width:80%; background:#141413; padding:10px 16px; border-radius:16px; color:var(--ink); }
+  .ans{ font:400 17px/1.62 var(--serif); color:#ECE8DE; }
+  .ans p{ margin:0 0 16px; }
+  .ans b{ font-weight:500; color:var(--ink); }
+  mark{ background:transparent; color:inherit; border-radius:4px; padding:1px 0; background-image:linear-gradient(var(--hl), var(--hl)); background-repeat:no-repeat; background-size:0% 100%; transition:background-size .9s ease; }
+  .sel mark{ background-size:100% 100%; }
+  .kept mark{ background-image:none; border-bottom:2px solid var(--acc); }
+  .pin{ display:inline-flex; vertical-align:2px; margin-left:6px; width:18px; height:18px; border-radius:50%; background:var(--acc); color:#fff; font:600 10px/18px Inter; justify-content:center; transform:scale(0); transition:transform .5s cubic-bezier(.34,1.56,.64,1); }
+  .kept .pin{ transform:scale(1); }
+
+  /* floating actions over the selection */
+  .bar{ position:absolute; display:flex; gap:2px; padding:4px; border-radius:12px; background:#3A3935; box-shadow:0 10px 30px rgba(0,0,0,.35); opacity:0; transform:translateY(6px); transition:opacity .25s ease, transform .3s var(--ease); z-index:5; pointer-events:none; }
+  .bar span{ padding:6px 10px; border-radius:8px; font-size:13px; color:#E9E4D8; white-space:nowrap; }
+  .bar span.hot{ background:rgba(217,119,87,.22); color:#fff; }
+  .menu .bar{ opacity:1; transform:none; }
+
+  /* composer */
+  .composer{ position:absolute; left:0; bottom:26px; width:100%; display:flex; justify-content:center; pointer-events:none; }
+  .composer div{ width:min(640px, calc(100% - 64px)); height:54px; border-radius:18px; background:#30302E; border:1px solid var(--line); display:flex; align-items:center; padding:0 18px; color:var(--mute); }
+  .split .composer{ width:calc(100% - 440px); }
+
+  /* side panel */
+  .panel{ position:relative; background:#1F1E1D; border-left:1px solid var(--line); padding:70px 26px 26px; display:flex; flex-direction:column; gap:14px; min-width:440px; }
+  .ph{ display:flex; align-items:center; gap:9px; font-size:12px; color:var(--mute); }
+  .ph b{ width:8px; height:8px; border-radius:50%; background:var(--acc); }
+  .quote{ border-left:3px solid var(--acc); padding:4px 0 4px 12px; font:400 15px/1.5 var(--serif); color:#E9E4D8; }
+  .ask{ align-self:flex-end; max-width:86%; background:#141413; padding:9px 14px; border-radius:14px; min-height:38px; }
+  .ask .caret{ display:inline-block; width:1px; height:15px; background:var(--ink); vertical-align:-2px; animation:blink 1s steps(2) infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .reply{ font:400 15px/1.6 var(--serif); color:#ECE8DE; }
+  .reply p{ margin:0 0 10px; opacity:0; transform:translateY(6px); transition:opacity .5s ease, transform .5s var(--ease); }
+  .reply p.in{ opacity:1; transform:none; }
+  .srcs{ display:flex; gap:6px; flex-wrap:wrap; opacity:0; transition:opacity .5s ease; }
+  .srcs.in{ opacity:1; }
+  .srcs span{ font-size:11.5px; padding:4px 9px; border-radius:20px; background:rgba(255,255,255,.06); color:#D8D3C7; }
+  .acts{ margin-top:auto; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; opacity:0; transform:translateY(8px); transition:opacity .4s ease, transform .4s var(--ease); }
+  .acts.in{ opacity:1; transform:none; }
+  .acts span{ text-align:center; padding:10px 6px; border-radius:11px; background:rgba(255,255,255,.06); font-size:13px; color:#E9E4D8; transition:background .2s ease; }
+  .acts span.hot{ background:var(--acc); color:#fff; }
+
+  /* the cursor */
+  .cur{ position:absolute; left:0; top:0; width:22px; height:22px; z-index:20; pointer-events:none; transition:transform .9s var(--ease); filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  .cur.press{ animation:press .35s ease; }
+  @keyframes press{ 50%{ scale:.82; } }
+
+  .toast{ position:absolute; left:50%; top:66px; transform:translate(-50%,-10px); opacity:0; padding:8px 14px; border-radius:20px; background:#3A3935; font-size:13px; transition:opacity .3s ease, transform .4s var(--ease); z-index:6; }
+  .toast.in{ opacity:1; transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+<div class="win" id="win">
+  <nav class="side">
+    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#D97757" stroke-width="8.5" stroke-linecap="round" id="spark"></g></svg>Side Quests</div>
+    <div class="newchat"><i>+</i>New chat</div>
+    <h5>Recents</h5>
+    <div class="chat-item on">Kyoto in November</div>
+    <div class="branch-item"><b></b>Philosopher's Path timing</div>
+    <div class="chat-item">Packing list for rain</div>
+    <div class="chat-item">JR pass worth it?</div>
+    <div class="chat-item">Ramen near Shijo</div>
+    <div class="chat-item">Thesis outline v3</div>
+  </nav>
+  <div class="main" id="main">
+    <div class="top">Kyoto in November</div>
+    <section class="chat">
+      <div class="col">
+        <div class="user">Plan three slow days in Kyoto for late November.</div>
+        <div class="ans">
+          <p><b>Day 1 · Higashiyama.</b> Start at Kiyomizu-dera before the tour buses, then wander down Sannenzaka for breakfast. In the afternoon, head north and walk the <mark id="hl">Philosopher's Path early in the morning on day two</mark><span class="pin">1</span>, when the maples are at their peak.</p>
+          <p><b>Day 2 · North.</b> After the path, take the bus to Ginkaku-ji and spend a long lunch in the quiet streets around it. Save the evening for Pontocho.</p>
+          <p><b>Day 3 · Arashiyama.</b> Go to the bamboo grove right at opening, then cross the river for Okochi Sanso's garden and tea.</p>
+        </div>
+      </div>
+    </section>
+    <aside class="panel" id="panel">
+      <div class="ph"><b></b>Side quest · nothing in the main chat changes</div>
+      <div class="quote">Philosopher's Path early in the morning on day two</div>
+      <div class="ask" id="ask"><span id="typed"></span><span class="caret"></span></div>
+      <div class="reply" id="reply">
+        <p>Aim to arrive by 7:00. The path is about 2 km, so you'll finish around 8:00, before most groups arrive.</p>
+        <p>Start at the Ginkaku-ji end and walk south. You'll be facing the light, and Honen-in opens at 6:00 if you want a quiet detour.</p>
+      </div>
+      <div class="srcs" id="srcs"><span>City walking guide</span><span>Foliage report</span><span>Temple hours</span></div>
+      <div class="acts" id="acts"><span>Merge</span><span id="keep">Keep as branch</span><span>Dissolve</span></div>
+    </aside>
+    <div class="bar" id="bar"><span id="askSide">Ask on the side</span><span>Save</span><span>Add to prompt</span></div>
+    <div class="composer"><div>Reply to Claude…</div></div>
+    <div class="toast" id="toast">Kept as a branch · find it in Recents</div>
+  </div>
+  <svg class="cur" id="cur" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.6L4 20z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>
+</div>
+<script>
+(function(){
+  var lens = [40, 33, 44, 30, 42, 35, 46, 31, 41, 37, 44], g = document.getElementById('spark'), html = '';
+  lens.forEach(function(l, i){
+    var a = (i / lens.length) * Math.PI * 2 + (i % 2 ? .06 : -.04) - Math.PI / 2;
+    html += '<line x1="'+(50 + Math.cos(a) * 5).toFixed(1)+'" y1="'+(50 + Math.sin(a) * 5).toFixed(1)+'" x2="'+(50 + Math.cos(a) * l).toFixed(1)+'" y2="'+(50 + Math.sin(a) * l).toFixed(1)+'"/>';
+  });
+  g.innerHTML = html;
+})();
+
+var $ = function(id){ return document.getElementById(id); };
+var win = $('win'), main = $('main'), cur = $('cur'), bar = $('bar'), hl = $('hl');
+var timers = [], paused = false, QUESTION = 'How early is early enough to beat the crowds?';
+function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
+function clear(){ timers.forEach(clearTimeout); timers = []; }
+function move(x, y){ cur.style.transform = 'translate('+x+'px,'+y+'px)'; }
+function moveTo(el, dx, dy){ var r = el.getBoundingClientRect(); move(r.left + (dx == null ? r.width / 2 : dx), r.top + (dy == null ? r.height / 2 : dy)); }
+function click(){ cur.classList.remove('press'); void cur.offsetWidth; cur.classList.add('press'); }
+
+function reset(){
+  win.className = 'win'; main.className = 'main'; $('typed').textContent = '';
+  ['reply','srcs','acts','toast'].forEach(function(id){ $(id).classList.remove('in'); });
+  document.querySelectorAll('#reply p').forEach(function(p){ p.classList.remove('in'); });
+  $('askSide').classList.remove('hot'); $('keep').classList.remove('hot');
+  move(900, 640);
+}
+function run(){
+  clear(); reset();
+  var rects = hl.getClientRects(), first = rects[0], last = rects[rects.length - 1];
+  at(500,  function(){ move(first.left - 2, first.top + 4); });
+  at(1500, function(){ click(); main.classList.add('sel'); move(last.right, last.top + 4); });
+  at(2600, function(){
+    bar.style.left = (first.left - main.getBoundingClientRect().left) + 'px';
+    bar.style.top = (first.top - 50) + 'px';
+    main.classList.add('menu');
+  });
+  at(3300, function(){ moveTo($('askSide')); });
+  at(4200, function(){ $('askSide').classList.add('hot'); click(); });
+  at(4600, function(){ main.classList.remove('menu'); win.classList.add('split'); move(1080, 300); });
+  var t = 5400;
+  QUESTION.split('').forEach(function(ch, i){ at(t + i * 38, function(){ $('typed').textContent += ch; }); });
+  t += QUESTION.length * 38 + 500;
+  at(t, function(){ $('reply').querySelectorAll('p')[0].classList.add('in'); });
+  at(t + 900, function(){ $('reply').querySelectorAll('p')[1].classList.add('in'); });
+  at(t + 1700, function(){ $('srcs').classList.add('in'); });
+  at(t + 2300, function(){ $('acts').classList.add('in'); });
+  at(t + 3000, function(){ moveTo($('keep')); });
+  at(t + 4000, function(){ $('keep').classList.add('hot'); click(); });
+  at(t + 4500, function(){ win.classList.remove('split'); main.classList.remove('sel'); main.classList.add('kept'); win.classList.add('show-branch'); $('toast').classList.add('in'); move(560, 520); });
+  at(t + 6200, function(){ $('toast').classList.remove('in'); });
+  at(t + 8200, function(){ if(!paused) run(); });
+}
+addEventListener('message', function(e){
+  if(e.origin !== location.origin) return;
+  if(e.data === 'pause'){ paused = true; clear(); }
+  if(e.data === 'play' && paused){ paused = false; run(); }
+});
+addEventListener('load', function(){ setTimeout(run, 300); });
+</script>
+</body>
+</html>
