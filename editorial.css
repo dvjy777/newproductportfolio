@@ -1,4 +1,4 @@
-/* EDITORIAL TEST: only loaded with ?look=editorial. One tight sans, a handful of sizes,
+/* EDITORIAL LOOK: loaded by the script above the header in index.html. One tight sans, a handful of sizes,
    60px margins, 10px gaps, square corners, and space instead of lines. */
 html.ed{ --m:60px; --g:10px; --sans:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif; --big:clamp(38px,4.3vw,76px); --huge:clamp(44px,6.67vw,120px); }
 html.ed.light{ --bg:#f7f7f7; --surface:#f7f7f7; --text:#000; --text-muted:#74756f; --border:transparent; --accent:#000; --accent-soft:#e6e6e3; }
@@ -95,10 +95,7 @@ html.ed #case-view .hmw-mark{ display:none; }
 html.ed #case-view .case-fig figcaption{ font-size:16px; line-height:1.15; margin-top:10px; }
 html.ed #case-view :is(.ov-art,.way,.voice,.pm-stage,.ev-stage){ border-radius:0; transform:none; }
 
-/* the test switch */
-.ed-switch{ position:fixed; right:20px; bottom:20px; z-index:80; display:flex; padding:4px; border-radius:10px; background:rgb(226 226 223 / .86); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); font:500 14px/1 'Inter Tight','Helvetica Neue',Arial,sans-serif; letter-spacing:-.01em; }
-.ed-switch a{ padding:9px 13px; border-radius:7px; text-decoration:none; color:rgb(0 0 0 / .58); } .ed-switch a.on{ background:#f7f7f7; color:#000; }
-body:has(.hero-bricks.zoomed) .ed-switch, body:has(.hero-bricks.zoomed) .side-nav{ visibility:hidden; }
+body:has(.hero-bricks.zoomed) .side-nav{ visibility:hidden; }
 
 @media(min-width:1024px){
   html.ed body .side-nav{ left:50%; top:20px; transform:translateX(-50%); flex-direction:row; gap:2px; padding:4px; border-radius:10px; background:color-mix(in srgb,color-mix(in srgb,var(--text) 11%,var(--bg)) 86%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); z-index:45; }
@@ -130,7 +127,6 @@ body:has(.hero-bricks.zoomed) .ed-switch, body:has(.hero-bricks.zoomed) .side-na
   html.ed .hero-row{ flex-wrap:wrap; }
   html.ed #case-view .case-links{ flex-wrap:wrap; }
   html.ed .timeline-row :is(.company,.role-desc){ margin-top:8px; }
-  .ed-switch{ right:auto; left:20px; }
 }
 /* the hold line and the centred links need this much room to sit side by side */
 @media(min-width:1024px) and (max-width:1279px){ html.ed body:has(.side-nav) .hold-hint{ display:none; } }

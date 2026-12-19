@@ -11,6 +11,4 @@
   function order(){ var h = cv.querySelector(':scope > .case-hero'), i = cv.querySelector(':scope > .case-intro'); if(h && i && (h.compareDocumentPosition(i) & 4)) cv.insertBefore(i, h); past(); }
   function past(){ var h = cv.querySelector(':scope > .case-hero'); root.classList.toggle('ed-past', !!h && h.getBoundingClientRect().bottom < 110); }
   new MutationObserver(order).observe(cv, { childList:true }); addEventListener('scroll', past, { passive:true }); order();
-  var s = document.createElement('div'); s.className = 'ed-switch'; s.innerHTML = '<a href="#">Original</a><a class="on" href="#">Editorial</a>';
-  s.firstChild.onclick = function(e){ e.preventDefault(); location.href = location.pathname + '?look=original' + location.hash; }; s.lastChild.onclick = function(e){ e.preventDefault(); }; document.body.appendChild(s);
 })();
