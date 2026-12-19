@@ -6699,16 +6699,17 @@ function init(){
     mesh(new THREE.BoxGeometry(8.4, 7.4, .6), plasterW, 17.8, 15.5, -9.6, g); mesh(new THREE.BoxGeometry(.6, 7.4, 4.2), plasterW, 21.9, 15.5, -7.8, g);
   });
   piece(g => {                                                                                  // heavy timber: posts out on the deck, beams that run over the wall and into the room
-    [-7.5, 4.45, 12.6].forEach(x => { beam(g, .95, 16.4, .95, x, 8.6, -10.9); beam(g, .8, 1.3, 15, x, 17.45, -6.2); });
-    beam(g, 29, 1, .8, -.6, 16.3, -10.9); beam(g, 27.2, .7, .55, -.6, 18.4, -2.6);
+    [-7.5, 4.45, 12.6].forEach(x => { beam(g, .95, 11.9, .95, x, 6.35, -10.9); beam(g, .8, 1.3, 10.9, x, 17.45, -4.15); });
+    beam(g, 27.2, .7, .55, -.6, 18.4, -2.6);
     beam(g, 1.1, 1.2, 27.6, -14.3, 16.6, 3.6); beam(g, 20, 1, .8, -24.3, 16.5, 9.2);                // these rest on the pillars at the doorway
   });
   piece(g => {                                                                                  // tall windows close the living room from the top of the back wall to the ceiling
-    const X0 = -14, X1 = 13.6, Y0 = 11.8, Y1 = 20.9, Z = -9.6, cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2, W = X1 - X0, H = Y1 - Y0, fr = (w, h, d, x, y) => mesh(new THREE.BoxGeometry(w, h, d), walnutDk, x, y, Z, g);
-    const pane = new THREE.MeshStandardMaterial({ transparent:true, depthWrite:false, roughness:.08, metalness:.1, color:'#dcebf5', emissive:'#cfe5f6', emissiveIntensity:.45, map:cvTex(512, 256, (c, w, h) => { c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(0, 0, w, h); [[60, 46], [130, 14], [330, 70], [424, 18]].forEach(q => { c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(q[0], h); c.lineTo(q[0] + q[1], h); c.lineTo(q[0] + q[1] + 90, 0); c.lineTo(q[0] + 90, 0); c.fill(); }); }, 4, 2) });
-    const gl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), pane); gl.position.set(cx, cy, Z); g.add(gl);
-    fr(W, .3, .7, cx, Y0 + .15); fr(W, .34, .6, cx, Y1 - .17); fr(W, .2, .42, cx, 16.3);
-    [[X0, -7.5], [-7.5, 4.45], [4.45, 12.6]].forEach(b => { const n = Math.round((b[1] - b[0]) / 2); for(let i = 0; i <= n; i++) fr(i % n ? .16 : .36, H, i % n ? .36 : .56, b[0] + (b[1] - b[0]) * i / n + (b[0] === X0 && !i ? .18 : 0), cy); }); fr(.36, H, .56, X1 - .18, cy);
+    // the walnut wall carries on up to the ceiling, with four tall arches in it: the garden windows' shape, one clear pane each, one between every pair of beams
+    const R = 2.05, B = 12.7, S = 17.4, arch = (Cls, cx, n) => { const p = new Cls(), r = R - n; p.moveTo(cx - r, B + n); p.lineTo(cx + r, B + n); p.lineTo(cx + r, S); p.absarc(cx, S, r, 0, Math.PI, false); p.lineTo(cx - r, B + n); return p; }, xs = [-10.6, -4.5, 1.5, 7.6];
+    const wall = new THREE.Shape(); wall.moveTo(-14, 11.8); wall.lineTo(13.6, 11.8); wall.lineTo(13.6, 20.95); wall.lineTo(-14, 20.95); wall.closePath(); xs.forEach(x => wall.holes.push(arch(THREE.Path, x, 0)));
+    const wm = mesh(new THREE.ExtrudeGeometry(wall, { depth:.6, bevelEnabled:false, curveSegments:36 }), new THREE.MeshStandardMaterial({ map:woodTex(.25, 1 / 12), roughness:.55 }), 0, 0, -9.9, g); wm.receiveShadow = true;
+    const frameMat = mat('#3b2a1d', { roughness:.45, metalness:.3 });
+    xs.forEach(x => { const f = arch(THREE.Shape, x, 0); f.holes.push(arch(THREE.Path, x, .13)); mesh(new THREE.ExtrudeGeometry(f, { depth:.26, bevelEnabled:false, curveSegments:36 }), frameMat, 0, 0, -9.48, g); const gl = new THREE.Mesh(new THREE.ShapeGeometry(arch(THREE.Shape, x, 0), 36), glassMat); gl.position.z = -9.62; g.add(gl); mesh(new THREE.BoxGeometry(R * 2 + .3, .16, .5), walnutDk, x, B - .08, -9.2, g); });
     // and the plaster band above the kitchen carries on past the stair
     mesh(new THREE.BoxGeometry(.6, 5, 9.4), plasterW, -34.3, 18.5, 17.6, g); for(let i = 0; i < 3; i++) mesh(new THREE.BoxGeometry(.06, 2.1, 2.1), glowMat('#ffbe6e', .95), -33.96, 18.9, 15.4 + i * 2.25, g).castShadow = false; beam(g, .5, .3, 7.4, -33.8, 17.65, 17.65);
   });
