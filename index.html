@@ -1077,6 +1077,7 @@
   .case-hero .hero-logo .nf-cover{ width:auto; }
   .case-hero .hero-logo .nf-title{ font-size:clamp(40px,7vw,88px); }
   .case-hero .hero-logo .nf-bar{ width:clamp(220px,34vw,420px); }
+  @media(max-width:640px){ .case-hero:has(.nf-cover){ height:auto; aspect-ratio:4/3; } .case-hero:has(.nf-cover) .hero-logo{ padding-bottom:22px; } }   /* room for the note under the bar */
   .thumb-logo svg{ width:30%; max-width:150px; height:auto; transition:transform .6s cubic-bezier(.2,.7,.2,1); }
   .card:hover .thumb-logo svg{ transform:rotate(30deg) scale(1.05); }
   .thumb.light .tag{ color:#3D3929; }
@@ -1426,16 +1427,7 @@
   .nffx-q{ font-size:14px; line-height:1.45; color:var(--text-muted); margin:0 0 12px; }
   .nffx-a{ font-size:15px; line-height:1.45; font-weight:600; color:var(--text); margin:0; padding-top:10px; border-top:1px dashed rgba(128,128,128,.3); }
   .nffx-a::before{ content:'→ '; color:#E50914; }
-  /* Netflix overview: the six steps of a Watch Together night */
-  .nfo{ list-style:none; margin:0; padding:18px 18px 14px; border-radius:18px; background:radial-gradient(ellipse 90% 50% at 50% 115%, rgba(229,9,20,.22), rgba(229,9,20,0) 70%), #141414; color:#f2f2f2; }
-  .nfo li{ position:relative; display:grid; grid-template-columns:38px 1fr auto; align-items:center; gap:12px; padding:9px 0; }
-  .nfo li + li::before{ content:''; position:absolute; left:18px; top:-9px; height:18px; width:2px; background:linear-gradient(#E50914, rgba(229,9,20,.35)); }
-  .nfo .ic{ width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:rgba(229,9,20,.14); border:1.5px solid #E50914; color:#ff3b45; }
-  .nfo .ic svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .nfo b{ display:block; font-size:14.5px; font-weight:600; letter-spacing:.01em; }
-  .nfo span.d{ display:block; font-size:12.5px; line-height:1.4; color:rgba(255,255,255,.62); }
-  .nfo em{ font-style:normal; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.18); border-radius:99px; padding:3px 8px; white-space:nowrap; }
-  .nfo li.on-tv em{ color:#ff6b72; border-color:rgba(229,9,20,.5); }
+  .ov-photo{ display:block; width:100%; height:auto; }
   /* Netflix Watch Together: a looping TV + phone walkthrough of the final prototype */
   .nfl{ margin:28px 0 8px; }
   .nfl-stage{ position:relative; border-radius:22px; padding:5% 15% 8% 5%; overflow:hidden;
@@ -2375,7 +2367,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   <section class="hero">
     <div class="hero-row">
       <div class="hero-text">
-        <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who makes complex systems simple, across AI, health and entertainment."><span class="hl on">I'm David, a product designer who makes complex systems <em>simple</em>, across AI, health and entertainment.</span></h1>
+        <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who makes complex systems simple, across AI, health and entertainment."><span class="hl on">I'm David, a product designer who makes complex systems <em>simple,</em> across AI, health and entertainment.</span></h1>
         <button type="button" class="step-in" id="stepIn">Step into my house</button>
       </div>
       <div class="hero-bricks wait" id="heroBricks" aria-hidden="true" title="Click to rebuild"></div>
@@ -2988,7 +2980,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
           '<span class="nf-bar"><i class="nf-fill"></i><b class="nf-p a"></b><b class="nf-p b"></b></span>' +
         '</div>',
       blurb:'A Netflix feature that helps a group pick what to watch. Everyone swipes on their phone, the TV shortlists three titles, and the group votes.',
-      heroNote:'Class concept · not affiliated with Netflix',
+      heroNote:'Not affiliated with Netflix',
       meta:[
         ['Role', 'Product Designer · prototyping lead'],
         ['Duration', '3 weeks'],
@@ -3009,14 +3001,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         outcome:'A working prototype across the TV, the Netflix app, and a mobile browser for guests without an account. Two features were reworked after testing, and five smaller fixes came straight from testers.',
         stats:[['9','interviews, ages 20 to 53'], ['6','people in usability testing'], ['10 → 3','titles swiped, then shortlisted']]
       },
-      overviewArt:'<ol class="nfo" role="img" aria-label="A Watch Together night in six steps: join by scanning the code on the TV, swipe through 10 titles on your phone, see the top three on the TV, vote for tonight\'s pick, watch with the host\'s phone as the remote, and replay saved scenes in an optional debrief.">' +
-        '<li><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 20h2M20 14v2"/></svg></span><span><b>Join</b><span class="d">Scan the code on the TV</span></span><em>Phone</em></li>' +
-        '<li><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 10l-1.5 2L3 14M21 10l1.5 2L21 14"/></svg></span><span><b>Swipe</b><span class="d">10 titles, each at your own pace</span></span><em>Phone</em></li>' +
-        '<li class="on-tv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="5" height="12" rx="1"/><rect x="9.5" y="6" width="5" height="12" rx="1"/><rect x="16" y="6" width="5" height="12" rx="1"/></svg></span><span><b>Shortlist</b><span class="d">The top three, with a pitch for each</span></span><em>TV</em></li>' +
-        '<li><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg></span><span><b>Pick</b><span class="d">Vote, and lock in tonight\'s pick</span></span><em>Phone</em></li>' +
-        '<li class="on-tv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="12.5" rx="1.5"/><path d="M10 8.2v5.1l4.4-2.55z"/><path d="M8 20.5h8"/></svg></span><span><b>Watch</b><span class="d">The host\'s phone is the remote</span></span><em>TV</em></li>' +
-        '<li class="on-tv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M12 7.8l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg></span><span><b>Debrief</b><span class="d">Replay saved scenes, if the host wants</span></span><em>TV</em></li>' +
-      '</ol>',
+      // photo: Vitaly Gariev, Pexels (free license). The six steps it replaced are in How it works
+      overviewArt:'<img class="ov-photo" src="images/netflix/watching-together.jpg" width="1280" height="720" loading="lazy" alt="Six friends on and around a couch in a living room, sharing popcorn and watching TV together">',
       overview:'Watch Together helps a group in the same room decide what to watch. The host starts a session on the TV, everyone joins by scanning a code, and each person swipes through 10 titles on their own phone. The TV shows a shortlist of three, the group votes, and the pick starts playing. During the show anyone can save a scene, and afterwards the host can replay them in a short debrief. This case study is about how the design changed along the way, and why.',
       research:[
         '<strong>The question.</strong> Why does streaming offer so much, yet make decisions feel so difficult? 30% of people say choosing has taken longer than watching itself (Nielsen Gracenote), and browsing time goes up 23% when people watch with a partner or a group (Roku).',
@@ -3134,7 +3120,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         ['Project type', 'Personal speculative design'],
         ['Keywords', 'Wearables, Data privacy, Consent, Media law']
       ],
-      overview:'Most people skip privacy policies, and on a smartwatch, consent to collect heart rate and other body data is usually given once and then forgotten. For my Media Law final, I asked two questions: how are health data that people share, and data collected just by wearing a device, protected by company policies and the law? And how could watchOS learn from past privacy cases to notify people better and get more specific consent? The result is a speculative Apple Watch where consent is recurring and specific, without overwhelming the person wearing it.',
+      overview:'Most people skip privacy policies, and on a smartwatch, consent to collect heart rate and other body data is usually given once and then forgotten. I asked two questions: how are health data that people share, and data collected just by wearing a device, protected by company policies and the law? And how could watchOS learn from past privacy cases to notify people better and get more specific consent? The result is a speculative Apple Watch where consent is recurring and specific, without overwhelming the person wearing it.',
       research:[
         '<strong>Why wearables.</strong> A watch is worn all day, so it collects body data all day. Most of it happens in the background, without a prompt.',
         {awSensors:{
