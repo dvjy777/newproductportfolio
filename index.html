@@ -1242,15 +1242,15 @@
   .thumb .thumb-stage > .phone-mock{ width:37cqh; padding:1.1cqh; border-radius:6cqh; }
   .thumb .thumb-stage .phone-mock .screen{ border-radius:5cqh; }
   .thumb .thumb-stage .proto-screen.card-demo{ width:auto; height:78cqh; border-radius:5.5cqh; }
-  /* Claude card: a laptop with the phone standing in front of its right corner */
-  .thumb .card-duo{ position:relative; display:flex; align-items:center; }
-  .thumb .card-duo .proto-screen.card-demo{ position:relative; z-index:2; margin-left:-16cqh; margin-top:6cqh; height:72cqh; }
-  .thumb .mac-mock{ width:100cqh; flex:none; margin-top:-6cqh; }
+  /* Claude card: a laptop and a phone standing side by side on one line, with air between them */
+  .thumb .card-duo{ position:relative; display:flex; align-items:flex-end; gap:8cqh; }
+  .thumb .card-duo .proto-screen.card-demo{ position:relative; flex:none; height:69cqh; }
+  .thumb .mac-mock{ width:94cqh; flex:none; margin:0 5cqh; }
   .thumb .mac-mock .lid{ position:relative; padding:2cqh 2cqh 2.6cqh; border-radius:3cqh 3cqh .8cqh .8cqh; background:#0d0d0d; box-shadow:0 0 0 1px rgba(61,57,41,.18), 0 3cqh 7cqh rgba(61,57,41,.22); }
   .thumb .mac-mock .lid::before{ content:''; position:absolute; left:50%; top:.7cqh; width:9cqh; height:1.4cqh; transform:translateX(-50%); border-radius:0 0 1cqh 1cqh; background:#050505; z-index:1; }
   .thumb .mac-mock .proto-screen.mac-scr{ position:relative; width:100%; aspect-ratio:16/10; height:auto; border-radius:.9cqh; box-shadow:none; background:#262624; }
   .thumb .mac-mock .mac-scr iframe{ position:absolute; left:0; top:0; width:1280px; height:800px; transform-origin:0 0; }
-  .thumb .mac-mock .base{ position:relative; height:2.6cqh; margin:0 -7cqh; border-radius:.4cqh .4cqh 2.6cqh 2.6cqh; background:linear-gradient(#e4e5e8, #b4b6bb 60%, #8a8c91); }
+  .thumb .mac-mock .base{ position:relative; height:2.6cqh; margin:0 -5cqh; border-radius:.4cqh .4cqh 2.6cqh 2.6cqh; background:linear-gradient(#e4e5e8, #b4b6bb 60%, #8a8c91); }
   .thumb .mac-mock .base::before{ content:''; position:absolute; left:50%; top:0; width:15cqh; height:1.1cqh; transform:translateX(-50%); border-radius:0 0 1.2cqh 1.2cqh; background:#a3a5aa; }
   .thumb .thumb-stage .phone-mock::before{ top:2.2cqh; height:2.4cqh; }
   .thumb .thumb-stage .phone-mock .status{ font-size:1.5cqh; }
