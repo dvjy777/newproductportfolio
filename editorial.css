@@ -134,7 +134,8 @@ html.ed .ed-bar{ display:none; }
   html.ed .side-nav a:hover{ color:var(--text); }
   html.ed .side-nav:not(.sliding) a.on{ background:var(--bg); color:var(--text); }
   html.ed .hero-row{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto; gap:0 var(--g); }
-  html.ed .hero-text{ grid-area:1 / 1 / 2 / 4; min-height:clamp(150px,13vw,210px); }
+  html.ed .hero-text{ grid-area:1 / 1 / 2 / 5; min-height:clamp(150px,13vw,210px); }
+  html.ed .hero h1{ max-width:18em; }
   html.ed .ed-welcome{ position:relative; z-index:1; }
   html.ed .hero-bricks:not(.zoomed){ width:min(860px,64vw); margin:-50px auto 24px; }
   html.ed .timeline-row{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 var(--g); }
@@ -194,3 +195,13 @@ html.ed .ed-bar{ display:none; }
 @media(max-width:350px){ html.ed .ed-welcome button:not(.step-in){ min-height:4.1em; } }
 /* phones: no hint bubble under the mascot. Pressing and holding it still works */
 @media(max-width:640px){ html.ed .hold-hint{ display:none; } }
+/* a small 3D object in front of each field in the headline. One picture holds 24 turns of each; they spin once on arrival and again on hover */
+.hero h1 .nb{ white-space:nowrap; }
+.hero h1 .f3 i{ display:block; width:.88em; height:.88em; background:url(images/fields.webp?v=2) 0 0 / 2400% 300% no-repeat; animation:f3In 1.1s steps(24,jump-none) calc((var(--i) - 11) * 110ms + 500ms) 1; }
+.hero h1 .f3{ vertical-align:-.12em; }
+.hero h1 .f3-health i{ background-position-y:50%; }
+.hero h1 .f3-tv i{ background-position-y:100%; }
+.hero h1 .nb:hover .f3 i{ animation:f3Turn 1.1s steps(24,jump-none) 1; }
+@keyframes f3In{ from{ background-position-x:0; } to{ background-position-x:100%; } }
+@keyframes f3Turn{ from{ background-position-x:0; } to{ background-position-x:100%; } }
+@media(prefers-reduced-motion:reduce){ .hero h1 .f3 i, .hero h1 .nb:hover .f3 i{ animation:none; } }
