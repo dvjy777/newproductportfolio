@@ -57,8 +57,6 @@ html.ed .card-cap{ margin-top:10px; font-size:16px; line-height:1.1; }
 html.ed .card-cap .nm, html.ed .card-cap .mt{ display:block; }
 html.ed .card-cap .sl{ display:none; }
 html.ed .card-cap .mt{ color:var(--text-muted); }
-html.ed .card-cap .pf{ display:block; margin-top:8px; max-width:34em; line-height:1.2; text-wrap:pretty; }
-html.ed .cf-desc .card-cap .pf{ display:none; }   /* the expanded card has its own description */
 
 /* experience: year, place, what I did */
 html.ed #timeline{ padding:0; max-width:none; gap:44px; }

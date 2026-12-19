@@ -943,7 +943,6 @@
   .card-cap{ margin-top:12px; font-size:15px; line-height:1.5; }
   .card-cap .sl{ margin:0 6px; }
   .card-cap .nm{ color:var(--text); }
-  .card-cap .pf{ display:none; }
   .card-cap .sl{ color:color-mix(in srgb, var(--text) 25%, transparent); }
   .card-cap .mt{ color:color-mix(in srgb, var(--text) 55%, transparent); }
   .card:hover .card-cap .nm{ color:var(--card-accent, var(--accent)); }
@@ -2327,7 +2326,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=14"><script defer src="editorial.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=15"><script defer src="editorial.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -3462,15 +3461,15 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   function heroGlow(p){ return p.heroPhone && p.heroPhone.glow; }
   function heroBackground(p){ return heroGlow(p) ? '' : (p.heroBg || p.coverBg || p.gradient); }
 
-  // one line of proof under each card: whose project it is, what I did, what came of it
-  var PROOF = {
-    'claude':'Concept project. I interviewed Claude users, then built desktop and mobile prototypes.',
-    'chance-ai':'Real collaboration. I designed the full Create Visual Skill flow with the AStudio team.',
-    'netflix':'Concept project. I owned the prototype on a team of three, and we reworked two features after testing.',
-    'apple-watch-consent':'Concept project, built on my research into health data and privacy law.',
-    'inyun':'Solo project, 8 weeks. A working prototype, changed after user testing.',
-    'ekpyrosis':'Solo project, 4 weeks. 50 to 60 people took part at the exhibition.',
-    'animi':'Solo project, 6 weeks. A live prototype, tested with 10+ researchers at NYU Tandon.'
+  // under each card: the project's own name, and one word for what kind of project it is
+  var CAP = {
+    'claude':{name:'Side Quests', kind:'Concept'},
+    'chance-ai':{name:'Create Visual Skill', kind:'Collaboration'},
+    'netflix':{name:'Watch Together', kind:'Concept'},
+    'apple-watch-consent':{name:'Consent on the wrist', kind:'Concept'},
+    'inyun':{kind:'Solo'},
+    'ekpyrosis':{kind:'Solo'},
+    'animi':{kind:'Solo'}
   };
 
   var grid = document.getElementById('workGrid'), workGrid = grid, spatialGrid = document.getElementById('spatialGrid');
@@ -3581,7 +3580,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     kind = kind.charAt(0).toUpperCase() + kind.slice(1);
     var yr = (p.tagline.match(/\b(19|20)\d{2}\b/) || [])[0];
     var when = yr ? ' '+yr : (p.inProgress ? ', coming soon' : '');
-    return '<div class="card-cap"><span class="nm">'+p.company+'</span><span class="sl">/</span><span class="mt">'+kind+when+'</span>'+(PROOF[p.slug] ? '<span class="pf">'+PROOF[p.slug]+'</span>' : '')+'</div>';
+    var c = CAP[p.slug] || {};
+    return '<div class="card-cap"><span class="nm">'+p.company+(c.name ? ': '+c.name : '')+'</span><span class="sl">/</span><span class="mt">'+(c.kind ? c.kind+' · ' : '')+kind+when+'</span></div>';
   }
 
   // wide screens: deal the cards into two columns (1st left, 2nd right, ...) and vary the
