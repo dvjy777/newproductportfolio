@@ -135,7 +135,6 @@ html.ed .ed-bar{ display:none; }
   html.ed .side-nav:not(.sliding) a.on{ background:var(--bg); color:var(--text); }
   html.ed .hero-row{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto; gap:0 var(--g); }
   html.ed .hero-text{ grid-area:1 / 1 / 2 / 4; min-height:clamp(150px,13vw,210px); }
-  html.ed .hero-photo{ grid-area:1 / 4; justify-self:end; align-self:start; width:120px; height:120px; }
   html.ed .ed-welcome{ position:relative; z-index:1; }
   html.ed .hero-bricks:not(.zoomed){ width:min(860px,64vw); margin:-50px auto 24px; }
   html.ed .timeline-row{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 var(--g); }
