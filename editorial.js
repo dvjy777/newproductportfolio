@@ -1,11 +1,11 @@
 // EDITORIAL LOOK: loaded only when the editorial look is on
 (function(){
   var name = document.querySelector('.brand .name'); if(name){ name.textContent = 'David Jinho Yang'; new MutationObserver(function(){ if(name.textContent === 'DAVID JINHO YANG') name.textContent = 'David Jinho Yang'; }).observe(name, { childList:true, characterData:true, subtree:true }); }
-  // facts already on the page, set in four columns under the headline
-  var row = document.querySelector('.hero-row'), bricks = document.getElementById('heroBricks');
-  if(row){ var f = document.createElement('div'); f.className = 'ed-facts';
-    f.innerHTML = '<div><b>Role</b><span>Product designer</span><span>Prototyper</span></div><div><b>Based in</b><span>New York</span></div><div><b>Now</b><span>M.S. Candidate, NYU IDM</span><span>Design Lead, Chance AI x AStudio</span></div><div><b>Tools</b><span>Figma</span><span>Claude Code</span><span>Python, HTML, CSS</span><span>Blender, Maya</span></div>';
-    row.insertBefore(f, bricks); }
+  // who I am right now: one grouped list between the work and the house
+  var work = document.getElementById('work');
+  if(work){ var f = document.createElement('section'); f.className = 'section ed-now'; f.setAttribute('aria-label', 'Right now');
+    f.innerHTML = '<div class="section-head"><h2 class="serif">Right now</h2></div><dl>' + [['Based in','New York'],['Studying','M.S. Candidate, NYU IDM'],['Leading','Design at Chance AI x AStudio'],['Using','Figma, Claude Code, Python, HTML, CSS, Blender, Maya']].map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
+    work.after(f); }
   // in a case study the facts come before the big image, and the section list waits until you are past it
   var cv = document.getElementById('case-view'), root = document.documentElement;
   function order(){ var h = cv.querySelector(':scope > .case-hero'), i = cv.querySelector(':scope > .case-intro'); if(h && i && (h.compareDocumentPosition(i) & 4)) cv.insertBefore(i, h); past(); }
@@ -75,7 +75,7 @@
   box.innerHTML = '<p class="ed-full"></p><button type="button" aria-label="Play the welcome again"></button>';
   // the work comes right after the intro, so the house, its welcome and the music bar get their own section after it
   var full = box.firstChild, btn = box.lastChild, home = document.createElement('section'), bar = document.querySelector('.lb-wrap');
-  home.className = 'section ed-home'; home.setAttribute('aria-label', 'My house'); document.getElementById('work').after(home);
+  home.className = 'section ed-home'; home.setAttribute('aria-label', 'My house'); (document.querySelector('.ed-now') || document.getElementById('work')).after(home);
   home.appendChild(box); home.appendChild(bricks); if(bar) home.appendChild(bar);
   if(step){   // phones: a picture of the house is the way in, with the button under it
     var pic = document.createElement('img'); pic.className = 'ed-house'; pic.src = 'images/house/house.webp'; pic.width = 900; pic.height = 708; pic.alt = ''; pic.loading = 'lazy';
