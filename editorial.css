@@ -205,3 +205,14 @@ html.ed .ed-bar{ display:none; }
 @keyframes f3In{ from{ background-position-x:0; } to{ background-position-x:100%; } }
 @keyframes f3Turn{ from{ background-position-x:0; } to{ background-position-x:100%; } }
 @media(prefers-reduced-motion:reduce){ .hero h1 .f3 i, .hero h1 .nb:hover .f3 i{ animation:none; } }
+/* drawn by hand: a tangle behind "complex systems", then one clean ring around "simple" */
+.hero h1{ isolation:isolate; }   /* keeps the drawing behind all of the headline, not just its own words */
+.hero h1 .mk{ position:relative; display:inline-block; white-space:nowrap; }
+.hero h1 .mk-ring{ margin-right:.05em; }
+.hero h1 .mk > svg{ position:absolute; z-index:-1; left:50%; top:54%; transform:translate(-50%,-50%); height:auto; overflow:visible; pointer-events:none; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.hero h1 .mk-tangle > svg{ width:104%; stroke:color-mix(in srgb, var(--text) 22%, var(--bg)); stroke-width:3.5; }
+.hero h1 .mk-ring > svg{ width:114%; stroke:#e11d35; stroke-width:6; }
+.hero h1 .mk path{ stroke-dasharray:1 2; animation:mkDraw 1.5s cubic-bezier(.45,.05,.55,.95) .5s both; }
+.hero h1 .mk-ring path{ animation-duration:.7s; animation-delay:2s; }
+@keyframes mkDraw{ from{ stroke-dashoffset:1.02; } to{ stroke-dashoffset:0; } }
+@media(prefers-reduced-motion:reduce){ .hero h1 .mk path{ animation:none; } }
