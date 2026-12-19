@@ -24,9 +24,13 @@ html.ed .hero, html.ed .hero h1.split .w{ animation:none; }   /* the first thing
 html.ed .section{ padding:clamp(90px,11vw,170px) 0 0; border:0; }
 html.ed .section-head{ margin-bottom:44px; }
 html.ed .section-head h2{ font-size:var(--big); line-height:.92; letter-spacing:-.03em; font-weight:600; }
-html.ed .live-bar{ border-radius:0; box-shadow:none; text-transform:none; letter-spacing:-.01em; font-size:14px; }
+html.ed .live-bar{ border-radius:999px; padding:0 24px; box-shadow:none; text-transform:none; letter-spacing:-.01em; font-size:14px; }
 html.ed .lb-aura{ display:none; }
 html.ed .lb-wrap{ margin-top:var(--g); }
+/* the music bar is a pill, so what sits inside follows the round ends */
+html.ed .live-bar .lb-prog{ left:28px; right:28px; }
+html.ed .live-bar .lb-deck{ padding:0 12px; }
+html.ed .live-bar .lb-cov{ border-radius:50%; }
 
 /* right now: who I am, between the work and the house */
 html.ed .ed-now dl{ margin:0; display:grid; gap:14px; font-size:24px; line-height:1.12; letter-spacing:-.015em; }
