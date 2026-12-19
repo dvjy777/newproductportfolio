@@ -5981,7 +5981,7 @@ function init(){
   THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/(getPointLightInfo|getSpotLightInfo)([\s\S]*?)(RE_Direct\( directLight,[^;]*;)/g, '$1$2if ( directLight.visible ) { $3 }');
   const small = !wideMq.matches, W = box.clientWidth || 300, H = Math.round(W * .84);
   const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2)); renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.22;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -5996,7 +5996,7 @@ function init(){
 
   scene.add(new THREE.HemisphereLight(0xfff0dc, 0x3b2a20, .55));
   const sun = new THREE.DirectionalLight(0xffcf98, 1.1); sun.position.set(19, 40, 17); sun.target.position.set(-6, 0, -3);
-  sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left:-48, right:48, top:48, bottom:-48, near:1, far:170 }); sun.shadow.bias = -.001; sun.shadow.normalBias = .04;
   scene.add(sun, sun.target);
   const fill = new THREE.DirectionalLight(0xffe2c4, .25); fill.position.set(-10, 10, 18); scene.add(fill);
@@ -7665,17 +7665,20 @@ function init(){
     });
   });
   lightUp();
-  // shadows are only redrawn while something is moving; sharpness steps down if a full-screen frame takes too long
+  // shadows are only redrawn while something is moving; sharpness only eases off while the view is moving on a struggling machine, and comes straight back when it rests
   renderer.shadowMap.autoUpdate = false;
   let slow = 0, prev = 0, shadowView = '';
-  const dprMax = Math.min(devicePixelRatio, small ? 1.5 : 2); let dpr = dprMax;
+  const dprMax = Math.min(devicePixelRatio, 2); let dpr = dprMax, moveDpr = dprMax, restDpr = dprMax, movedAt = 0; const seenP = new THREE.Vector3(), seenQ = new THREE.Quaternion();
   function pace(now){
     const building = now - t0 < 1000 + pieces.length * 110;
     renderer.shadowMap.needsUpdate = building || busy(now) || now - trickT0 < 1500 || now - turnT0 < 1200 || (now - waveT0 > 0 && now - waveT0 < 2700) || shadowView !== view; shadowView = view;
     const dt = now - prev; prev = now; if(building || dt > 400) return;
-    slow = slow * .92 + dt * .08;
-    if(view !== 'room' && slow > 30 && dpr > 1){ dpr = Math.max(1, dpr - .25); slow = 18; renderer.setPixelRatio(dpr); }
-    else if(view === 'room' && dpr !== dprMax){ dpr = dprMax; slow = 0; renderer.setPixelRatio(dpr); }
+    if(seenP.distanceToSquared(camera.position) > 1e-5 || 1 - Math.abs(seenQ.dot(camera.quaternion)) > 1e-7){ movedAt = now; seenP.copy(camera.position); seenQ.copy(camera.quaternion); }
+    const moving = now - movedAt < 220; slow = slow * .94 + Math.min(dt, 90) * .06;                  // one hiccup can't blur the house
+    if(view === 'room') moveDpr = restDpr = dprMax;
+    else if(moving && slow > 38 && moveDpr > 1.25){ moveDpr = Math.max(Math.min(1.25, dprMax), moveDpr - .25); slow = 20; }
+    else if(!moving && slow > 70 && restDpr > 1.5){ restDpr = Math.max(Math.min(1.5, dprMax), restDpr - .25); slow = 20; }
+    const want = moving && view !== 'room' ? Math.min(moveDpr, restDpr) : restDpr; if(want !== dpr){ dpr = want; slow = 20; renderer.setPixelRatio(dpr); }
   }
   window.hbHouse = () => { if(view !== 'room') return; if(small) t0 = -1e9; openWall(explore); };
   let on = true, last = 0;
