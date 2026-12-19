@@ -10,33 +10,43 @@
 <style>
   /* The case study hero: the prototype in the middle, every action as a tile on either side */
   *{ box-sizing:border-box; }
-  html, body{ margin:0; height:100%; overflow:hidden; background:#1A1915; color:#F4F1EA; font:14px/1.4 Inter, -apple-system, sans-serif; }
+  html, body{ margin:0; height:100%; overflow:hidden; background:#F4F1EA; color:#1F1E1D; font:14px/1.4 Inter, -apple-system, sans-serif; }
   .cq{ height:100vh; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:40px; align-items:center; padding:14px 24px; }
-  .cq-side{ display:flex; flex-direction:column; gap:14px; width:100%; max-width:440px; }
+  .cq-side{ display:flex; flex-direction:column; gap:20px; width:100%; max-width:360px; }
   .cq-left{ justify-self:end; }
   .cq-right{ justify-self:start; }
   .cq-brand{ display:flex; align-items:center; gap:10px; }
   .cq-brand svg{ width:30px; height:30px; flex:0 0 auto; }
   .cq-brand b{ display:block; font-size:15px; font-weight:600; }
-  .cq-brand span{ display:block; font-size:12px; color:#A8A396; }
-  .cq-intro{ margin:0; font-size:12px; line-height:1.45; color:#C9C4B8; }
-  .cq-group h4{ margin:0 0 6px; font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#A8A396; }
-  .cq-group ol{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
-  .tile{
-    width:100%; aspect-ratio:1; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:4px; padding:8px;
-    font:inherit; font-size:11.5px; line-height:1.2; text-align:left; color:#F4F1EA; cursor:pointer;
-    border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); transition:background .2s ease, border-color .2s ease;
-  }
-  .tile:hover{ background:rgba(255,255,255,.12); }
-  .tile .n{ font-size:10.5px; opacity:.7; }
-  .tile[aria-pressed="true"]{ background:#D97757; border-color:#D97757; color:#fff; }
-  .tile:focus-visible{ outline:2px solid #D97757; outline-offset:2px; }
-  .tile.try{ background:rgba(217,119,87,.16); border-color:rgba(217,119,87,.5); }
-  .cq-note{ margin:0; font-size:11.5px; line-height:1.45; color:#A8A396; }
-  .cq-phone{ height:calc(100vh - 28px); aspect-ratio:393/852; border-radius:min(5.4vh, 46px); overflow:hidden; background:#1F1E1D;
-    box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); transition:box-shadow .3s ease; }
-  .cq-phone.live{ box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 0 3px #D97757; }
-  .cq-phone iframe{ display:block; width:100%; height:100%; border:0; }
+  .cq-brand span{ display:block; font-size:12px; color:#6B675D; }
+  .cq-intro{ margin:0; font-size:14px; line-height:1.45; color:#4A473F; }
+  .cq-group h4{ margin:0 0 6px; font-size:14px; font-weight:600; color:#1F1E1D; }
+  .cq-group ol{ list-style:none; margin:0 0 0 -10px; padding:0; display:grid; gap:2px; }
+  /* one row per demo: a play mark, what happens, and the gesture that does it */
+  .tile{ width:100%; display:flex; align-items:center; gap:10px; min-height:34px; padding:6px 12px 6px 10px; font:inherit; font-size:14px; line-height:1.2; text-align:left;
+    color:#1F1E1D; cursor:pointer; border:0; border-radius:10px; background:none; transition:background .2s ease, color .2s ease; }
+  .tile i{ flex:0 0 auto; width:10px; height:12px; background:#B4532F; clip-path:polygon(0 0, 100% 50%, 0 100%); }
+  .tile em{ margin-left:auto; font-style:normal; font-size:12.5px; color:#6B675D; white-space:nowrap; }
+  .tile:hover{ background:#E9E4D8; }
+  .tile[aria-pressed="true"]{ background:#B4532F; color:#fff; }
+  .tile[aria-pressed="true"] i{ background:linear-gradient(90deg, #fff 35%, transparent 0 65%, #fff 0); clip-path:none; }
+  .tile[aria-pressed="true"] em{ color:#fff; }
+  .tile:focus-visible, .try:focus-visible{ outline:2px solid #B4532F; outline-offset:2px; }
+  .try{ align-self:flex-start; padding:11px 18px; font:inherit; font-size:14px; font-weight:500; color:#1F1E1D; background:#E9E4D8; border:0; border-radius:99px; cursor:pointer; transition:background .2s ease, color .2s ease; }
+  .try:hover{ background:#DED8C9; }
+  .try[aria-pressed="true"]{ background:#1F1E1D; color:#fff; }
+  .cq-note{ margin:0; font-size:11.5px; line-height:1.45; color:#6B675D; }
+  /* a real phone: --u is one point of a 393 x 852 screen, so the frame scales with it.
+     Black glass edge, then a titanium band, the camera island on top and the side buttons */
+  .cq-phone{ --u:calc((100vh - 28px) / 886); position:relative; width:calc(var(--u) * 393); height:calc(var(--u) * 852); margin:calc(var(--u) * 17) calc(var(--u) * 21);
+    border-radius:calc(var(--u) * 55); background:#1F1E1D;
+    box-shadow:0 0 0 calc(var(--u) * 11) #070707, 0 0 0 calc(var(--u) * 12.5) #3B3935, 0 0 0 calc(var(--u) * 16) #A39E95, 0 0 0 calc(var(--u) * 17) #75716A; }
+  .cq-phone::before{ content:''; position:absolute; z-index:-1; left:calc(var(--u) * -20); right:calc(var(--u) * -20); top:calc(var(--u) * 150); height:calc(var(--u) * 214);
+    background:linear-gradient(#75716A 0 16%, transparent 0 29%, #75716A 0 60%, transparent 0 69%, #75716A 0) left / calc(var(--u) * 6) 100% no-repeat,
+      linear-gradient(transparent 0 32%, #75716A 0 82%, transparent 0) right / calc(var(--u) * 6) 100% no-repeat; }
+  .cq-phone::after{ content:''; position:absolute; left:50%; top:calc(var(--u) * 11); width:calc(var(--u) * 122); height:calc(var(--u) * 35); transform:translateX(-50%); border-radius:99px; background:#000; pointer-events:none; }
+  .cq{ position:relative; z-index:0; }
+  .cq-phone iframe{ display:block; width:100%; height:100%; border:0; border-radius:calc(var(--u) * 55); }
   /* narrow screens: the phone fills the hero, every tile in one scrolling row above it */
   @media (max-width:860px){
     .cq{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:12px; padding:12px 0 12px; align-items:stretch; }
@@ -46,9 +56,14 @@
     .cq-strip::-webkit-scrollbar{ display:none; }
     .cq-group{ flex:0 0 auto; }
     .cq-group ol{ display:flex; }
-    .tile{ width:74px; }
-    .cq-phone{ grid-row:2; justify-self:center; height:100%; max-height:calc(100vh - 120px); }
+    .cq-group ol{ margin:0; gap:6px; }
+    .cq-group h4{ margin-bottom:8px; }
+    .tile{ width:auto; min-height:40px; padding:8px 14px; background:#fff; white-space:nowrap; }
+    .tile em{ display:none; }
+    .try{ align-self:flex-end; flex:0 0 auto; min-height:40px; padding:8px 16px; }
+    .cq-phone{ --u:calc((100vh - 112px) / 886); grid-row:2; justify-self:center; align-self:center; }
   }
+  @media (min-width:861px) and (max-width:1120px){ .tile em{ display:none; } .cq{ gap:24px; } }
   @media (min-width:861px){
     .cq-strip{ display:contents; }
     .cq-left{ grid-column:1; grid-row:1; }
@@ -62,51 +77,48 @@
   <div class="cq-strip">
     <aside class="cq-side cq-left" aria-label="Prototype guide">
       <div class="cq-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#D97757" stroke-width="8.5" stroke-linecap="round" id="spark"></g></svg><div><b>Side Quests</b><span>Interactive prototype</span></div></div>
-      <p class="cq-intro">Use the phone yourself, or pick any action below to watch it on a loop. Try holding an answer, tapping a few words, then swiping the tray up.</p>
-      <nav class="cq-group" aria-label="Select">
-        <h4>01 · Select</h4>
+      <p class="cq-intro">Use the phone yourself, or press any line to watch it happen.</p>
+      <button class="try" data-live aria-pressed="true">Try it yourself</button>
+      <nav class="cq-group" aria-label="Block highlighting">
+        <h4>Block highlighting</h4>
         <ol>
-          <li><button class="tile" data-demo="1"><span class="n">1</span>Hold to select</button></li>
-          <li><button class="tile" data-demo="12"><span class="n">2</span>Select all</button></li>
-          <li><button class="tile" data-demo="13"><span class="n">3</span>Select phrases</button></li>
-          <li><button class="tile" data-demo="2"><span class="n">4</span>Save in a color</button></li>
-          <li><button class="tile" data-demo="4"><span class="n">5</span>Add to prompt</button></li>
-        </ol>
-      </nav>
-      <nav class="cq-group" aria-label="Explore">
-        <h4>02 · Explore</h4>
-        <ol>
-          <li><button class="tile" data-demo="3"><span class="n">1</span>Swipe up</button></li>
-          <li><button class="tile" data-demo="5"><span class="n">2</span>Merge</button></li>
-          <li><button class="tile" data-demo="6"><span class="n">3</span>Keep as a branch</button></li>
-          <li><button class="tile" data-demo="7"><span class="n">4</span>New chat</button></li>
-          <li><button class="tile" data-demo="8"><span class="n">5</span>Dissolve</button></li>
+          <li><button class="tile" data-demo="1" aria-pressed="false"><i aria-hidden="true"></i>Split an answer into blocks<em>Hold</em></button></li>
+          <li><button class="tile" data-demo="12" aria-pressed="false"><i aria-hidden="true"></i>Select the whole answer<em>Tap Select all</em></button></li>
+          <li><button class="tile" data-demo="13" aria-pressed="false"><i aria-hidden="true"></i>Pick a few phrases<em>Tap each one</em></button></li>
+          <li><button class="tile" data-demo="2" aria-pressed="false"><i aria-hidden="true"></i>Save a phrase in a color<em>Tap a color</em></button></li>
+          <li><button class="tile" data-demo="4" aria-pressed="false"><i aria-hidden="true"></i>Quote it in your message<em>Swipe down</em></button></li>
         </ol>
       </nav>
     </aside>
     <aside class="cq-side cq-right" aria-label="More actions">
-      <nav class="cq-group" aria-label="Your turn">
-        <h4>Your turn</h4>
-        <ol><li><button class="tile try" data-live aria-pressed="true"><span class="n">↺</span>Try it yourself</button></li></ol>
-      </nav>
-      <nav class="cq-group" aria-label="Return">
-        <h4>03 · Return</h4>
+      <nav class="cq-group" aria-label="Mini chat">
+        <h4>Mini chat</h4>
         <ol>
-          <li><button class="tile" data-demo="9"><span class="n">1</span>Branches</button></li>
-          <li><button class="tile" data-demo="10"><span class="n">2</span>Inside a branch</button></li>
+          <li><button class="tile" data-demo="3" aria-pressed="false"><i aria-hidden="true"></i>Open a side chat<em>Swipe up</em></button></li>
+          <li><button class="tile" data-demo="5" aria-pressed="false"><i aria-hidden="true"></i>Add it to the main chat<em>Merge</em></button></li>
+          <li><button class="tile" data-demo="6" aria-pressed="false"><i aria-hidden="true"></i>Save it for later<em>Make a branch</em></button></li>
+          <li><button class="tile" data-demo="7" aria-pressed="false"><i aria-hidden="true"></i>Make it its own chat<em>New chat</em></button></li>
+          <li><button class="tile" data-demo="8" aria-pressed="false"><i aria-hidden="true"></i>Let it go<em>Dissolve</em></button></li>
         </ol>
       </nav>
-      <nav class="cq-group" aria-label="Re-find">
-        <h4>04 · Re-find</h4>
+      <nav class="cq-group" aria-label="Branches">
+        <h4>Branches</h4>
         <ol>
-          <li><button class="tile" data-demo="11"><span class="n">1</span>Collapse</button></li>
-          <li><button class="tile" data-demo="0"><span class="n">2</span>Jump back</button></li>
+          <li><button class="tile" data-demo="9" aria-pressed="false"><i aria-hidden="true"></i>See your branches<em>Swipe left</em></button></li>
+          <li><button class="tile" data-demo="10" aria-pressed="false"><i aria-hidden="true"></i>Keep talking in a branch<em>Tap Open</em></button></li>
+        </ol>
+      </nav>
+      <nav class="cq-group" aria-label="Collapse">
+        <h4>Collapse</h4>
+        <ol>
+          <li><button class="tile" data-demo="11" aria-pressed="false"><i aria-hidden="true"></i>Fold a long chat into cards<em>Tap Collapse</em></button></li>
+          <li><button class="tile" data-demo="0" aria-pressed="false"><i aria-hidden="true"></i>Jump to a question<em>Tap a card</em></button></li>
         </ol>
       </nav>
       <p class="cq-note">Demo content is scripted: a Kyoto trip conversation. Personal concept, not affiliated with Anthropic.</p>
     </aside>
   </div>
-  <div class="cq-phone live" id="phone"><iframe id="proto" src="index.html?embed=1&amp;live=1&amp;slow=1.4" title="Side Quests prototype"></iframe></div>
+  <div class="cq-phone" id="phone"><iframe id="proto" src="index.html?embed=1&amp;live=1&amp;slow=1.4" title="Side Quests prototype"></iframe></div>
 </div>
 <script>
 // the spark, drawn the same way as on the portfolio
@@ -119,13 +131,13 @@
   g.innerHTML = html;
 })();
 
-var frame = document.getElementById('proto'), phone = document.getElementById('phone'), tiles = document.querySelectorAll('.tile');
+var frame = document.getElementById('proto'), tiles = document.querySelectorAll('.tile, .try');
 function mark(btn){ tiles.forEach(function(t){ t.setAttribute('aria-pressed', t === btn ? 'true' : 'false'); }); }
 tiles.forEach(function(t){
   t.addEventListener('click', function(){
-    var live = t.hasAttribute('data-live');
-    mark(t);
-    phone.classList.toggle('live', live);
+    // pressing the line that's playing stops it and hands the phone back
+    var live = t.hasAttribute('data-live') || t.getAttribute('aria-pressed') === 'true';
+    mark(live ? document.querySelector('.try') : t);
     frame.contentWindow.postMessage(live ? { live:true } : { demo:+t.dataset.demo, loop:true }, location.origin);
   });
 });

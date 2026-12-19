@@ -1467,6 +1467,10 @@
   .gl-shot{ flex:0 0 auto; width:64px; border-radius:12px; box-shadow:0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent); }
   .gl-arrow{ display:none; color:var(--gl-accent, var(--accent)); font-size:22px; line-height:1; padding-top:20px; }
   @media(min-width:760px){ .gl-arrow{ display:block; } }
+  .gl-feats{ list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+  .gl-feats button{ display:block; padding:0; border:0; background:none; font:inherit; font-size:15px; color:var(--text); text-align:left; cursor:pointer; }
+  .gl-feats button:hover{ color:var(--gl-accent, var(--accent)); }
+  .gl-feats span{ display:block; margin-top:2px; font-size:13.5px; line-height:1.45; color:var(--text-muted); }
   .gl-role{ margin:20px 0 0; font-size:13.5px; line-height:1.55; color:var(--text-muted); }
   .gl-role .label{ display:inline; margin-right:10px; }
   .glance-grid{ display:grid; gap:18px 30px; }
@@ -1876,7 +1880,7 @@
   .case-soon{ color:var(--text-muted); font-style:italic; }
 
   /* a live prototype as the case hero */
-  .case-hero.embed-hero{ height:max(560px, calc(100vh - 140px)); aspect-ratio:auto; padding:0; background:#f3f3f7; }
+  .case-hero.embed-hero{ height:max(560px, calc(100vh - 140px)); aspect-ratio:auto; padding:0; background:#F4F1EA; }
   .case-hero.embed-hero iframe{ width:100%; height:100%; border:0; display:block; }
   .embed-note{ margin:10px 0 0; font-size:13px; color:var(--text-muted); text-align:center; }
   /* bigger screens in the light flows, scrolling sideways when they don't fit */
@@ -2232,7 +2236,7 @@
   .flowmap.plain .flow-node img{ border:0; background:#fff; box-shadow:0 8px 22px rgba(20,33,61,.12), 0 0 0 1px rgba(20,33,61,.06); }
   .flowmap.plain .flow-node.hub img{ box-shadow:0 0 0 2px var(--nav-accent, var(--accent)), 0 10px 26px color-mix(in srgb, var(--nav-accent, var(--accent)) 18%, transparent); }
   .flowmap.plain .flow-full{ border:0; padding:0; color:var(--nav-accent, var(--accent)); text-decoration:underline; text-underline-offset:4px; }
-  /* light flows never scroll sideways: screens shrink to fit the row, and on phones the steps stack */
+  /* light flows shrink their screens to fit the row; on phones you swipe through them */
   .flowmap.plain .flow-panel > .flow-stage{ container-type:inline-size; }
   .flowmap.plain .flow-row{ --aw:14px; --g:clamp(3px, 1.2cqw, 14px); --w:min(156px, calc((100cqw - (var(--n) - 1) * (var(--aw) + 2 * var(--g))) / var(--n)));
     overflow:visible; gap:var(--g); justify-content:center; padding-bottom:0; }
@@ -2243,16 +2247,15 @@
   .flowmap.plain .flow-arrow{ flex:0 0 var(--aw); width:var(--aw); text-align:center; align-self:flex-start; margin-top:calc(var(--w) * 844 / 390 / 2 - 10px); }
   @media(max-width:640px){
     .flowmap.plain .flow-stage-label{ text-align:left; }
-    .flowmap.plain .flow-row{ flex-direction:column; align-items:stretch; gap:0; }
-    .flowmap.plain .flow-node{ flex:none; width:auto; display:grid; grid-template-columns:60px 1fr; column-gap:14px; align-items:center; text-align:left; }
-    .flowmap.plain .flow-node img{ width:60px; grid-row:span 2; border-radius:9px; margin:0; }
-    .flowmap.plain .flow-title{ margin:0; font-size:14px; align-self:end; }
-    .flowmap.plain .flow-node:not(:has(.flow-tag)) .flow-title{ grid-row:span 2; align-self:center; }
-    .flowmap.plain .flow-tag{ margin:2px 0 0; font-size:11px; align-self:start; justify-self:start; }
-    .flowmap.plain .flow-arrow{ flex:none; width:60px; margin:2px 0; transform:none; font-size:0; height:18px; position:relative; }
-    .flowmap.plain .flow-arrow::before{ content:''; position:absolute; left:50%; top:0; bottom:0; border-left:1.5px dashed #c3c9d3; }
+    /* phones: swipe through the screens one by one, big enough to read, with the next one peeking in */
+    .flowmap.plain .flow-row{ overflow-x:auto; overflow-y:hidden; justify-content:flex-start; gap:14px; margin:0 -20px; padding:4px 20px 26px; scroll-padding:0 20px; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .flowmap.plain .flow-row::-webkit-scrollbar{ display:none; }
+    .flowmap.plain .flow-node{ flex:0 0 min(66vw, 280px); width:min(66vw, 280px); scroll-snap-align:start; text-align:left; }
+    .flowmap.plain .flow-node img{ width:100%; border-radius:22px; margin:0; }
+    .flowmap.plain .flow-title{ margin:14px 0 0; font-size:17px; }
+    .flowmap.plain .flow-tag{ margin:3px 0 0; font-size:13px; }
+    .flowmap.plain .flow-arrow{ display:none; }
     .flowmap.plain .flow-loops{ justify-content:flex-start; }
-    .flowmap.plain .flow-stage.scrolls .flow-stage-label::after{ content:none; }
   }
   /* a row of sketch screens, two per row on phones */
   .demo-row{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:22px 14px; padding:clamp(20px,4vw,36px) clamp(14px,3vw,30px); border:1px solid var(--border); background:#F7F4EE; }
@@ -2264,6 +2267,17 @@
   .phone-module{ text-align:center; }
   .pm-stage{ display:flex; justify-content:center; padding:clamp(24px,5vw,44px) 16px; border-radius:26px; background:#F4F1EA; }
   .pm-stage .proto-screen{ width:min(280px, 72vw); }
+  /* Claude's prototype sits in a real phone: --u is one point of its 393 x 852 screen.
+     Black glass edge, a titanium band, the camera island and the side buttons, all scaling together */
+  .phone-module:not(.live) .proto-screen{ --u:calc(min(264px, 66vw) / 393); width:min(264px, 66vw); margin:12px 0; }
+  .thumb .card-duo .proto-screen.card-demo{ --u:calc(66cqh / 852); height:66cqh; margin:0 1.6cqh 1.3cqh; }
+  .phone-module:not(.live) .proto-screen, .thumb .card-duo .proto-screen.card-demo{ position:relative; z-index:0; overflow:visible; border-radius:calc(var(--u) * 55);
+    box-shadow:0 0 0 calc(var(--u) * 11) #070707, 0 0 0 calc(var(--u) * 12.5) #3B3935, 0 0 0 calc(var(--u) * 16) #A39E95, 0 0 0 calc(var(--u) * 17) #75716A; }
+  :is(.phone-module:not(.live) .proto-screen, .card-duo .card-demo) iframe{ border-radius:calc(var(--u) * 55); }
+  :is(.phone-module:not(.live) .proto-screen, .card-duo .card-demo)::before{ content:''; position:absolute; z-index:-1; left:calc(var(--u) * -20); right:calc(var(--u) * -20); top:calc(var(--u) * 150); height:calc(var(--u) * 214);
+    background:linear-gradient(#75716A 0 16%, transparent 0 29%, #75716A 0 60%, transparent 0 69%, #75716A 0) left / calc(var(--u) * 6) 100% no-repeat,
+      linear-gradient(transparent 0 32%, #75716A 0 82%, transparent 0) right / calc(var(--u) * 6) 100% no-repeat; }
+  :is(.phone-module:not(.live) .proto-screen, .card-duo .card-demo)::after{ content:''; position:absolute; left:50%; top:calc(var(--u) * 11); width:calc(var(--u) * 122); height:calc(var(--u) * 35); transform:translateX(-50%); border-radius:99px; background:#000; pointer-events:none; }
   .pm-options{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:18px; }
   .pm-opt{
     font:inherit; font-size:14px; font-weight:500; padding:9px 16px; border-radius:999px; border:0; cursor:pointer;
@@ -2321,7 +2335,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=13"><script defer src="editorial.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=14"><script defer src="editorial.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -2502,7 +2516,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         {label:'Try the prototype &#8599;', url:'claude-prototype/'},
         {label:'Watch the motion demo &#8599;', url:'claude-prototype/?mode=present'}
       ],
-      heroEmbed:{src:'claude-prototype/hero.html', title:'Side Quests interactive prototype'},
+      heroEmbed:{src:'claude-prototype/hero.html?v=3', title:'Side Quests interactive prototype'},
       hmwTint:{ bg:'linear-gradient(120deg, #FBEBE3 0%, #F8F4EE 60%, #F6E2D7 100%)', ink:'#C15F3C' },
       overviewArt:'<div class="ov-art" role="img" aria-label="How Side Quests work: select a phrase in the main chat, ask about it in a side chat, then merge it, keep it as a branch, open it as a new chat, or dissolve it. The main chat never moves.">' +
         '<div class="ov-col ov-main"><div class="ov-step"><i>1</i>Select a phrase</div><div class="ov-card"><span class="ov-who">Main chat</span>' +
@@ -2516,9 +2530,13 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       glanceTint:{ accent:'#B4532F', line:'rgba(217,119,87,.28)', bg:'linear-gradient(120deg, rgba(217,119,87,.10), rgba(244,241,234,.6))' },
       glance:{
         problem:'A side question in Claude either buries the main thread or starts a new chat that forgets the context. Chats pile up, and going back is so hard that people start over.',
-        role:'Product designer: interviews, competitive analysis, mobile and desktop screens in Figma, and an interactive prototype in code.',
         decision:'How do we elevate the standard chat interface of LLMs through better history management and more contextual deep research?',
-        outcome:'A clickable desktop prototype and an interactive mobile prototype with a timed test mode. Usability testing is next.'
+        features:[
+          {t:'Block highlighting', d:'Hold an answer and tap the phrases you want', to:'feat-01'},
+          {t:'Mini chat', d:'Swipe up to ask about them on the side', to:'feat-02'},
+          {t:'Branches and saved highlights', d:'Swipe left for everything you set aside', to:'feat-03'},
+          {t:'Collapse and expand', d:'Fold a long chat into one card per question', to:'feat-04'}
+        ]
       },
       overview:'Claude already branches: editing a message quietly creates a new version behind small ‹ 1/2 › arrows, but almost nobody knows it\'s there. Side Quests make it visible. Select any words in an answer, ask about them on the side, and decide afterwards what to keep. The main conversation never moves.',
       statements:[
@@ -2534,7 +2552,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
             {q:'a structured place to read and write context', src:'r/ClaudeAI · 194 points · Claude + Obsidian'},
             {t:'Auto titles don\'t match what\'s inside, so people scroll or redo past work.', src:'OpenAI Community · Searching old conversations'}
           ], voicesCaption:'From Reddit and forum threads in my research. Quotation marks show exact words; the rest is paraphrased.'},
-        {label:'How might we', band:true, quote:'How might we let people explore a side question from the exact phrase that raised it, without leaving the conversation, and decide afterwards what to keep?', note:'One rule guided everything: build on the Claude people already know, instead of changing the layout they rely on.'}
+        {label:'How might we', band:true, afterResearch:true, quote:'How might we let people explore a side question from the exact phrase that raised it, without leaving the conversation, and decide afterwards what to keep?', note:'One rule guided everything: build on the Claude people already know, instead of changing the layout they rely on.'}
       ],
       research:[
         '<strong>Branching exists, but it\'s buried.</strong> People have even built Chrome extensions just to see the branch tree Claude already stores.',
@@ -4100,7 +4118,9 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       return '<section class="glance" aria-label="At a glance"'+style+'><div class="glance-head label">At a glance · Key decision</div>' +
         (g.decision ? '<p class="gl-decision">'+g.decision+'</p>' : '') +
         '<div class="gl-strip'+(g.before || g.after ? ' with-shots' : '')+'">' + step('Problem', g.problem, g.before) +
-          (g.problem && g.outcome ? '<span class="gl-arrow" aria-hidden="true">→</span>' : '') + step('Outcome', g.outcome, g.after) + '</div>' +
+          (g.problem && g.outcome ? '<span class="gl-arrow" aria-hidden="true">→</span>' : '') + step('Outcome', g.outcome, g.after) +
+          (g.features ? '<div class="gl-step"><div><div class="label">Features I designed</div><ul class="gl-feats">' + g.features.map(function(f){
+            return '<li><button type="button" data-jump="'+f.to+'">'+f.t+'</button><span>'+f.d+'</span></li>'; }).join('') + '</ul></div></div>' : '') + '</div>' +
         (g.role ? '<p class="gl-role"><span class="label">My role</span>'+g.role+'</p>' : '') +
         (stats ? '<div class="glance-stats">'+stats+'</div>' : '') + '</section>';
     }
@@ -4183,6 +4203,17 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
           '<span class="lc-label">'+l.label.replace(/\s*&#8599;\s*$/, '')+'</span></a>';
       }).join('') + '</div>') : '';
 
+    // most statements open the case; one marked afterResearch follows what the research found
+    function statementsHtml(after){
+      return (p.statements || []).filter(function(s){ return !!s.afterResearch === after; }).map(function(s){
+        // problem statement and How might we as bands, the same as Chance AI's, tinted with this project's colors
+        if(s.band) return '<div class="case-block statement"'+(p.hmwTint ? ' style="--hmw-bg:'+p.hmwTint.bg+'; --hmw-ink:'+p.hmwTint.ink+'"' : '')+'>' + entryHtml({hmw:s.quote, label:s.label, mark:s.mark}) +
+          (s.note ? '<p class="body-text">'+s.note+'</p>' : '') + (s.voices ? voicesHtml(s) : '') + '</div>';
+        return '<div class="case-block statement"><h4 class="label">'+s.label+'</h4><blockquote class="statement-quote"><span class="qm">“</span>'+s.quote+'<span class="qm">”</span></blockquote>' +
+          (s.note ? '<p class="body-text">'+s.note+'</p>' : '') + (s.voices ? voicesHtml(s) : '') + '</div>';
+      }).join('');
+    }
+
     caseView.innerHTML =
       '<button class="back-link" id="backBtn">&#8592; Back</button>'+
       '<h1 class="case-title">'+p.title+'</h1>'+
@@ -4204,14 +4235,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       (D >= 2 ? timelineHtml(p.timeline, p.glanceTint) : '') +
       (D < 2 ? '' : p.overviewArt ? '<div class="case-block"><div class="case-split case-pair ov-pair"><div class="pair-text"><h4 class="label">'+(p.overviewTitle || 'Overview')+'</h4><p class="body-text">'+p.overview+'</p></div><div class="pair-side">'+p.overviewArt+'</div></div></div>' :
       '<div class="case-block"><h4 class="label">'+(p.overviewTitle || 'Overview')+'</h4><p class="body-text">'+p.overview+'</p></div>')+
-      (p.statements || []).map(function(s){
-        // problem statement and How might we as bands, the same as Chance AI's, tinted with this project's colors
-        if(s.band) return '<div class="case-block statement"'+(p.hmwTint ? ' style="--hmw-bg:'+p.hmwTint.bg+'; --hmw-ink:'+p.hmwTint.ink+'"' : '')+'>' + entryHtml({hmw:s.quote, label:s.label, mark:s.mark}) +
-          (s.note ? '<p class="body-text">'+s.note+'</p>' : '') + (s.voices ? voicesHtml(s) : '') + '</div>';
-        return '<div class="case-block statement"><h4 class="label">'+s.label+'</h4><blockquote class="statement-quote"><span class="qm">“</span>'+s.quote+'<span class="qm">”</span></blockquote>' +
-          (s.note ? '<p class="body-text">'+s.note+'</p>' : '') + (s.voices ? voicesHtml(s) : '') + '</div>';
-      }).join('')+
-      researchHtml + outcomesHtml + journeyHtml + winsHtml + lessonsHtml + futureHtml +
+      statementsHtml(false) +
+      researchHtml + statementsHtml(true) + outcomesHtml + journeyHtml + winsHtml + lessonsHtml + futureHtml +
       (p.chapters || []).filter(function(c){ return D >= 3 || !!c.kicker || c.entries.some(keep); }).map(function(c){
         // numbered chapters open with a full-width divider: a big number, the title and one line on what changes
         if(c.kicker) return '<div class="case-block chapter"><div class="chapter-open"><div class="co-num" aria-hidden="true">'+c.kicker.replace(/[^0-9]/g, '').padStart(2, '0')+'</div><div class="co-text"><div class="chapter-kicker">'+c.kicker.replace('Ch.', 'Chapter ')+'</div><h4 class="label">'+c.title+'</h4>'+(c.summary ? '<p class="co-sum">'+c.summary+'</p>' : '')+'</div></div>' + entriesHtml(c.entries) + '</div>';
