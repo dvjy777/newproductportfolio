@@ -36,6 +36,7 @@ html.ed .ed-welcome button:not(.step-in){ display:flex; flex-wrap:wrap; align-it
 html.ed .ed-welcome button span{ display:inline-block; animation:edBrick .5s cubic-bezier(.3,.9,.35,1) both; animation-delay:calc(var(--k) * 85ms); }
 html.ed .ed-welcome button.out{ opacity:0; transition:opacity .3s ease; }
 @keyframes edBrick{ 0%{ transform:translateY(-1.1em); opacity:0; animation-timing-function:cubic-bezier(.5,0,.9,.6); } 55%{ transform:translateY(.05em); opacity:1; } 76%{ transform:translateY(-.045em); } 100%{ transform:none; opacity:1; } }
+html.ed .ed-house{ display:none; }
 html.ed .ed-full{ position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
 html.ed .ed-welcome.still .ed-full{ position:static; width:auto; height:auto; max-width:36em; margin:0 auto; clip-path:none; font-size:24px; line-height:1.15; letter-spacing:-.015em; }
 html.ed .ed-welcome.still button:not(.step-in){ display:none; }
@@ -146,13 +147,22 @@ body:has(.hero-bricks.zoomed) .side-nav{ visibility:hidden; }
   html.ed{ --m:20px; }
   html.ed header.site{ min-height:0; } html.ed .brand .name{ font-size:24px; }
   html.ed .ed-facts{ grid-template-columns:1fr 1fr; margin:56px 0 24px; width:100%; }
-  html.ed .hero-row{ flex-wrap:wrap; }
+  /* phones: the top of the page sits on the centre line, and the house itself is the door */
+  html.ed .side-nav{ justify-content:center; }
+  html.ed .hero-row{ flex-direction:column; align-items:center; gap:22px; text-align:center; }
+  html.ed .hero-text{ align-items:center; width:100%; }
   html.ed .ed-facts{ order:1; }
-  html.ed .ed-welcome{ text-align:left; margin:30px 0 0; }
-  html.ed .ed-welcome button:not(.step-in){ justify-content:flex-start; text-align:left; min-height:3.15em; margin:0; }
-  html.ed .ed-welcome .step-in{ margin-top:18px; }
+  html.ed .ed-welcome{ display:flex; flex-direction:column; align-items:center; margin:30px 0 0; }
+  html.ed .ed-welcome button:not(.step-in){ min-height:3.15em; align-content:center; }
+  html.ed .hero .work-hint{ display:none; }   /* a hover label: no use on touch, and it pushed the page 1px wide */
+  html.ed .ed-house{ display:block; width:min(100%,440px); height:auto; margin:22px 0 0; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .35s cubic-bezier(.3,.9,.35,1); }
+  html.ed .ed-house:active{ transform:scale(.975); }
+  html.ed .ed-welcome .step-in{ align-self:center; margin:20px 0 0; padding:13px 18px; border-radius:10px; background:var(--text); color:var(--bg); font:500 16px/1 var(--sans); letter-spacing:-.01em; }
   html.ed #case-view .case-links{ flex-wrap:wrap; }
   html.ed .timeline-row :is(.company,.role-desc){ margin-top:8px; }
 }
 /* the hold line and the centred links need this much room to sit side by side */
 @media(min-width:1024px) and (max-width:1279px){ html.ed body:has(.side-nav) .hold-hint{ display:none; } }
+/* from here up the live 3D house is on the page, so its picture steps aside */
+@media(min-width:960px){ html.ed .ed-house{ display:none; } }
+@media(max-width:350px){ html.ed .ed-welcome button:not(.step-in){ min-height:4.1em; } }

@@ -73,7 +73,11 @@
     'Taste never dies', 'I built this house to showcase my latest interests and projects', 'Feel free to look around'], BOARD = 'Feel free to look around and leave your pictures on the bulletin board';
   var box = document.createElement('div'); box.className = 'ed-welcome';
   box.innerHTML = '<p class="ed-full"></p><button type="button" aria-label="Play the welcome again"></button>';
-  var full = box.firstChild, btn = box.lastChild; row.insertBefore(box, bricks); if(step) box.appendChild(step);
+  var full = box.firstChild, btn = box.lastChild; row.insertBefore(box, bricks); 
+  if(step){   // phones: a picture of the house is the way in, with the button under it
+    var pic = document.createElement('img'); pic.className = 'ed-house'; pic.src = 'images/house/house.webp'; pic.width = 900; pic.height = 708; pic.alt = ''; pic.loading = 'lazy';
+    pic.addEventListener('click', function(){ step.click(); }); box.appendChild(pic); box.appendChild(step);
+  }
   function write(){ full.textContent = LINES.join('. ') + '.'; } write();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) box.classList.add('still');
   var n = -1, seen = false, t = 0, due = 0;
