@@ -17,7 +17,7 @@
 // The springs are worked out up front and played as transforms, which stay smooth while the 3D house is drawing.
 (function(){
   var nav = document.getElementById('sideNav'); if(!nav || !nav.animate || !('ResizeObserver' in window)) return;
-  var links = [].slice.call(nav.querySelectorAll('a')), still = matchMedia('(prefers-reduced-motion: reduce)');
+  var links = [].slice.call(nav.querySelectorAll('a[data-sec]')), still = matchMedia('(prefers-reduced-motion: reduce)');
   var a = document.createElement('span'); a.className = 'np-a'; a.setAttribute('aria-hidden', 'true');
   a.innerHTML = '<span class="np-b"><span class="np-c"></span></span>';
   var b = a.firstChild, c = b.firstChild;
@@ -73,7 +73,10 @@
     'Taste never dies', 'I built this house to showcase my latest interests and projects', 'Feel free to look around'], BOARD = 'Feel free to look around and leave your pictures on the bulletin board';
   var box = document.createElement('div'); box.className = 'ed-welcome';
   box.innerHTML = '<p class="ed-full"></p><button type="button" aria-label="Play the welcome again"></button>';
-  var full = box.firstChild, btn = box.lastChild; row.insertBefore(box, bricks); 
+  // the work comes right after the intro, so the house, its welcome and the music bar get their own section after it
+  var full = box.firstChild, btn = box.lastChild, home = document.createElement('section'), bar = document.querySelector('.lb-wrap');
+  home.className = 'section ed-home'; home.setAttribute('aria-label', 'My house'); document.getElementById('work').after(home);
+  home.appendChild(box); home.appendChild(bricks); if(bar) home.appendChild(bar);
   if(step){   // phones: a picture of the house is the way in, with the button under it
     var pic = document.createElement('img'); pic.className = 'ed-house'; pic.src = 'images/house/house.webp'; pic.width = 900; pic.height = 708; pic.alt = ''; pic.loading = 'lazy';
     pic.addEventListener('click', function(){ step.click(); }); box.appendChild(pic); box.appendChild(step);

@@ -2,7 +2,18 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>David Jinho Yang</title>
+<title>David Jinho Yang, Product Designer</title>
+<meta name="description" content="David Jinho Yang is a product designer in New York who builds AI and spatial experiences. Case studies, experience and resume.">
+<link rel="canonical" href="https://davidjinhoyang.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://davidjinhoyang.vercel.app/">
+<meta property="og:title" content="David Jinho Yang, Product Designer">
+<meta property="og:description" content="A product designer in New York who builds AI and spatial experiences.">
+<meta property="og:image" content="https://davidjinhoyang.vercel.app/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="David Jinho Yang, Product Designer, beside a 3D model of David's house">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/GeistMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/GeneralSans-Medium.woff" as="font" type="font/woff" crossorigin>
@@ -932,6 +943,7 @@
   .card-cap{ margin-top:12px; font-size:15px; line-height:1.5; }
   .card-cap .sl{ margin:0 6px; }
   .card-cap .nm{ color:var(--text); }
+  .card-cap .pf{ display:none; }
   .card-cap .sl{ color:color-mix(in srgb, var(--text) 25%, transparent); }
   .card-cap .mt{ color:color-mix(in srgb, var(--text) 55%, transparent); }
   .card:hover .card-cap .nm{ color:var(--card-accent, var(--accent)); }
@@ -2309,7 +2321,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=5"><script defer src="editorial.js?v=5"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=6"><script defer src="editorial.js?v=6"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -2333,6 +2345,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   <a href="#experience" data-sec="experience">Experience</a>
   <a href="#about" data-sec="about">About</a>
   <a href="#fun" data-sec="fun">Fun</a>
+  <a href="files/David-Yang-Resume.pdf" target="_blank" rel="noopener">Resume</a>
 </nav>
 
 <div class="overlay" id="overlay">
@@ -2349,7 +2362,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     <div class="hero-row">
       <img class="hero-photo" src="images/headshot.jpg" alt="David Yang" width="112" height="112">
       <div class="hero-text">
-        <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who turns complex problems into simple solutions."><span class="hl on">I'm David, a product designer who turns complex problems into <span class="hint-anchor">simple solutions</span>.</span><span class="hl idle">I'm David, a product designer who <em>builds</em> AI and spatial experiences.</span><span class="hl idle">I'm David, a product designer who brings <em>delight</em> to everyday products.</span></h1>
+        <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who builds AI and spatial experiences."><span class="hl on">I'm David, a product designer who <em>builds</em> AI and spatial experiences.</span></h1>
         <button type="button" class="step-in" id="stepIn">Step into my house</button>
       </div>
       <div class="hero-bricks wait" id="heroBricks" aria-hidden="true" title="Click to rebuild"></div>
@@ -3446,6 +3459,17 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   function heroGlow(p){ return p.heroPhone && p.heroPhone.glow; }
   function heroBackground(p){ return heroGlow(p) ? '' : (p.heroBg || p.coverBg || p.gradient); }
 
+  // one line of proof under each card: whose project it is, what I did, what came of it
+  var PROOF = {
+    'claude':'Concept project. I interviewed Claude users, then built desktop and mobile prototypes.',
+    'chance-ai':'Real collaboration. I designed the full Create Visual Skill flow with the AStudio team.',
+    'netflix':'Concept project. I owned the prototype on a team of three, and we reworked two features after testing.',
+    'apple-watch-consent':'Concept project, built on my research into health data and privacy law.',
+    'inyun':'Solo project, 8 weeks. A working prototype, changed after user testing.',
+    'ekpyrosis':'Solo project, 4 weeks. 50 to 60 people took part at the exhibition.',
+    'animi':'Solo project, 6 weeks. A live prototype, tested with 10+ researchers at NYU Tandon.'
+  };
+
   var grid = document.getElementById('workGrid'), workGrid = grid, spatialGrid = document.getElementById('spatialGrid');
   var SPATIAL = ['inyun', 'ekpyrosis', 'animi'];   // the imaginative, spatial projects get their own section
   projects.forEach(function(p){
@@ -3507,7 +3531,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     function open(thumb){
       var card = thumb.closest('.card'), p = projects.filter(function(x){ return x.slug === card.dataset.slug; })[0]; if(!p) return;
       var r = thumb.getBoundingClientRect(), ar = r.width / r.height;
-      var W = Math.min(innerWidth - 120, 1120, (innerHeight - 250) * ar), H = W / ar, L = (innerWidth - W) / 2, T = 64, k = W / r.width;
+      var W = Math.min(innerWidth - 120, 1120, (innerHeight - 275) * ar), H = W / ar, L = (innerWidth - W) / 2, T = 64, k = W / r.width;
       on = thumb; entered = false;
       for(var el = thumb; el && el !== document.body; el = el.parentElement){
         Array.prototype.forEach.call(el.parentElement.children, function(c){ if(c !== el && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE'){ c.classList.add('cf-anim', 'cf-fade'); faded.push(c); } });
@@ -3554,7 +3578,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     kind = kind.charAt(0).toUpperCase() + kind.slice(1);
     var yr = (p.tagline.match(/\b(19|20)\d{2}\b/) || [])[0];
     var when = yr ? ' '+yr : (p.inProgress ? ', coming soon' : '');
-    return '<div class="card-cap"><span class="nm">'+p.company+'</span><span class="sl">/</span><span class="mt">'+kind+when+'</span></div>';
+    return '<div class="card-cap"><span class="nm">'+p.company+'</span><span class="sl">/</span><span class="mt">'+kind+when+'</span>'+(PROOF[p.slug] ? '<span class="pf">'+PROOF[p.slug]+'</span>' : '')+'</div>';
   }
 
   // wide screens: deal the cards into two columns (1st left, 2nd right, ...) and vary the
@@ -4645,7 +4669,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     }
     homeView.classList.remove('hidden');
     caseView.classList.remove('active');
-    document.title = 'David Jinho Yang';
+    document.title = 'David Jinho Yang, Product Designer';
     if(hash === 'work' || hash === 'experience' || hash === 'about' || hash === 'fun'){
       var target = document.getElementById(hash);
       if(target){ setTimeout(function(){ target.scrollIntoView({behavior:'smooth', block:'start'}); }, 30); }
@@ -5498,7 +5522,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
 
   // side nav: light up the section you're reading (a case study counts as Work)
   (function(){
-    var links = [].slice.call(document.querySelectorAll('#sideNav a'));
+    var links = [].slice.call(document.querySelectorAll('#sideNav a[data-sec]'));
     var tick = false;
     function spy(){
       tick = false;
@@ -5629,7 +5653,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     // words both headlines start with stay in place during the swap, as long as they sit in the
     // same spot in both (narrow screens can wrap the two headlines differently)
     window.heroMarkSame = function(ia, ib){
-      ia = ia || 0; ib = ib == null ? 1 : ib;
+      ia = ia || 0; ib = ib == null ? 1 : ib; if(!heroLines[ib]) return;   // only one headline
       var wordsA = heroLines[ia].querySelectorAll('.w'), wordsB = heroLines[ib].querySelectorAll('.w'), same = 0;
       Array.prototype.forEach.call(heroTitle.querySelectorAll('.w.same'), function(w){ w.classList.remove('same'); });
       while(same < wordsA.length && same < wordsB.length && wordsA[same].textContent === wordsB[same].textContent){
@@ -5976,7 +6000,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const box = document.getElementById('heroBricks');
 let booted = false; const wideMq = matchMedia('(min-width:960px)'), boot = () => { if(booted) return; booted = true; try{ init(); }catch(e){ console.warn('brick lab: staying flat', e); } };
-if(box){ if(wideMq.matches) boot(); else { const later = () => { if(wideMq.matches){ wideMq.removeEventListener('change', later); boot(); } }; wideMq.addEventListener('change', later); } }
+// the house now sits below the work, so it waits until the page has loaded and settled, then builds before you reach it
+const bootSoon = () => { const go = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(boot, { timeout:2000 }) : boot(), 700); if(document.readyState === 'complete') go(); else addEventListener('load', go, { once:true }); };
+if(box){ if(wideMq.matches) bootSoon(); else { const later = () => { if(wideMq.matches){ wideMq.removeEventListener('change', later); boot(); } }; wideMq.addEventListener('change', later); } }
 // small screens: the house isn't built until you step in, then it fills the screen
 const stepIn = document.getElementById('stepIn');
 if(stepIn) stepIn.addEventListener('click', () => { stepIn.disabled = true; stepIn.textContent = 'Opening the door…'; setTimeout(() => { boot(); if(window.hbHouse) window.hbHouse(); stepIn.disabled = false; stepIn.textContent = window.hbHouse ? 'Step into my house' : 'The house needs a newer browser'; }, 60); });
