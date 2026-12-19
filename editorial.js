@@ -15,9 +15,10 @@
 
 // the menu plate: the edge facing the way it travels leaves first and the other catches up, so it stretches, then settles.
 // The springs are worked out up front and played as transforms, which stay smooth while the 3D house is drawing.
-(function(){
-  var nav = document.getElementById('sideNav'); if(!nav || !nav.animate || !('ResizeObserver' in window)) return;
-  var links = [].slice.call(nav.querySelectorAll('a[data-sec]')), still = matchMedia('(prefers-reduced-motion: reduce)');
+// It runs on the top menu and on the phone bar. `moved` hears where the plate is headed; `signal` takes it all down again.
+function edPlate(nav, links, moved, signal){
+  if(!nav || !links.length || !nav.animate || !('ResizeObserver' in window)) return;
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
   var a = document.createElement('span'); a.className = 'np-a'; a.setAttribute('aria-hidden', 'true');
   a.innerHTML = '<span class="np-b"><span class="np-c"></span></span>';
   var b = a.firstChild, c = b.firstChild;
@@ -35,7 +36,7 @@
   function go(link, jump){
     var L = link.offsetLeft, R = L + link.offsetWidth; if(!link.offsetWidth) return;
     if(!jump && goal && goal.L === L && goal.R === R) return;
-    var s = now(); stop(); goal = { L:L, R:R }; rest(L, R);
+    var s = now(); stop(); goal = { L:L, R:R }; rest(L, R); if(moved) moved(link, jump);
     if(jump || !s || still.matches) return;
     var right = L + R > s.L + s.R, lead = { k:300, d:29 }, trail = { k:130, d:21 }, l = right ? trail : lead, r = right ? lead : trail;
     var x = { L:s.L, R:s.R, vL:s.vL, vR:s.vR }, dt = STEP / 4000; path = [x];
@@ -58,11 +59,73 @@
   function release(){ clearTimeout(holdT); if(held){ held = null; follow(); } }
   // a click sends the plate straight there, instead of stopping at every section the page scrolls past
   links.forEach(function(l){ l.addEventListener('click', function(){ held = l; go(l); clearTimeout(holdT); holdT = setTimeout(release, 2500); }); });
-  addEventListener('scroll', function(){ if(held){ clearTimeout(holdT); holdT = setTimeout(release, 160); } }, { passive:true });
-  ['wheel','touchmove'].forEach(function(e){ addEventListener(e, release, { passive:true }); });
+  addEventListener('scroll', function(){ if(held){ clearTimeout(holdT); holdT = setTimeout(release, 160); } }, { passive:true, signal:signal });
+  ['wheel','touchmove'].forEach(function(e){ addEventListener(e, release, { passive:true, signal:signal }); });
   var mo = new MutationObserver(follow); links.forEach(function(l){ mo.observe(l, { attributes:true, attributeFilter:['class'] }); });
-  new ResizeObserver(function(){ W = nav.clientWidth; if(W) go(held || current(), true); }).observe(nav);
+  var ro = new ResizeObserver(function(){ W = nav.clientWidth; if(W) go(held || current(), true); }); ro.observe(nav);
+  if(signal) signal.addEventListener('abort', function(){ mo.disconnect(); ro.disconnect(); clearTimeout(holdT); stop(); });
   W = nav.clientWidth; go(current(), true); nav.classList.add('sliding');
+}
+(function(){ var nav = document.getElementById('sideNav'); if(nav) edPlate(nav, [].slice.call(nav.querySelectorAll('a[data-sec]'))); })();
+
+// phones: one bar at the bottom that follows you. At home it holds the sections of the page, inside a case study the
+// sections of that project with a way back. It swipes sideways and keeps the section you are in, in view.
+(function(){
+  var phone = matchMedia('(max-width:1023px)'), still = matchMedia('(prefers-reduced-motion: reduce)'), cv = document.getElementById('case-view'); if(!cv || !('AbortController' in window)) return;
+  var bar = document.createElement('nav'); bar.className = 'ed-bar'; bar.setAttribute('aria-label', 'Sections');
+  bar.innerHTML = '<button type="button" class="eb-back" aria-label="Back to all work">\u2190</button><div class="eb-view"><div class="eb-rail"></div></div>';
+  document.body.appendChild(bar);
+  var back = bar.firstChild, view = bar.lastChild, rail = view.firstChild, items = [], life = null, shape = '', touched = 0, tick = false, trip = null, pin = null, later;
+  function inCase(){ return cv.classList.contains('active'); }
+  function list(){
+    if(inCase()) return [].map.call(cv.querySelectorAll('.case-nav-list a'), function(a){ return { label:a.textContent.trim(), el:document.getElementById('sec-' + a.dataset.i) }; });
+    return [['Work','#work'],['Now','.ed-now'],['House','.ed-home'],['Experience','#experience'],['About','#about'],['Fun','#fun']].map(function(x){ return { label:x[0], el:document.querySelector(x[1]) }; }).concat({ label:'Resume', href:'files/David-Yang-Resume.pdf' });
+  }
+  // the browser's own smooth scroll stalls on case studies. This one aims at where the section is now, not where it was
+  // when you tapped, so images loading on the way don't throw it off. Touching the page stops it.
+  function glide(el){
+    var id = trip = {}, from = scrollY, t0 = 0, ms = Math.min(900, 420 + Math.abs(el.getBoundingClientRect().top) / 14);
+    function to(){ return Math.max(0, Math.min(scrollY + el.getBoundingClientRect().top, document.documentElement.scrollHeight - innerHeight)); }
+    if(still.matches){ scrollTo({ top:to(), behavior:'instant' }); if(pin) pin.y = scrollY; return; }
+    requestAnimationFrame(function step(t){
+      if(trip !== id) return; t0 = t0 || t; var k = Math.min(1, (t - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2;
+      scrollTo({ top:from + (to() - from) * e, behavior:'instant' }); if(k < 1) requestAnimationFrame(step); else { trip = null; if(pin) pin.y = scrollY; }
+    });
+  }
+  ['wheel','touchstart'].forEach(function(e){ addEventListener(e, function(){ if(trip){ trip = null; pin = null; } }, { passive:true }); });
+  function edges(){ var max = view.scrollWidth - view.clientWidth; view.classList.toggle('more-l', view.scrollLeft > 4); view.classList.toggle('more-r', view.scrollLeft < max - 4); }
+  function centre(a, jump){ if(Date.now() < touched) return; view.scrollTo({ left:a.offsetLeft - (view.clientWidth - a.offsetWidth) / 2, behavior:jump || still.matches ? 'auto' : 'smooth' }); }
+  function build(){
+    var next = phone.matches ? list().filter(function(x){ return x.el || x.href; }) : [], key = inCase() + next.map(function(x){ return x.label; }).join('|') + location.hash;
+    if(key === shape && items.every(function(x){ return x.href || x.el.isConnected; })) return;
+    shape = key; if(life) life.abort(); life = new AbortController(); items = next; rail.textContent = ''; rail.classList.remove('sliding'); touched = 0; pin = trip = null; view.scrollLeft = 0;
+    back.hidden = !inCase(); bar.hidden = items.length < 2; if(bar.hidden) return;
+    items.forEach(function(x){
+      var a = x.a = document.createElement('a'); a.textContent = x.label; rail.appendChild(a);
+      if(x.href){ a.href = x.href; a.target = '_blank'; a.rel = 'noopener'; return; }
+      a.href = '#' + (x.el.id || ''); a.addEventListener('click', function(e){ e.preventDefault(); touched = 0; pin = { x:x, y:null }; spy(); glide(x.el); });
+    });
+    spy(); edPlate(rail, items.filter(function(x){ return x.el; }).map(function(x){ return x.a; }), centre, life.signal); edges();
+  }
+  function spy(){
+    tick = false; var secs = items.filter(function(x){ return x.el; }), cur = secs[0], line = innerHeight * .35; if(!cur) return;
+    secs.forEach(function(x){ if(x.el.getBoundingClientRect().top <= line) cur = x; });
+    if(scrollY > 200 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
+    // a tapped section stays lit, even a short one, until you scroll on from it
+    if(pin && pin.y !== null && Math.abs(scrollY - pin.y) > 60) pin = null;
+    if(pin) cur = pin.x;
+    secs.forEach(function(x){ var on = x === cur; if(x.a.classList.contains('on') !== on) x.a.classList.toggle('on', on); if(on) x.a.setAttribute('aria-current', 'location'); else x.a.removeAttribute('aria-current'); });
+    var end = cv.querySelector('.case-end'); bar.classList.toggle('away', inCase() && !!end && end.classList.contains('on'));   // the back, top, next buttons take this spot at the end
+  }
+  function soon(){ clearTimeout(later); later = setTimeout(function(){ build(); spy(); }, 60); }
+  back.addEventListener('click', function(){ location.hash = ''; });
+  view.addEventListener('scroll', edges, { passive:true });
+  // swiping the bar by hand wins over keeping the current section centred, for a moment
+  ['touchstart','touchmove','wheel'].forEach(function(e){ view.addEventListener(e, function(ev){ touched = Date.now() + 2500; ev.stopPropagation(); }, { passive:true }); });
+  addEventListener('scroll', function(){ if(!tick){ tick = true; requestAnimationFrame(spy); } }, { passive:true });
+  addEventListener('hashchange', soon); addEventListener('resize', soon); phone.addEventListener('change', soon);
+  new MutationObserver(soon).observe(cv, { childList:true, attributes:true, attributeFilter:['class'] });
+  addEventListener('load', soon); soon();
 })();
 
 // the welcome above the house: one line at a time, each word dropped into place like a brick. It plays once and rests on

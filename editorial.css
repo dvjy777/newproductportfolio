@@ -116,6 +116,16 @@ html.ed #case-view :is(.ov-art,.way,.voice,.pm-stage,.ev-stage){ border-radius:0
 
 body:has(.hero-bricks.zoomed) .side-nav{ visibility:hidden; }
 
+/* the sliding plate: a light copy of the menu seen through a moving window. .np-a cuts the left edge, .np-b the
+   right, .np-c holds the words still, so the text changes colour exactly where the plate passes over it */
+html.ed .np-a, html.ed .np-b, html.ed .np-c{ display:block; position:absolute; top:0; left:0; width:100%; height:100%; }
+html.ed .np-a{ top:4px; height:calc(100% - 8px); overflow:hidden; border-radius:7px 0 0 7px; pointer-events:none; }
+html.ed .np-b{ overflow:hidden; border-radius:0 7px 7px 0; background:var(--bg); }
+html.ed .np-c{ display:flex; gap:2px; padding:0 4px; box-sizing:border-box; }
+html.ed .np-c span{ flex:none; padding:9px 14px; font:inherit; font-family:var(--sans); font-size:14px; line-height:1; letter-spacing:inherit; color:var(--text); white-space:nowrap; }
+
+/* the phone bar */
+html.ed .ed-bar{ display:none; }
 @media(min-width:1024px){
   html.ed body .side-nav{ left:50%; top:20px; transform:translateX(-50%); flex-direction:row; gap:2px; padding:4px; border-radius:10px; background:color-mix(in srgb,color-mix(in srgb,var(--text) 11%,var(--bg)) 86%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); z-index:45; }
   html.ed .side-nav a{ padding:9px 14px; border-radius:7px; font-size:14px; line-height:1; color:color-mix(in srgb,var(--text) 62%,transparent); }
@@ -123,13 +133,6 @@ body:has(.hero-bricks.zoomed) .side-nav{ visibility:hidden; }
   html.ed .side-nav a{ transition:color .2s ease; }
   html.ed .side-nav a:hover{ color:var(--text); }
   html.ed .side-nav:not(.sliding) a.on{ background:var(--bg); color:var(--text); }
-  /* the sliding plate: a light copy of the menu seen through a moving window. .np-a cuts the left edge, .np-b the
-     right, .np-c holds the words still, so the text changes colour exactly where the plate passes over it */
-  html.ed .np-a, html.ed .np-b, html.ed .np-c{ display:block; position:absolute; top:0; left:0; width:100%; height:100%; }
-  html.ed .np-a{ top:4px; height:calc(100% - 8px); overflow:hidden; border-radius:7px 0 0 7px; pointer-events:none; }
-  html.ed .np-b{ overflow:hidden; border-radius:0 7px 7px 0; background:var(--bg); }
-  html.ed .np-c{ display:flex; gap:2px; padding:0 4px; box-sizing:border-box; }
-  html.ed .np-c span{ flex:none; padding:9px 14px; font:inherit; font-family:var(--sans); font-size:14px; line-height:1; letter-spacing:inherit; color:var(--text); white-space:nowrap; }
   html.ed .hero-row{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto; gap:0 var(--g); }
   html.ed .hero-text{ grid-area:1 / 1 / 2 / 4; min-height:clamp(150px,13vw,210px); }
   html.ed .hero-photo{ grid-area:1 / 4; justify-self:end; align-self:start; width:120px; height:120px; }
@@ -154,7 +157,24 @@ body:has(.hero-bricks.zoomed) .side-nav{ visibility:hidden; }
   html.ed{ --m:20px; }
   html.ed header.site{ min-height:0; } html.ed .brand .name{ font-size:24px; }
   /* phones: the top of the page sits on the centre line, and the house itself is the door */
-  html.ed .side-nav{ justify-content:center; }
+  html.ed .side-nav, html.ed body .case-nav{ display:none; }   /* the bar below does both jobs */
+  html.ed .ed-bar:not([hidden]){ position:fixed; z-index:45; left:50%; bottom:calc(14px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); display:flex; box-sizing:border-box; width:max-content; max-width:min(560px,calc(100vw - 24px)); border-radius:12px; overflow:hidden;
+    background:color-mix(in srgb,color-mix(in srgb,var(--text) 11%,var(--bg)) 88%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); transition:opacity .2s ease; }
+  html.ed .ed-bar.away{ opacity:0; pointer-events:none; visibility:hidden; }
+  html.ed .eb-view{ flex:1; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; touch-action:pan-x; -webkit-overflow-scrolling:touch; --l:0px; --r:0px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--l),#000 calc(100% - var(--r)),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 var(--l),#000 calc(100% - var(--r)),transparent 100%); }
+  html.ed .eb-view::-webkit-scrollbar{ display:none; }
+  html.ed .eb-view.more-l{ --l:26px; } html.ed .eb-view.more-r{ --r:26px; }
+  html.ed .eb-rail{ position:relative; overflow:hidden; display:flex; gap:2px; width:max-content; padding:4px; }
+  html.ed .eb-rail a, html.ed .eb-rail .np-c span{ flex:none; padding:14px 15px; font:500 15px/1 var(--sans); letter-spacing:-.01em; white-space:nowrap; text-decoration:none; }
+  html.ed .eb-rail a{ color:color-mix(in srgb,var(--text) 62%,transparent); -webkit-tap-highlight-color:transparent; }
+  html.ed .eb-rail:not(.sliding) a.on{ color:var(--text); }
+  html.ed .eb-rail .np-a, html.ed .eb-rail .np-b{ border-radius:0; } html.ed .eb-rail .np-a{ border-radius:8px 0 0 8px; } html.ed .eb-rail .np-b{ border-radius:0 8px 8px 0; }
+  html.ed .eb-back{ flex:none; width:46px; border:0; padding:0; background:none; color:var(--text); font:500 18px/1 var(--sans); cursor:pointer; }
+  html.ed .eb-back[hidden]{ display:none; }
+  html.ed :is(.eb-rail a,.eb-back):focus-visible{ outline:2px solid var(--text); outline-offset:-4px; border-radius:8px; }
+  html.ed body{ padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)); }
+  html.ed body .lb-mini{ bottom:calc(80px + env(safe-area-inset-bottom,0px)); }
   html.ed .hero-row{ flex-direction:column; align-items:center; gap:22px; text-align:center; }
   html.ed .hero-text{ align-items:center; width:100%; }
   html.ed .hero + #work{ padding-top:72px; }
@@ -172,4 +192,6 @@ body:has(.hero-bricks.zoomed) .side-nav{ visibility:hidden; }
 @media(min-width:1024px) and (max-width:1279px){ html.ed body:has(.side-nav) .hold-hint{ display:none; } }
 /* from here up the live 3D house is on the page, so its picture steps aside */
 @media(min-width:960px){ html.ed .ed-house{ display:none; } }
-@media(max-width:350px){ html.ed .side-nav{ gap:13px; } html.ed .ed-welcome button:not(.step-in){ min-height:4.1em; } }
+@media(max-width:350px){ html.ed .ed-welcome button:not(.step-in){ min-height:4.1em; } }
+/* phones: no hint bubble under the mascot. Pressing and holding it still works */
+@media(max-width:640px){ html.ed .hold-hint{ display:none; } }
