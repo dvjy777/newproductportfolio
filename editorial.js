@@ -69,7 +69,7 @@
 // the last line; a click plays it again. The bulletin board is only offered once the photo wall can take pictures.
 (function(){
   var row = document.querySelector('.hero-row'), bricks = document.getElementById('heroBricks'), step = document.getElementById('stepIn'); if(!row || !bricks) return;
-  var LINES = ["Welcome to David\u2019s house", 'I believe that designing and building a product is like building a house', 'Brick by brick', 'Blueprint in hand but constant iteration',
+  var LINES = ["Welcome to David\u2019s house", 'I believe that designing and building a product is like building a house', 'You want to build a house you want to live in, but you also want your friends over', 'Brick by brick', 'Blueprint in hand but constant iteration',
     'Taste never dies', 'I built this house to showcase my latest interests and projects', 'Feel free to look around'], BOARD = 'Feel free to look around and leave your pictures on the bulletin board';
   var box = document.createElement('div'); box.className = 'ed-welcome';
   box.innerHTML = '<p class="ed-full"></p><button type="button" aria-label="Play the welcome again"></button>';
