@@ -4,7 +4,7 @@
   // who I am right now: one grouped list between the work and the house
   var work = document.getElementById('work');
   if(work){ var f = document.createElement('section'); f.className = 'section ed-now'; f.setAttribute('aria-label', 'Right now');
-    f.innerHTML = '<div class="section-head"><h2 class="serif">Right now</h2></div><dl>' + [['Looking for','Full-time product design roles after I graduate in May 2027'],['Based in','New York'],['Studying','M.S. Candidate, NYU IDM'],['Leading','Design at Chance AI x AStudio'],['Using','Figma, Claude Code, Python, HTML, CSS, Blender, Maya']].map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
+    f.innerHTML = '<div class="section-head"><h2 class="serif">Right now</h2></div><dl>' + [['Looking for','Full-time product design roles after I graduate in May 2027'],['Based in','New York'],['Studying','M.S. Candidate, NYU IDM'],['Using','Figma, Claude Code, Python, HTML, CSS, Blender, Maya']].map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
     work.after(f); }
   // in a case study the facts come before the big image, and the section list waits until you are past it
   var cv = document.getElementById('case-view'), root = document.documentElement;
