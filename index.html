@@ -6703,6 +6703,15 @@ function init(){
     beam(g, 29, 1, .8, -.6, 16.3, -10.9); beam(g, 27.2, .7, .55, -.6, 18.4, -2.6);
     beam(g, 1.1, 1.2, 27.6, -14.3, 16.6, 3.6); beam(g, 20, 1, .8, -24.3, 16.5, 9.2);                // these rest on the pillars at the doorway
   });
+  piece(g => {                                                                                  // tall windows close the living room from the top of the back wall to the ceiling
+    const X0 = -14, X1 = 13.6, Y0 = 11.8, Y1 = 20.9, Z = -9.6, cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2, W = X1 - X0, H = Y1 - Y0, fr = (w, h, d, x, y) => mesh(new THREE.BoxGeometry(w, h, d), walnutDk, x, y, Z, g);
+    const pane = new THREE.MeshStandardMaterial({ transparent:true, depthWrite:false, roughness:.08, metalness:.1, color:'#dcebf5', emissive:'#cfe5f6', emissiveIntensity:.45, map:cvTex(512, 256, (c, w, h) => { c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(0, 0, w, h); [[60, 46], [130, 14], [330, 70], [424, 18]].forEach(q => { c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(q[0], h); c.lineTo(q[0] + q[1], h); c.lineTo(q[0] + q[1] + 90, 0); c.lineTo(q[0] + 90, 0); c.fill(); }); }, 4, 2) });
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), pane); gl.position.set(cx, cy, Z); g.add(gl);
+    fr(W, .3, .7, cx, Y0 + .15); fr(W, .34, .6, cx, Y1 - .17); fr(W, .2, .42, cx, 16.3);
+    [[X0, -7.5], [-7.5, 4.45], [4.45, 12.6]].forEach(b => { const n = Math.round((b[1] - b[0]) / 2); for(let i = 0; i <= n; i++) fr(i % n ? .16 : .36, H, i % n ? .36 : .56, b[0] + (b[1] - b[0]) * i / n + (b[0] === X0 && !i ? .18 : 0), cy); }); fr(.36, H, .56, X1 - .18, cy);
+    // and the plaster band above the kitchen carries on past the stair
+    mesh(new THREE.BoxGeometry(.6, 5, 9.4), plasterW, -34.3, 18.5, 17.6, g); for(let i = 0; i < 3; i++) mesh(new THREE.BoxGeometry(.06, 2.1, 2.1), glowMat('#ffbe6e', .95), -33.96, 18.9, 15.4 + i * 2.25, g).castShadow = false; beam(g, .5, .3, 7.4, -33.8, 17.65, 17.65);
+  });
   // the way in: a wide, low, warm room on the yard side. From in here the stair is out of sight; the house opens up as you walk on
   const FY = { x0:-48.6, x1:-34.6, z0:.7, z1:12.9, dz0:4.9, dz1:8.5 }, inFoyer = (x, z) => x > FY.x0 - .3 && x < -34.3 && z > FY.z0 && z < FY.z1, foyerHits = [];
   const foyerTop = new THREE.Group(); foyerTop.visible = false; scene.add(foyerTop);               // the near wall, its pictures and the ceiling: left off in the diorama so you can see in
@@ -7586,7 +7595,7 @@ function init(){
   // walk: click the figure to see the room through its eyes. Arrow keys or WASD to move, drag to look around.
   const walkPos = new THREE.Vector3(), keys = {};
   const walkRoom = new THREE.Group(); walkRoom.visible = false; scene.add(walkRoom);   // the two walls and ceiling the diorama leaves open
-  [[22.3, 8.2, 1.7, .6, 15.6, 22.6, 22.6 / 4], [-24.3, 8.2, 22.3, 20.6, 15.6, .6, 20.6 / 4], [-14.3, 8.2, 23.15, .6, 15.6, 2.3, 1], [24.4, 8.2, 18.5, .6, 15.6, 11, 11 / 4], [5, 8.2, 24.3, 38.8, 15.6, .6, 38.8 / 4]].forEach(q => {
+  [[22.3, 8.2, 1.7, .6, 15.6, 22.6, 22.6 / 4], [-24.3, 8.2, 22.3, 20.6, 15.6, .6, 20.6 / 4], [-14.3, 8.2, 23.15, .6, 15.6, 2.3, 1], [24.4, 8.2, 18.5, .6, 15.6, 11, 11 / 4], [23.4, 8.2, 13.1, 2.6, 15.6, .6, .6], [5, 8.2, 24.3, 38.8, 15.6, .6, 38.8 / 4]].forEach(q => {
     const w = new THREE.Mesh(new THREE.BoxGeometry(q[3], q[4], q[5]), new THREE.MeshStandardMaterial({ map:woodTex(q[6], 1), roughness:.55 })); w.position.set(q[0], q[1], q[2]); w.receiveShadow = true; walkRoom.add(w);
   });
   { const ceilMat = mat('#c2a678', { roughness:.7 }), c = new THREE.Mesh(new THREE.PlaneGeometry(56.6, 22.6), ceilMat); c.rotation.x = Math.PI / 2; c.position.set(-6.3, 16, 1.7); walkRoom.add(c);
