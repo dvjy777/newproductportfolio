@@ -12,3 +12,55 @@
   function past(){ var h = cv.querySelector(':scope > .case-hero'); root.classList.toggle('ed-past', !!h && h.getBoundingClientRect().bottom < 110); }
   new MutationObserver(order).observe(cv, { childList:true }); addEventListener('scroll', past, { passive:true }); order();
 })();
+
+// the menu plate: the edge facing the way it travels leaves first and the other catches up, so it stretches, then settles.
+// The springs are worked out up front and played as transforms, which stay smooth while the 3D house is drawing.
+(function(){
+  var nav = document.getElementById('sideNav'); if(!nav || !nav.animate || !('ResizeObserver' in window)) return;
+  var links = [].slice.call(nav.querySelectorAll('a')), still = matchMedia('(prefers-reduced-motion: reduce)');
+  var a = document.createElement('span'); a.className = 'np-a'; a.setAttribute('aria-hidden', 'true');
+  a.innerHTML = '<span class="np-b"><span class="np-c"></span></span>';
+  var b = a.firstChild, c = b.firstChild;
+  links.forEach(function(l){ var s = document.createElement('span'); s.textContent = l.textContent; c.appendChild(s); });
+  nav.appendChild(a);
+  var STEP = 1000/60, W = 0, goal = null, path = null, anims = [], held = null, holdT;
+  function tf(L, R){ return ['translateX(' + L + 'px)', 'translateX(' + (R - W - L) + 'px)', 'translateX(' + (W - R) + 'px)']; }
+  function rest(L, R){ tf(L, R).forEach(function(t, i){ [a,b,c][i].style.transform = t; }); }
+  function stop(){ anims.forEach(function(x){ x.cancel(); }); anims = []; path = null; }
+  function now(){   // where each edge is, and how fast it is going
+    if(!path) return goal && { L:goal.L, R:goal.R, vL:0, vR:0 };
+    var t = (anims[0].currentTime || 0) / STEP, i = Math.min(path.length - 1, Math.floor(t)), p = path[i], q = path[Math.min(path.length - 1, i + 1)], f = Math.min(1, t - i);
+    return { L:p.L + (q.L - p.L) * f, R:p.R + (q.R - p.R) * f, vL:p.vL, vR:p.vR };
+  }
+  function go(link, jump){
+    var L = link.offsetLeft, R = L + link.offsetWidth; if(!link.offsetWidth) return;
+    if(!jump && goal && goal.L === L && goal.R === R) return;
+    var s = now(); stop(); goal = { L:L, R:R }; rest(L, R);
+    if(jump || !s || still.matches) return;
+    var right = L + R > s.L + s.R, lead = { k:300, d:29 }, trail = { k:130, d:21 }, l = right ? trail : lead, r = right ? lead : trail;
+    var x = { L:s.L, R:s.R, vL:s.vL, vR:s.vR }, dt = STEP / 4000; path = [x];
+    for(var n = 0; n < 90; n++){
+      x = { L:x.L, R:x.R, vL:x.vL, vR:x.vR };
+      for(var m = 0; m < 4; m++){
+        x.vL += (l.k * (L - x.L) - l.d * x.vL) * dt; x.L += x.vL * dt;
+        x.vR += (r.k * (R - x.R) - r.d * x.vR) * dt; x.R += x.vR * dt;
+      }
+      x.L = Math.max(2, x.L); x.R = Math.min(W - 2, x.R); path.push(x);
+      if(Math.abs(x.L - L) + Math.abs(x.R - R) + (Math.abs(x.vL) + Math.abs(x.vR)) / 60 < .12) break;
+    }
+    path.push({ L:L, R:R, vL:0, vR:0 });
+    var fr = path.map(function(p){ return tf(p.L, p.R); });
+    anims = [a,b,c].map(function(el, i){ return el.animate(fr.map(function(f){ return { transform:f[i] }; }), { duration:(path.length - 1) * STEP, easing:'linear' }); });
+    var mine = anims[0]; mine.onfinish = function(){ if(anims[0] === mine) stop(); };
+  }
+  function current(){ return links.filter(function(l){ return l.classList.contains('on'); })[0] || links[0]; }
+  function follow(){ if(!held) go(current()); }
+  function release(){ clearTimeout(holdT); if(held){ held = null; follow(); } }
+  // a click sends the plate straight there, instead of stopping at every section the page scrolls past
+  links.forEach(function(l){ l.addEventListener('click', function(){ held = l; go(l); clearTimeout(holdT); holdT = setTimeout(release, 2500); }); });
+  addEventListener('scroll', function(){ if(held){ clearTimeout(holdT); holdT = setTimeout(release, 160); } }, { passive:true });
+  ['wheel','touchmove'].forEach(function(e){ addEventListener(e, release, { passive:true }); });
+  var mo = new MutationObserver(follow); links.forEach(function(l){ mo.observe(l, { attributes:true, attributeFilter:['class'] }); });
+  new ResizeObserver(function(){ W = nav.clientWidth; if(W) go(held || current(), true); }).observe(nav);
+  W = nav.clientWidth; go(current(), true); nav.classList.add('sliding');
+})();
