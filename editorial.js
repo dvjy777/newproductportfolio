@@ -64,3 +64,29 @@
   new ResizeObserver(function(){ W = nav.clientWidth; if(W) go(held || current(), true); }).observe(nav);
   W = nav.clientWidth; go(current(), true); nav.classList.add('sliding');
 })();
+
+// the welcome above the house: one line at a time, each word dropped into place like a brick. It plays once and rests on
+// the last line; a click plays it again. The bulletin board is only offered once the photo wall can take pictures.
+(function(){
+  var row = document.querySelector('.hero-row'), bricks = document.getElementById('heroBricks'), step = document.getElementById('stepIn'); if(!row || !bricks) return;
+  var LINES = ["Welcome to David\u2019s house", 'I believe that designing and building a product is like building a house', 'Brick by brick', 'Blueprint in hand but constant iteration',
+    'Taste never dies', 'I built this house to showcase my latest interests and projects', 'Feel free to look around'], BOARD = 'Feel free to look around and leave your pictures on the bulletin board';
+  var box = document.createElement('div'); box.className = 'ed-welcome';
+  box.innerHTML = '<p class="ed-full"></p><button type="button" aria-label="Play the welcome again"></button>';
+  var full = box.firstChild, btn = box.lastChild; row.insertBefore(box, bricks); if(step) box.appendChild(step);
+  function write(){ full.textContent = LINES.join('. ') + '.'; } write();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) box.classList.add('still');
+  var n = -1, seen = false, t = 0, due = 0;
+  function show(i){
+    n = i; btn.textContent = ''; btn.className = '';
+    LINES[i].split(' ').forEach(function(w, k){ var s = document.createElement('span'); s.textContent = w; s.style.setProperty('--k', k); if(k) btn.appendChild(document.createTextNode(' ')); btn.appendChild(s); });
+    wait(LINES[i].split(' ').length * 300 + 1500);
+  }
+  function wait(ms){ clearTimeout(t); due = ms; if(n < LINES.length - 1 && seen && !document.hidden) t = setTimeout(next, ms); }
+  function next(){ btn.className = 'out'; clearTimeout(t); t = setTimeout(function(){ show(n + 1); }, 340); }
+  fetch('/api/wall').then(function(r){ if(r.ok){ LINES[LINES.length - 1] = BOARD; write(); if(n === LINES.length - 1) show(n); } }).catch(function(){});
+  btn.addEventListener('click', function(){ btn.className = 'out'; clearTimeout(t); t = setTimeout(function(){ show(n < LINES.length - 1 ? n + 1 : 0); }, 340); });
+  function wake(){ if(n < 0){ if(seen) show(0); } else wait(due); }
+  document.addEventListener('visibilitychange', wake);
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){ seen = es[es.length - 1].isIntersecting; wake(); }, { threshold:.6 }).observe(btn); else { seen = true; wake(); }
+})();
