@@ -6027,7 +6027,7 @@ function init(){
   function tube(pts, r, m, g){ return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(q[0], q[1], q[2]))), 48, r, 10), m, 0, 0, 0, g); }
   function at(g, x, z, ry){ const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = ry || 0; g.add(h); return h; }
   const deg = d => d * Math.PI / 180;
-  const leds = [], screens = [], flames = [], winHits = [], fireHits = [], recHits = [], dogHits = [], figHits = [], bookHits = [], caseBooks = [], kitchenHits = [], poolHits = [], gardenHits = [], loungeHits = [], bowlFlames = [], galleryHits = [], loftHits = [];
+  const leds = [], screens = [], flames = [], winHits = [], fireHits = [], recHits = [], dogHits = [], figHits = [], bookHits = [], caseBooks = [], kitchenHits = [], poolHits = [], gardenHits = [], loungeHits = [], bowlFlames = [], galleryHits = [], loftHits = [], studioHits = [], pinPics = [];
   const STAIR = { x:-28.5, z:16.2, r0:2.7, r1:5.9 };
   const PIT = { x:-1, z:18.5, r0:4.7, r1:5.4 };
   const pullHits = [], artHits = [], pianoHits = [], keyMeshes = [], pKeys = {}, dogLegs = [], projHits = [], ballHits = [], switchHits = [], live = [];
@@ -6633,8 +6633,8 @@ function init(){
     [[-30.2, '#b4532c'], [-26.8, '#6b1f26']].forEach(q => mesh(rbox(1.1, .8, .35), mat(q[1], { roughness:.85 }), q[0], 10.6, -8.3, g));
     mesh(new THREE.CylinderGeometry(2.4, 2.4, .05, 48), plush('#7a3a24', '#9a5432'), -22.6, 9.44, -6.2, g).castShadow = false;
     [[-23.6, -5.4], [-21.6, -6.8]].forEach(q => mesh(new THREE.CylinderGeometry(.75, .8, .5, 24), mat('#c9b79c', { roughness:.9 }), q[0], 9.7, q[1], g));
-    mesh(new THREE.BoxGeometry(4.6, 1.6, 1), walnutDk, -18.6, 10.2, -8.7, g);
-    for(let i = 0; i < 16; i++) mesh(new THREE.BoxGeometry(.2, .7 + Math.random() * .4, .7), mat(['#6b1f26', '#e9dcc6', '#2d4f8a', '#d9a04a', '#3f5a3a'][i % 5]), -20.6 + i * .25, 11.35, -8.7, g);
+    mesh(new THREE.BoxGeometry(3.2, 1.6, 1), walnutDk, -19.3, 10.2, -8.7, g);
+    for(let i = 0; i < 11; i++) mesh(new THREE.BoxGeometry(.2, .7 + Math.random() * .4, .7), mat(['#6b1f26', '#e9dcc6', '#2d4f8a', '#d9a04a', '#3f5a3a'][i % 5]), -20.6 + i * .25, 11.35, -8.7, g);
     mesh(new THREE.CylinderGeometry(.05, .3, 3, 12), black, -32.6, 10.9, -5, g); mesh(sph(.7, 24, 18), glowMat('#ffe2b8', 1.5), -32.6, 12.9, -5, g).castShadow = false;
     const ll = new THREE.PointLight('#ffb265', 13, 13, 1.5); ll.position.set(-23.5, 14.6, -5.6); g.add(ll);
   });
@@ -6790,7 +6790,7 @@ function init(){
       const p = mesh(geo, glassM, cx, (Y0 + Y1) / 2, cz, g); p.rotation.y = ry; p.castShadow = p.receiveShadow = false; p.renderOrder = 3;
       for(let i = 0; i <= n; i++) mesh(new THREE.BoxGeometry(.07, Y1 - Y0, .07), frame, x0 + (x1 - x0) * i / n, (Y0 + Y1) / 2, z0 + (z1 - z0) * i / n, g);
     };
-    face(-29.8, -3.5, -14.7, -3.5); face(-14.7, -3.5, -14.7, -9.2); face(-29.8, -3.5, -29.8, 10.2); face(-33.9, 12.95, -28.4, 12.95);
+    face(-29.8, -3.5, -14.7, -3.5); face(-14.7, -3.5, -14.7, -7.0); mesh(new THREE.BoxGeometry(.34, .5, 2.3), band, -14.7, Y1 + .25, -8.1, g); face(-29.8, -3.5, -29.8, 10.2); face(-33.9, 12.95, -28.4, 12.95);
     mesh(new THREE.BoxGeometry(.34, .5, 2.9), band, -29.8, Y1 + .25, 11.6, g); mesh(new THREE.BoxGeometry(.07, Y1 - 9.4, .07), frame, -29.8, (Y1 + 9.4) / 2, 12.9, g);      // the way in from the stair
     const door = mesh(new THREE.PlaneGeometry(2.4, Y1 - 9.5), glassM, -29.98, (Y1 + 9.5) / 2, 8.9, g); door.rotation.y = Math.PI / 2; door.castShadow = door.receiveShadow = false; door.renderOrder = 3;
     mesh(new THREE.CylinderGeometry(.045, .045, 2.4, 10), brass, -30.08, 12.2, 9.9, g);
@@ -6810,6 +6810,43 @@ function init(){
     [[-28.4, 6], [-23.4, 5.5], [-18.6, 4.5]].forEach(q => glowDecal(g, q[0], 13.6, -9.04, q[1], 7, .6)); glowDecal(g, -33.85, 13.4, 9.6, 5, 6, .55, 0, Math.PI / 2);
     glowDecal(g, -24.4, 9.46, -6.4, 18, 6, .35, -Math.PI / 2); glowDecal(g, -31.9, 9.46, 4.5, 4, 16, .4, -Math.PI / 2);
     const bl = new THREE.PointLight('#ffb265', 12, 12, 1.5); bl.position.set(-31.6, 14.6, 4.2); g.add(bl);
+    // a glass bridge along the garden wall, a few steps up, and a studio that sits on the marble pillar above the library
+    const BZ = -8.13, stone2 = mat('#c99d6c', { roughness:.6 }), steel = mat('#2a211b', { roughness:.4, metalness:.4 });
+    const fl = mesh(new THREE.BoxGeometry(23.3, .1, 1.9), new THREE.MeshStandardMaterial({ color:'#ffe9c9', emissive:'#ffc98a', emissiveIntensity:.22, transparent:true, opacity:.34, roughness:.15, depthWrite:false }), -3.05, 9.53, BZ, g); fl.castShadow = false; fl.renderOrder = 3;
+    [-9.14, -7.1].forEach(z => { mesh(new THREE.BoxGeometry(23.3, .34, .16), band, -3.05, 9.45, z, g); mesh(new THREE.BoxGeometry(23.3, .03, .05), glowMat('#ffcf8a', 1.8), -3.05, 9.27, z, g).castShadow = false; });
+    for(let x = -14.6; x < 8.7; x += 1.94) mesh(new THREE.BoxGeometry(.08, .08, 1.9), steel, x, 9.46, BZ, g);
+    for(let i = 0; i < 6; i++){ const x = 8.9 + i * .63; mesh(new THREE.BoxGeometry(.7, .14, 2.0), stone2, x, 9.9 + i * .41, BZ, g); mesh(new THREE.BoxGeometry(.04, .03, 1.7), glowMat('#ffcf8a', 1.8), x - .3, 9.82 + i * .41, BZ, g).castShadow = false; }
+    [-9.1, -7.12].forEach(z => { const s = mesh(new THREE.BoxGeometry(4.6, .34, .12), band, 10.5, 10.62, z, g); s.rotation.z = Math.atan2(2.47, 3.8); });
+    const rail = (x0, y0, z0, x1, y1, z1) => {                                                    // glass up to the hip, a brass rail on top
+      const v = [x0, y0 + .08, z0, x1, y1 + .08, z1, x1, y1 + 1.75, z1, x0, y0 + 1.75, z0], q = new THREE.BufferGeometry(), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 2.6)); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, n, 0, n, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); q.computeVertexNormals();
+      const p = mesh(q, glassM, 0, 0, 0, g); p.castShadow = p.receiveShadow = false; p.renderOrder = 3; tube([[x0, y0 + 1.8, z0], [(x0 + x1) / 2, (y0 + y1) / 2 + 1.8, (z0 + z1) / 2], [x1, y1 + 1.8, z1]], .05, brass, g);
+      for(let i = 0; i <= n; i++) mesh(new THREE.BoxGeometry(.05, 1.8, .05), steel, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n + .9, z0 + (z1 - z0) * i / n, g); };
+    rail(-14.5, 9.58, -7.1, 8.6, 9.58, -7.1); rail(8.6, 9.58, -7.1, 12.4, 12.05, -7.1); rail(12.45, 12.05, -7.0, 12.45, 12.05, -3.1); rail(12.45, 12.05, -3.1, 21.5, 12.05, -3.1);
+    // the studio floor
+    studioHits.push(mesh(new THREE.BoxGeometry(9.3, .3, 6.3), walnut2, 17, 11.89, -6.15, g), mesh(new THREE.BoxGeometry(9.3, .02, 6.3), stone2, 17, 12.05, -6.15, g)); mesh(new THREE.BoxGeometry(9.1, .05, 6.1), soffit, 17, 11.72, -6.15, g).castShadow = false;
+    [14.6, 17, 19.4].forEach(x => mesh(new THREE.CylinderGeometry(.14, .14, .04, 14), glowMat('#fff0d8', 2), x, 11.68, -5, g).castShadow = false);
+    mesh(rbox(5.4, .06, 2.9), mat('#7a3a24', { roughness:1 }), 17, 12.09, -5.0, g).castShadow = false;
+    // a low cabinet under the screen, with rolls of paper
+    studioHits.push(mesh(rbox(6.6, 1.0, .9), walnutDk, 17.2, 12.56, -8.8, g)); for(let i = 0; i < 4; i++) mesh(new THREE.BoxGeometry(.02, .8, .02), brass, 14.9 + i * 1.5, 12.56, -8.33, g);
+    // the desk looks out over the living room
+    const dx = 16.4, dz = -4.3, top = 14.45; studioHits.push(mesh(rbox(5.2, .16, 1.9), walnut2, dx, top, dz, g)); [[-2.4, -.75], [2.4, -.75], [-2.4, .75], [2.4, .75]].forEach(q => mesh(new THREE.CylinderGeometry(.05, .04, 2.3, 10), brass, dx + q[0], 13.22, dz + q[1], g));
+    mesh(new THREE.CylinderGeometry(.62, .62, .18, 28), mat('#6b1f26', { roughness:.8 }), 17.2, 13.6, -6.1, g); mesh(new THREE.CylinderGeometry(.05, .05, 1.5, 10), brass, 17.2, 12.8, -6.1, g); mesh(new THREE.CylinderGeometry(.5, .55, .06, 28), brass, 17.2, 12.1, -6.1, g);
+    const paper = mat('#f4eee2', { roughness:.95 }), py = top + .09; [[-.55, .2, .12, 1.1, .8], [-.2, -.35, -.2, .9, .66], [.5, .15, .3, .8, 1.05]].forEach((q, i) => { const s = mesh(new THREE.BoxGeometry(q[3], .012, q[4]), paper, dx + q[0], py + i * .012, dz + q[1], g); s.rotation.y = q[2]; });
+    const pen = mesh(new THREE.CylinderGeometry(.025, .025, .6, 8), mat('#b4532c'), dx + .1, py + .06, dz + .35, g); pen.rotation.set(Math.PI / 2, 0, .7); mesh(new THREE.CylinderGeometry(.13, .12, .3, 20), mat('#2d4f8a', { roughness:.5 }), dx + 1.15, py + .15, dz - .45, g);
+    for(let i = 0; i < 3; i++){ const r = mesh(new THREE.CylinderGeometry(.09, .09, 1.5, 14), paper, dx + 2.2, py + .09 + (i === 2 ? .15 : 0), dz - .1 + (i === 1 ? .2 : i === 2 ? .1 : 0), g); r.rotation.z = Math.PI / 2; r.rotation.y = .06 * i; r.position.x -= .55; }
+    // on it, a paper model of this very house
+    { const h = new THREE.Group(); h.position.set(dx - 1.75, py, dz); h.scale.setScalar(.021); g.add(h); const b = (w, hh, d, x, y, z) => mesh(new THREE.BoxGeometry(w, hh, d), paper, x, y, z, h); b(62, 2, 40, 0, 1, 0); b(56, 12, 1.2, 0, 8, -18); b(1.2, 16, 34, -28, 10, -2); b(19, .8, 7, -18, 10, -14); b(22, .8, 2.6, 2, 10, -16); b(9, .8, 7, 18, 12.5, -14); b(1.4, 10, 1.4, 13, 7, -16); b(1.4, 14, 1.4, -8, 9, -3); b(5, 15, 3, -8, 9, -14); for(let i = 0; i < 6; i++) b(2, 1.4 * (i + 1), 2.4, -20 - Math.sin(i / 2) * 4, 2 + .7 * (i + 1), 12 - i * 2.4); const c = mesh(new THREE.CylinderGeometry(5, 5, 1.6, 24), paper, -2, 2.8, 10, h); c.castShadow = false; }
+    // a task lamp
+    mesh(new THREE.CylinderGeometry(.24, .26, .06, 24), brass, dx + 2.2, py + .03, dz + .55, g); tube([[dx + 2.2, py, dz + .55], [dx + 2.35, py + .9, dz + .5], [dx + 1.7, py + 1.5, dz + .1]], .03, brass, g); const ls = mesh(new THREE.ConeGeometry(.28, .34, 24, 1, true), new THREE.MeshStandardMaterial({ color:'#6b1f26', emissive:'#6b1f26', emissiveIntensity:.3, roughness:.5, side:THREE.DoubleSide }), dx + 1.62, py + 1.42, dz + .05, g); ls.rotation.z = -.35;
+    mesh(sph(.09, 12, 10), glowMat('#ffe2b8', 2.2), dx + 1.6, py + 1.33, dz + .05, g).castShadow = false; glowDecal(g, dx + 1.4, py + .06, dz, 2.6, 1.9, .55, -Math.PI / 2);
+    const sl = new THREE.PointLight('#ffc07a', 5.5, 12, 1.5); sl.position.set(17.6, 17.2, -5.6); g.add(sl); glowDecal(g, 17, 12.14, -5.6, 9, 6, .3, -Math.PI / 2);
+    // the pinboard: wireframes and first tries, straight from the case studies
+    mesh(new THREE.BoxGeometry(.12, 4.3, 5.5), walnutDk, 21.52, 15.05, -6.2, g); const cork = mesh(new THREE.BoxGeometry(.06, 4.05, 5.25), mat('#b98a5a', { roughness:1 }), 21.44, 15.05, -6.2, g); studioHits.push(cork);
+    const P = [['claude-select', 'claude', 332 / 720, 1.55, -8.2, 16.05, .03], ['claude-mini', 'claude', 332 / 720, 1.55, -7.4, 15.95, -.04], ['claude-branches', 'claude', 332 / 720, 1.55, -6.62, 16.07, .02], ['claude-desktop', 'claude', 858 / 560, 1.15, -7.75, 14.45, -.02], ['chance-home', 'chance-ai', 333 / 720, 1.6, -5.55, 16.0, .03], ['chance-community', 'chance-ai', 333 / 720, 1.6, -4.7, 15.95, -.03], ['animi-prototype', 'animi', 800 / 450, .88, -6.1, 14.6, .03], ['inyun-flow', 'inyun', 913 / 560, 1.02, -4.6, 14.5, -.02]];
+    P.forEach((q, i) => { const a = new THREE.Group(); a.position.set(21.4, q[5], q[4]); a.rotation.set(0, -Math.PI / 2, 0); g.add(a); const c = new THREE.Group(); c.rotation.z = q[6]; a.add(c); const H = q[3], W = H * q[2];
+      mesh(new THREE.BoxGeometry(W + .1, H + .1, .015), paper, 0, 0, 0, c); const m = new THREE.MeshStandardMaterial({ color:'#efe9dc', roughness:.85 }), pic = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m); pic.position.z = .012; c.add(pic); pic.userData.pin = q[1]; studioHits.push(pic); pinPics.push([m, q[0]]); live.push(pic);
+      mesh(sph(.05, 12, 10), i % 2 ? brass : mat('#b3261e', { roughness:.4 }), 0, H / 2 - .02, .04, c); });
+    glowDecal(g, 21.36, 15.6, -6.2, 5.6, 4.6, .1, 0, -Math.PI / 2);
     // the ceiling you see from inside and below
     const cm = new THREE.MeshStandardMaterial({ color:'#b9783f', emissive:'#7a3d12', emissiveIntensity:.45, roughness:.8 });
     mesh(new THREE.BoxGeometry(4.1, .08, 16.2), cm, -31.9, Y1 + .3, 4.8, glassCeil); mesh(new THREE.BoxGeometry(19.2, .08, 5.7), cm, -24.3, Y1 + .3, -6.4, glassCeil);
@@ -7147,12 +7184,14 @@ function init(){
     watch:{ target:new THREE.Vector3(-6.15, 2.72, -.75), from:new THREE.Vector3(-3.95, 3.7, 2.5), text:() => 'Apple Watch: asking before it reads your body.', acts:() => openAct('apple-watch-consent') },
     tv:{ target:new THREE.Vector3(-4.75, 3.15, 13.2), from:new THREE.Vector3(2.9, 4.7, 20.9), text:() => tvText(), acts:() => [['Next step', tvNext], ...openAct('netflix')] },
     claude:{ target:new THREE.Vector3(-13.0, 5.3, 6.75), from:new THREE.Vector3(-5.0, 6.1, 7.3), text:() => clText(), mid:() => { fig.visible = false; }, acts:() => [['Next screen', clNext], ['Try the prototype', () => window.open('claude-prototype/', '_blank', 'noopener')], ...openAct('claude')] },
-    ekpyrosis:{ target:new THREE.Vector3(17.7, 15.2, -9.3), from:new THREE.Vector3(17.2, 13.2, 5.2), text:() => 'Ekpyrosis: name a feeling on your phone, and the room answers in light.', acts:() => { rollFilm(true); return openAct('ekpyrosis'); } },
+    ekpyrosis:{ target:new THREE.Vector3(17.7, 15.2, -9.3), from:new THREE.Vector3(15.2, 16.4, 4.6), text:() => 'Ekpyrosis: name a feeling on your phone, and the room answers in light.', acts:() => { rollFilm(true); return openAct('ekpyrosis'); } },
     headset:{ target:new THREE.Vector3(-18.2, 4.25, 8.55), from:new THREE.Vector3(-16.7, 5.1, 14.6), text:() => 'Neuropal: translating your signals into a live interface. Coming soon.' },
     kitchen:{ target:new THREE.Vector3(-24, 3.8, -1.2), from:new THREE.Vector3(-20.4, 9.6, 9.4), text:() => 'The kitchen. Pull up a stool.' },
     garden:{ target:new THREE.Vector3(-3, 1.2, -22), from:new THREE.Vector3(18, 8.5, -16), text:() => 'In the garden, ' + skyLine() },
     gallery:{ target:new THREE.Vector3(-34, 7.6, 16.2), from:new THREE.Vector3(-21, 8.2, 16.2), text:() => 'The work, framed. Click one to open it.' },
     loft:{ target:new THREE.Vector3(-27.6, 11.6, -3.2), from:new THREE.Vector3(-17.2, 13.8, 15), text:() => 'The glass room. Take the stair up.' },
+    studio:{ target:new THREE.Vector3(18.4, 14, -6.2), get from(){ return camera.aspect < 1 ? new THREE.Vector3(8.2, 14.9, 4.2) : new THREE.Vector3(9.4, 16.2, 3.4); }, text:() => 'The studio, across the glass bridge.', acts:() => [['See the pinboard', () => lookAtSpot(SPOTS.pins), 1]] },
+    pins:{ target:new THREE.Vector3(21.4, 15.05, -6.2), get from(){ return camera.aspect < 1 ? new THREE.Vector3(12.4, 15.7, -7.2) : new THREE.Vector3(12.4, 16.7, -7.4); }, text:() => 'Wireframes and first tries. Click one to see where it went.' },
     lounge:{ target:new THREE.Vector3(PIT.x, -1, PIT.z), from:new THREE.Vector3(PIT.x + 6, 8, PIT.z + 10), text:() => 'Two steps down. Stay a while.' },
     pool:{ out:1.22, target:new THREE.Vector3(6.2, 3.5, 5.75), from:new THREE.Vector3(6.2, 14.4, 13.6), text:() => poolText(), acts:() => [['Rack again', () => { rack(); caption(poolText()); }]] },
     secret:{ fov:58, target:new THREE.Vector3(17.2, 5.3, -14.4), from:new THREE.Vector3(17.2, 5.6, -10.0), text:() => 'You found the back room: my creative work.', acts:() => [['Visit my creative site', () => window.open('https://davidjinhoyang.cargo.site', '_blank', 'noopener'), 1]] },
@@ -7199,8 +7238,11 @@ function init(){
     if(ekVid.readyState > 1) c.drawImage(ekVid, 676, 34, 218, 472);
     c.globalCompositeOperation = 'destination-in'; [[0, 0, 960, 0], [0, 0, 0, 540]].forEach(e => { const f = c.createLinearGradient(...e); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(.045, '#000'); f.addColorStop(.955, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = f; c.fillRect(0, 0, 960, 540); }); c.globalCompositeOperation = 'source-over'; ekTex.needsUpdate = true; }
   function rollFilm(on2){ if(on2){ if(!ekVid.src) ekVid.src = 'images/ekpyrosis/ekpyrosis-demo.mp4'; const p = ekVid.play(); if(p && p.catch) p.catch(() => {}); } else ekVid.pause(); }
+  const PINS = { claude:'Claude, as wireframes.', 'chance-ai':'Chance AI, in lo-fi.', animi:'Animi, the first prototype.', inyun:'Inyun, the user flow.' };
+  function loadPins(){ pinPics.splice(0).forEach(q => { const t = picLoad('images/studio/' + q[1] + '.jpg'); t.anisotropy = 8; q[0].map = t; q[0].color.set('#ffffff'); q[0].needsUpdate = true; }); }
   function touch3(o){                                                                           // clicks that mean the same thing up close and on foot
     if(mailHits.includes(o)){ const m = document.querySelector('.footer-mail'); caption('Letters welcome.'); acts(m ? [['Email David', () => { location.href = m.href; }, 1]] : []); setTimeout(() => { if(view === 'walk'){ caption(null); acts([]); } }, 7000); return true; }
+    if(studioHits.includes(o)){ const k = o.userData.pin; if(k){ caption(PINS[k]); acts(openAct(k)); } else if(spotNow === SPOTS.studio) lookAtSpot(SPOTS.pins); return true; }
     if(pullHits.includes(o)){ pullIt(); return true; }
     if(artHits.includes(o) && secret.visible){ const a = o.userData.art; if(a === 'orb') SPOTS.secret.acts()[0][1](); else { caption({ animi:'Animi', ekpyrosis:'Ekpyrosis', inyun:'Inyun' }[a]); acts([...openAct(a), ['Visit my creative site', SPOTS.secret.acts()[0][1]]]); } return true; }
     if(pianoHits.includes(o)){ if(view === 'walk'){ caption('The piano works.'); acts([['Sit down and play', () => { leaveWalk(); lookAtSpot(SPOTS.piano); }, 1], [tune ? 'Stop' : 'Play something', () => { playTune(); acts([]); }]]); } return true; }
@@ -7273,7 +7315,9 @@ function init(){
     renderer.setRenderTarget(null); scene.overrideMaterial = null; renderer.setClearColor(cc, ca); renderer.shadowMap.needsUpdate = su; hide.forEach(h => { h[0].visible = h[1]; }); rt.dispose(); m.dispose();
     maps[lv] = { px, tall, lo, rg };
   }
+  const BRIDGE = [8.6, 12.4], onDeck = (x, z) => x > -15.2 && x < 21.5 && z > -9.25 && z < (x < 12.4 ? -6.9 : -3.05), deckAt = x => x < -14.6 ? 9 : 9.17 + 2.48 * Math.max(0, Math.min(1, (x - BRIDGE[0]) / (BRIDGE[1] - BRIDGE[0])));
   function solid(x, z, lv){
+    if(lv && x > -15.1) return !onDeck(x, z) || (x > 13.6 && x < 19.2 && z > -5.4) || (x > 13.8 && x < 20.6 && z < -8.3) || Math.hypot(x - 17.2, z + 6.1) < .5;      // the bridge and the studio
     if(!lv){ if(wallAt(x, z)) return true; if((x < -31.7 && x > -34.7 && z > 19.35 && z < 22) || (Math.abs(x - 2.2) < 1.5 && z < -8.4 && z > -10)) return false; if(outdoors(x, z)) return outSolid(x, z); }
     if(!lv && doorK > .8){ if(z < -9.9) return x < 14.9 || x > 19.5 || z < -13.4; if(z < -7.3 && x > 14.95 && x < 17) return false; if(x > 14.2 && x < 14.8 && z > -8.1 && z < -5) return true; }
     const i = Math.floor((x + 35) * 4), j = Math.floor((25 - z) * 4); if(i < 0 || j < 0 || i >= GW || j >= GH) return true;
@@ -7491,7 +7535,7 @@ function init(){
   function explore(){
     exploring = true; view = 'explore'; zoomUi.classList.add('spot'); backLabel();
     caption(matchMedia('(pointer:coarse)').matches ? 'Drag to look around · pinch to zoom · tap things to visit them' : 'Drag to look around · scroll or pinch to zoom · click things to visit them'); setTimeout(() => { if(view === 'explore') caption(null); }, 5000);
-    flyTo(wide(new THREE.Vector3(56, 64, 84), new THREE.Vector3(-4, 3, 1), 1.3), new THREE.Vector3(-4, 3, 1), 1200, () => { ctrlMode(true); controls.enabled = true; }); exploreActs(); loadFlow();
+    flyTo(wide(new THREE.Vector3(56, 64, 84), new THREE.Vector3(-4, 3, 1), 1.3), new THREE.Vector3(-4, 3, 1), 1200, () => { ctrlMode(true); controls.enabled = true; }); exploreActs(); loadFlow(); loadPins();
   }
   function goTo(fn){ exploreAt = { p:camera.position.clone(), q:controls.target.clone() }; controls.enabled = false; fn(); backLabel(); }
   function backToExplore(){
@@ -7539,19 +7583,20 @@ function init(){
     walkPos.x += (Math.sin(yaw) * f + Math.cos(yaw) * st) * sp; walkPos.z += (Math.cos(yaw) * f - Math.sin(yaw) * st) * sp;
     const inn = stepY > 1.6 || stairWas, back = walkPos.x > 13.9 && pz0 > -15;                        // upstairs you stay in; downstairs the doors let you out
     walkPos.x = Math.max(inn ? -33.4 : -46.4, Math.min(21.4, walkPos.x));
-    walkPos.z = walkPos.x < -34.3 ? Math.max(-15.8, Math.min(24.1, walkPos.z)) : Math.max(inn ? -8.2 : back ? zMin(walkPos.x) : -28.1, Math.min(walkPos.x > -13.4 ? (walkPos.x > 12.4 ? 21.8 : 23.4) : 21.4, walkPos.z));
-    if(back && walkPos.z < -8.3) walkPos.x = walkPos.z < -10.4 && pz0 < -10.2 ? Math.max(15.1, Math.min(19.2, walkPos.x)) : Math.max(15.2, Math.min(16.7, walkPos.x));
+    walkPos.z = walkPos.x < -34.3 ? Math.max(-15.8, Math.min(24.1, walkPos.z)) : Math.max(inn ? (walkPos.x > -15 ? -8.75 : -8.2) : back ? zMin(walkPos.x) : -28.1, Math.min(walkPos.x > -13.4 ? (walkPos.x > 12.4 ? 21.8 : 23.4) : 21.4, walkPos.z));
+    if(back && !inn && walkPos.z < -8.3) walkPos.x = walkPos.z < -10.4 && pz0 < -10.2 ? Math.max(15.1, Math.min(19.2, walkPos.x)) : Math.max(15.2, Math.min(16.7, walkPos.x));
     const lv = stepY > 4 ? 1 : 0;                                                                    // furniture is solid: slide along it
     if(!stairWas && blocked(walkPos.x, walkPos.z, lv, .45) && !blocked(px, pz0, lv, .45)){
       if(!blocked(walkPos.x, pz0, lv, .45)) walkPos.z = pz0; else if(!blocked(px, walkPos.z, lv, .45)) walkPos.x = px; else { walkPos.x = px; walkPos.z = pz0; } }
+    if(lv && walkPos.x > -16.6 && walkPos.x < -14.4 && walkPos.z > -7.45 && walkPos.z < -5.9 && Math.sin(yaw) * f > .5) walkPos.z -= 3 * dt;       // ease you through the opening onto the bridge
     if(!lv && wallAt(walkPos.x, walkPos.z)){ walkPos.x = px; walkPos.z = pz0; }
     const sr = Math.hypot(walkPos.x - STAIR.x, walkPos.z - STAIR.z), sa = Math.atan2(STAIR.z - walkPos.z, walkPos.x - STAIR.x) * 180 / Math.PI, st01 = (90 - sa) / 140;
     let onStair = sr > STAIR.r0 + .2 && sr < STAIR.r1 - .3 && st01 > 0 && st01 < 1;
-    const upOk = (walkPos.x < -30.3 && walkPos.z < 12.5) || (walkPos.z < -3.8 && walkPos.x < -15) || (walkPos.x < -28.3 && walkPos.z > 10.5 && walkPos.z < 12.5);
-    if((onStair && Math.abs(9 * (1 - st01) - stepY) > 2.2) || (!onStair && stepY > 1.6 && walkPos.x < -14 && !upOk)){ walkPos.x = px; walkPos.z = pz0; onStair = stairWas; }   // no stepping through the side of the stair or off the balcony
+    const upOk = (walkPos.x < -30.3 && walkPos.z < 12.5) || (walkPos.z < -3.8 && walkPos.x < -15) || (walkPos.x < -28.3 && walkPos.z > 10.5 && walkPos.z < 12.5) || (walkPos.x >= -15.2 && onDeck(walkPos.x, walkPos.z));
+    if((onStair && Math.abs(9 * (1 - st01) - stepY) > 2.2) || (!onStair && stepY > 1.6 && !upOk)){ walkPos.x = px; walkPos.z = pz0; onStair = stairWas; }   // no stepping through the side of the stair or off the balcony
     stairWas = onStair; const st2 = (90 - Math.atan2(STAIR.z - walkPos.z, walkPos.x - STAIR.x) * 180 / Math.PI) / 140;
-    upstairs = !onStair && stepY > 4 && walkPos.x < -14;
-    const fy2 = onStair ? 9 * (1 - Math.max(0, Math.min(1, st2))) : upstairs ? 9 : floorAt(walkPos.x, walkPos.z); stepY += (fy2 - stepY) * .2;   // up the platform steps, down into the lounge
+    upstairs = !onStair && stepY > 4;
+    const fy2 = onStair ? 9 * (1 - Math.max(0, Math.min(1, st2))) : upstairs ? deckAt(walkPos.x) : floorAt(walkPos.x, walkPos.z); stepY += (fy2 - stepY) * .2;   // up the platform steps, down into the lounge
     const going = Math.hypot(walkPos.x - px, walkPos.z - pz0) > .01;
     walkPos.y = 4.8 + stepY + (going && !still ? Math.abs(Math.sin(now / 160)) * .12 : 0);         // a little bob in the step
     const beat = Math.floor(now / 502); if(going && beat !== lastBeat){ lastBeat = beat; footstep(onStair ? 'stone' : surfaceAt(walkPos.x, walkPos.z)); }
@@ -7640,8 +7685,8 @@ function init(){
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // generous click areas around the lounge, the loft and the whole bookcase
   const zone = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), black); m.visible = false; m.position.set(x, y, z); scene.add(m); m.updateMatrixWorld(); return m; };
-  const shelfZone = zone(7.4, 10.5, .5, 18.1, 7, -9), zones = [shelfZone, zone(8.6, 1.4, 8.6, PIT.x, -.6, PIT.z), zone(18.8, 6, 5.4, -24.3, 12.5, -6.4), zone(4, 6, 16, -31.9, 12.5, 4.8)];
-  loungeHits.push(zones[1]); loftHits.push(zones[2], zones[3]);
+  const shelfZone = zone(7.4, 10.5, .5, 18.1, 7, -9), zones = [shelfZone, zone(8.6, 1.4, 8.6, PIT.x, -.6, PIT.z), zone(18.8, 6, 5.4, -24.3, 12.5, -6.4), zone(4, 6, 16, -31.9, 12.5, 4.8), zone(9, 1.2, 6, 17, 12.7, -6.1), zone(7.6, 6, .1, 17.7, 15, -9.4)];
+  loungeHits.push(zones[1]); loftHits.push(zones[2], zones[3]); studioHits.push(zones[4], zones[5]);
   let t0 = 0;
   function rebuild(){ t0 = performance.now(); pieces.forEach(p => { p.position.y = still ? 0 : 14; p.visible = still; }); }
   const back = s => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(s - 1, 3) + c1 * Math.pow(s - 1, 2); };
@@ -7653,8 +7698,8 @@ function init(){
     if(!tap || fly) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
-    if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits, ...galleryHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, ...poolHits, ...mailHits])[0]; if(w && touch3(w.object)) return; if(w) (bookHits.includes(w.object) || galleryHits.includes(w.object)) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
-    const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits, ...bookHits, ...kitchenHits, ...poolHits, ...gardenHits, ...loungeHits, ...galleryHits, ...loftHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, shelfZone])[0]; let o = h && h.object;
+    if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits, ...galleryHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, ...poolHits, ...mailHits, ...studioHits])[0]; if(w && touch3(w.object)) return; if(w) (bookHits.includes(w.object) || galleryHits.includes(w.object)) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
+    const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits, ...bookHits, ...kitchenHits, ...poolHits, ...gardenHits, ...loungeHits, ...galleryHits, ...loftHits, ...studioHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, shelfZone])[0]; let o = h && h.object;
     if((view === 'room' || view === 'explore') && (!o || gardenHits.includes(o))){                // anywhere in the garden counts as the garden, unless a wall is in the way
       const w = ray.ray.origin, v = ray.ray.direction, wl = w.clone().addScaledVector(v, (-9.6 - w.z) / v.z);
       const seen = wl.x < -34.5 || wl.x > 22.2 || wl.y > (wl.x > 13.4 ? 19.2 : wl.x < -14 ? 21 : 11.8);
@@ -7679,6 +7724,7 @@ function init(){
       else if(poolHits.includes(o)) enter(() => lookAtSpot(SPOTS.pool));
       else if(gardenHits.includes(o)) enter(() => lookAtSpot(SPOTS.garden));
       else if(loungeHits.includes(o)) enter(() => lookAtSpot(SPOTS.lounge));
+      else if(studioHits.includes(o)) enter(() => lookAtSpot(SPOTS.studio));
       else if(loftHits.includes(o)) enter(() => lookAtSpot(SPOTS.loft));
       else if(galleryHits.includes(o)) enter(() => lookAtSpot(SPOTS.gallery));
       else enter(() => lookAtSpot(SPOTS.dog));
