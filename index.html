@@ -1455,7 +1455,6 @@
   .gl-step{ display:flex; gap:16px; align-items:flex-start; }
   .gl-step .label{ margin-bottom:6px; }
   .gl-step p{ margin:0; font-size:15px; line-height:1.6; color:var(--text); max-width:48ch; }
-  .gl-shot{ flex:0 0 auto; width:64px; border-radius:12px; box-shadow:0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent); }
   .gl-arrow{ display:none; color:var(--gl-accent, var(--accent)); font-size:22px; line-height:1; padding-top:20px; }
   @media(min-width:760px){ .gl-arrow{ display:block; } }
   .gl-feats{ list-style:none; margin:0; padding:0; display:grid; gap:14px; }
@@ -2326,7 +2325,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=15"><script defer src="editorial.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=16"><script defer src="editorial.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -2676,9 +2675,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         problem:'Chance AI\'s image analysis is strong, but there\'s no easy way to browse or create skills. The app feels too broad and doesn\'t adapt to each person, which can lead to choice paralysis.',
         role:'Product designer on the AStudio team, focused on Create Visual Skill, the Home screen and the Community tab.',
         decision:'Replace the empty chat with a guided flow of suggestions, while keeping free prompting one tap away.',
-        outcome:'Hi-fi screens for the whole Create Visual Skill flow, including the alternate paths, and a user flow that ties them together.',
-        before:{src:'images/chance/before-clean.jpg', alt:'Before: the original Create Visual Skill screen, an open chat'},
-        after:{src:'images/chance/v2-01-interest.jpg', alt:'After: the guided flow, starting from popular skills and your interests'}
+        decisions:'Start Create Visual Skill with suggested topics and skills instead of a blank chat. Cut the home screen down to two clear actions. Give community skills their own tab, with cards that show who made each one.'
       },
       timeline:[
         {when:'Week 1', items:['First client meeting', 'Problem identification', 'First proposal']},
@@ -4094,17 +4091,16 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     function glanceHtml(g, tint){
       if(!g) return '';
       var style = tint ? ' style="--gl-accent:'+tint.accent+'; --gl-line:'+tint.line+'; --gl-bg:'+tint.bg+'"' : '';
-      // the key decision leads; problem and outcome follow as a short story, with before and after screens when there are some
-      function step(label, text, shot){
+      // the key decision leads; problem and outcome follow as a short story
+      function step(label, text){
         if(!text) return '';
-        return '<div class="gl-step">' + (shot ? '<img class="gl-shot" src="'+shot.src+'" alt="'+shot.alt+'" loading="lazy">' : '') +
-          '<div><div class="label">'+label+'</div><p>'+text+'</p></div></div>';
+        return '<div class="gl-step"><div><div class="label">'+label+'</div><p>'+text+'</p></div></div>';
       }
       var stats = (g.stats || []).map(function(st){ return '<div class="glance-stat"><div class="num">'+st[0]+'</div><div class="cap">'+st[1]+'</div></div>'; }).join('');
       return '<section class="glance" aria-label="At a glance"'+style+'><div class="glance-head label">At a glance · Key decision</div>' +
         (g.decision ? '<p class="gl-decision">'+g.decision+'</p>' : '') +
-        '<div class="gl-strip'+(g.before || g.after ? ' with-shots' : '')+'">' + step('Problem', g.problem, g.before) +
-          (g.problem && g.outcome ? '<span class="gl-arrow" aria-hidden="true">→</span>' : '') + step('Outcome', g.outcome, g.after) +
+        '<div class="gl-strip">' + step('Problem', g.problem) +
+          (g.problem && (g.outcome || g.decisions) ? '<span class="gl-arrow" aria-hidden="true">→</span>' : '') + step('Decisions made', g.decisions) + step('Outcome', g.outcome) +
           (g.features ? '<div class="gl-step"><div><div class="label">Features I designed</div><ul class="gl-feats">' + g.features.map(function(f){
             return '<li><button type="button" data-jump="'+f.to+'">'+f.t+'</button><span>'+f.d+'</span></li>'; }).join('') + '</ul></div></div>' : '') + '</div>' +
         (g.role ? '<p class="gl-role"><span class="label">My role</span>'+g.role+'</p>' : '') +

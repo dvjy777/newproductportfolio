@@ -23,7 +23,7 @@ html.ed .hero h1 em{ font-style:normal; }
 html.ed .hero, html.ed .hero h1.split .w{ animation:none; }   /* the first thing people read is there right away */
 html.ed .section{ padding:clamp(90px,11vw,170px) 0 0; border:0; }
 html.ed .section-head{ margin-bottom:44px; }
-html.ed .section-head h2{ font-size:var(--big); line-height:.92; letter-spacing:-.03em; font-weight:600; }
+html.ed .section-head h2{ font-size:clamp(30px,3.1vw,54px); line-height:.92; letter-spacing:-.03em; font-weight:600; }
 html.ed .live-bar{ border-radius:999px; padding:0 24px; box-shadow:none; text-transform:none; letter-spacing:-.01em; font-size:14px; }
 html.ed .lb-aura{ display:none; }
 html.ed .lb-wrap{ margin-top:var(--g); }
