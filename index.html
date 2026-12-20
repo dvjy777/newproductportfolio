@@ -1451,14 +1451,13 @@
   .glance-head{ color:var(--gl-accent, var(--accent)); margin-bottom:16px; }
   .gl-decision{ margin:0 0 26px; font-size:clamp(20px, 2.1vw, 27px); line-height:1.32; letter-spacing:-.01em; font-weight:500; color:var(--text); max-width:46ch; text-wrap:pretty; }
   .gl-strip{ display:grid; gap:18px; padding-top:22px; border-top:1px solid var(--gl-line, rgba(11,151,165,.15)); }
-  @media(min-width:760px){ .gl-strip{ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:28px; align-items:start; } }
+  @media(min-width:760px){ .gl-strip{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; align-items:start; } }
   .gl-step{ display:flex; gap:16px; align-items:flex-start; }
   .gl-step .label{ margin-bottom:6px; }
   .gl-step p{ margin:0; font-size:15px; line-height:1.6; color:var(--text); max-width:48ch; }
-  .gl-arrow{ display:none; color:var(--gl-accent, var(--accent)); font-size:22px; line-height:1; padding-top:20px; }
-  @media(min-width:760px){ .gl-arrow{ display:block; } }
   .gl-feats{ list-style:none; margin:0; padding:0; display:grid; gap:14px; }
   .gl-feats button{ display:block; padding:0; border:0; background:none; font:inherit; font-size:15px; color:var(--text); text-align:left; cursor:pointer; }
+  .gl-feats b{ display:block; font-size:15px; font-weight:inherit; color:var(--text); }
   .gl-feats button:hover{ color:var(--gl-accent, var(--accent)); }
   .gl-feats span{ display:block; margin-top:2px; font-size:13.5px; line-height:1.45; color:var(--text-muted); }
   .gl-role{ margin:20px 0 0; font-size:13.5px; line-height:1.55; color:var(--text-muted); }
@@ -2325,7 +2324,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=16"><script defer src="editorial.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=17"><script defer src="editorial.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -2665,7 +2664,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       meta:[
         ['Role', 'Product Designer, focused on Create Visual Skill, the Home screen and the Community tab'],
         ['Duration', '2 months (September 2026 – October 2026)'],
-        ['Team', 'AStudio (Lucy Liu, River Ramirez, Nina Qiu)'],
+        ['Team', 'AStudio'],
         ['Client', 'Chance AI'],
         ['Project type', 'Product Design, User Testing, Prototyping'],
         ['Keywords', 'AI agent, Visual Language Model, Social AI']
@@ -2675,7 +2674,12 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         problem:'Chance AI\'s image analysis is strong, but there\'s no easy way to browse or create skills. The app feels too broad and doesn\'t adapt to each person, which can lead to choice paralysis.',
         role:'Product designer on the AStudio team, focused on Create Visual Skill, the Home screen and the Community tab.',
         decision:'Replace the empty chat with a guided flow of suggestions, while keeping free prompting one tap away.',
-        decisions:'Start Create Visual Skill with suggested topics and skills instead of a blank chat. Cut the home screen down to two clear actions. Give community skills their own tab, with cards that show who made each one.'
+        features:[
+          {t:'Guided Create Visual Skill flow', d:'Pick a topic, choose a skill, then check a summary before it builds'},
+          {t:'Simpler home screen', d:'Two clear actions: Snap to Know and Create Visual Skill'},
+          {t:'Visual skills tab', d:'A board for browsing what other people made, by topic'},
+          {t:'Skill card', d:'Shows who made it, how many people like it and what it\'s for'}
+        ]
       },
       timeline:[
         {when:'Week 1', items:['First client meeting', 'Problem identification', 'First proposal']},
@@ -2697,7 +2701,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         ]},
         {title:'Competitive analysis', entries:[
           'We\'ve looked at similar products in the field, including Wabi (top competitor), Google Lens, Pinterest, Apple Intelligence, and more, to identify the gaps and opportunities.',
-          {media:[{src:'images/chance/positioning.svg', alt:'Positioning map of how you ask (snap and go, to talk it through) against what you get back (exact match, to ideas). Bing, Google Lens and Apple Visual Intelligence sit low and to the left, Pinterest Lens high on the left, and Chance AI today high on the right; with a guided flow, Chance AI moves left.'}], caption:'Where Chance AI sits · placed from the competitive analysis by River Ramirez and Nina Qiu'},
+          {media:[{src:'images/chance/positioning.svg', alt:'Positioning map of how you ask (snap and go, to talk it through) against what you get back (exact match, to ideas). Bing, Google Lens and Apple Visual Intelligence sit low and to the left, Pinterest Lens high on the left, and Chance AI today high on the right; with a guided flow, Chance AI moves left.'}], caption:'Where Chance AI sits · placed from the competitive analysis by the AStudio team'},
           {wide:true, screens:[
             {src:'images/chance/comp-google-lens.jpg', title:'Google Lens', d:'Overview, visual matches and pages with the image', alt:'Google Lens result: a photo of a room with tabs for Overview, Visual Matches and Pages with this image, and a written description'},
             {src:'images/chance/comp-wabi.jpg', title:'Wabi', d:'Builds mini-apps through a chat with suggested options', alt:'Wabi chat: the assistant asks what kind of mini-app to build and offers four numbered options for a habit tracker'}
@@ -2994,7 +2998,12 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         problem:'Streaming offers so much that choosing gets hard, and harder with more people. In our interviews, 4 of 9 people said group disagreement made choosing take longer, and one spent 40 minutes picking with their dad before giving up.',
         role:'Product designer on a team of three. I owned the prototype from the first swipe flow to the final version, and made the final calls on what to change after usability testing.',
         decision:'Less is more. Usability testing taught me that the best fix was often to cut the friction that got in the way of the core experience: picking something together and watching it.',
-        outcome:'A working prototype across the TV, the Netflix app, and a mobile browser for guests without an account. Two features were reworked after testing, and five smaller fixes came straight from testers.',
+        features:[
+          {t:'Swiping on your own phone', d:'10 titles each, with color-coded No, Maybe and Yes'},
+          {t:'Shortlist and vote', d:'The TV shows the top three, and everyone votes from their phone'},
+          {t:'Host remote', d:'One tap pauses for a break, with no group vote'},
+          {t:'Saved scenes and debrief', d:'Save a moment while watching, then replay it together'}
+        ],
         stats:[['9','interviews, ages 20 to 53'], ['6','people in usability testing'], ['10 → 3','titles swiped, then shortlisted']]
       },
       // photo: Vitaly Gariev, Pexels (free license). The six steps it replaced are in How it works
@@ -3196,7 +3205,12 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         problem:'Dating apps match people on profiles, and very few matches ever turn into a real meeting. The first impression is a photo and a bio, not how someone actually is with you.',
         role:'Product designer, solo, from concept and flows to a working prototype built with AI coding tools.',
         decision:'Replace profiles with a shared act: strangers meet by sketching together, and a mediation triangle lets each person decide how much AI, the artist, or they themselves shape the match.',
-        outcome:'A working multi-screen prototype, from onboarding to a shared canvas. User testing led me to let people adjust their mediation right from the lobby.',
+        features:[
+          {t:'Three opening questions', d:'They replace the profile form'},
+          {t:'Identity Signifier', d:'An avatar made from your answers, instead of a photo'},
+          {t:'Mediation triangle', d:'Set how much AI, the artist or you shape the match'},
+          {t:'Shared canvas', d:'Two strangers, one prompt and one timer'}
+        ],
         stats:[['16','versions of the prototype in 8 weeks'], ['10+','people tested the prototype'], ['3','onboarding questions instead of a profile form']]
       },
       tools:'Claude, Gemini, Vercel, Railway, HTML, CSS',
@@ -3290,7 +3304,12 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         problem:'Emotions are hard to name and even harder to move through. I wanted to see what happens when a feeling becomes something you can see and walk into.',
         role:'Designer, solo: concept, mobile web app, projection system, and the physical installation.',
         decision:'After testing, I added an "in between" emotion category so people weren\'t forced into a negative feeling, and kept a short wait between zones as deliberate friction for reflection.',
-        outcome:'A live, three-zone installation where each visitor\'s phone drove the room\'s light in real time. Visitors described it as relaxing, meditative, even transformative.',
+        features:[
+          {t:'Emotion picker', d:'26 color-coded feelings: light, in between and heavy'},
+          {t:'Six intentions', d:'Choose what to do with the feeling, like let it go or understand it'},
+          {t:'Queue screen', d:'A 10-second pause with an orb that matches the room'},
+          {t:'Three-zone room', d:'Projections react to each visitor\'s phone, ending inside a tent'}
+        ],
         stats:[['50–60','participants at the exhibition'], ['26','emotions to choose from'], ['3','physical zones, one phone journey']]
       },
       tools:'Supabase, Claude, Vercel, TouchDesigner, Adobe Suite',
@@ -3351,7 +3370,12 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         problem:'Screen-heavy work leaves people drained, and meditation apps mostly add another flat screen. I wanted a short break that feels immersive without needing a headset.',
         role:'AI workflow and interface designer, solo: research, visual direction, and a working web AR prototype built with AI tools.',
         decision:'I chose native web AR over Unity and 8th Wall so it runs in any browser, and moved away from constant self-view after testers said watching their own face was tiring.',
-        outcome:'A live prototype on desktop and mobile, tested with 10+ researchers at NYU Tandon and shared with Scott Stein at CNET and Jesse Damiani of Reality Studies. Scott singled out the petal animation for how clearly it guides the breath.',
+        features:[
+          {t:'Glass lotus', d:'Opens and closes to guide each breath'},
+          {t:'Three breathing rhythms', d:'Pick one and follow the on-screen cues'},
+          {t:'AR mask', d:'Follows your face, right in the browser'},
+          {t:'Camera-free mode', d:'Breathe along without watching your own face'}
+        ],
         stats:[['10+','researchers at NYU Tandon tried it'], ['5','versions in 6 weeks'], ['2','platforms, desktop and mobile']]
       },
       tools:'Google MediaPipe, Three.js, CodePen, Claude, ChatGPT, Gemini, Meshy AI',
@@ -4091,7 +4115,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     function glanceHtml(g, tint){
       if(!g) return '';
       var style = tint ? ' style="--gl-accent:'+tint.accent+'; --gl-line:'+tint.line+'; --gl-bg:'+tint.bg+'"' : '';
-      // the key decision leads; problem and outcome follow as a short story
+      // the key decision leads; the problem and what was designed for it follow. A feature with `to` jumps to its section
       function step(label, text){
         if(!text) return '';
         return '<div class="gl-step"><div><div class="label">'+label+'</div><p>'+text+'</p></div></div>';
@@ -4100,9 +4124,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       return '<section class="glance" aria-label="At a glance"'+style+'><div class="glance-head label">At a glance · Key decision</div>' +
         (g.decision ? '<p class="gl-decision">'+g.decision+'</p>' : '') +
         '<div class="gl-strip">' + step('Problem', g.problem) +
-          (g.problem && (g.outcome || g.decisions) ? '<span class="gl-arrow" aria-hidden="true">→</span>' : '') + step('Decisions made', g.decisions) + step('Outcome', g.outcome) +
-          (g.features ? '<div class="gl-step"><div><div class="label">Features I designed</div><ul class="gl-feats">' + g.features.map(function(f){
-            return '<li><button type="button" data-jump="'+f.to+'">'+f.t+'</button><span>'+f.d+'</span></li>'; }).join('') + '</ul></div></div>' : '') + '</div>' +
+          (g.features ? '<div class="gl-step"><div><div class="label">What I designed</div><ul class="gl-feats">' + g.features.map(function(f){
+            return '<li>'+(f.to ? '<button type="button" data-jump="'+f.to+'">'+f.t+'</button>' : '<b>'+f.t+'</b>')+'<span>'+f.d+'</span></li>'; }).join('') + '</ul></div></div>' : '') + '</div>' +
         (g.role ? '<p class="gl-role"><span class="label">My role</span>'+g.role+'</p>' : '') +
         (stats ? '<div class="glance-stats">'+stats+'</div>' : '') + '</section>';
     }

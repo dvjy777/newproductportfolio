@@ -101,13 +101,12 @@ html.ed #case-view .glance{ border-radius:0; background:none; padding:0; margin:
 html.ed #case-view .glance-head{ font-size:16px; color:var(--text-muted); margin-bottom:14px; }
 html.ed #case-view .gl-decision{ font-size:var(--big); line-height:.96; letter-spacing:-.03em; font-weight:600; max-width:none; margin-bottom:56px; }
 html.ed #case-view .gl-strip{ border:0; padding:0; gap:var(--g); }
-html.ed #case-view .gl-arrow{ display:none; }
 html.ed #case-view :is(.meta-grid,.case-intro){ max-width:none; width:100%; }
 html.ed.light #case-view .case-hmw.band:not(.dark) .statement-quote{ color:#000; }
 html.ed #case-view .gl-step p{ font-size:20px; line-height:1.15; letter-spacing:-.015em; }
 html.ed #case-view .gl-feats{ gap:16px; }
 @media(max-width:759px){ html.ed #case-view .gl-strip:has(.gl-feats){ row-gap:36px; } }
-html.ed #case-view .gl-feats button{ font-size:20px; line-height:1.15; letter-spacing:-.015em; }
+html.ed #case-view .gl-feats :is(button,b){ font-size:20px; line-height:1.15; letter-spacing:-.015em; }
 html.ed #case-view .gl-feats span{ font-size:16px; line-height:1.2; margin-top:3px; }
 html.ed #case-view .gl-role{ font-size:16px; line-height:1.15; margin-top:32px; }
 html.ed #case-view .case-block{ padding:clamp(90px,11vw,170px) 0 0; }
