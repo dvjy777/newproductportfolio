@@ -2383,6 +2383,7 @@
     transition:opacity .25s ease, transform .25s ease; z-index:80; max-width:88vw; text-align:center;
   }
   .toast.show{ opacity:1; transform:translate(-50%,0); }
+  .thumb .card-motion{ position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; }
 </style>
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
@@ -2552,6 +2553,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   var projects = [
     {
       slug:'claude', company:'Claude', tagline:'Large Language Model Interface',
+      cardBg:'#EFEAE1', cardMotion:'claude-prototype/motion.html?v=3',   // the landing card: one flat camera diving through the features, a 22s loop
       title:'Claude: Side Quests', word:'Claude',
       coverLight:true,
       logo:sparkSvg('#D97757'),
@@ -2705,6 +2707,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     },
     {
       slug:'chance-ai', depth:true, company:'Chance AI x AStudio', tagline:'AI agent · Visual Language Model · 2026',
+      cardMotion:'chance-prototype/motion.html?v=2',   // the landing card: close-ups of the real components, one 27s loop
       title:'Reimagining Visual Agent', word:'Chance AI',
       heroEmbed:{src:'chance-prototype/', title:'Chance AI clickable prototype'},
       // home card: the liquid-glass demo loop in a phone (old floating-cards cover kept below as cardFloatOld)
@@ -3580,10 +3583,10 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     a.className = 'card' + (p.locked ? ' locked' : ''); if(!p.locked) a.href = '#work/'+p.slug; else a.setAttribute('aria-disabled', 'true');
     a.dataset.slug = p.slug;
     if(p.accent) a.style.setProperty('--card-accent', p.accent);
-    var devices = p.cardFloat ? floatCardsHtml(p.cardFloat) : p.cardPhone ? phoneMockHtml({phone:p.cardPhone.src, poster:p.cardPhone.poster, alt:p.cardPhone.alt, bare:p.cardPhone.bare}) :
+    var devices = p.cardMotion ? '<iframe class="card-motion" src="'+p.cardMotion+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>' : p.cardFloat ? floatCardsHtml(p.cardFloat) : p.cardPhone ? phoneMockHtml({phone:p.cardPhone.src, poster:p.cardPhone.poster, alt:p.cardPhone.alt, bare:p.cardPhone.bare}) :
       p.cardDemo ? (p.cardDesktop ? '<div class="card-duo"><div class="mac-mock"><div class="lid"><div class="proto-screen mac-scr"><iframe src="'+p.cardDesktop+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div></div><div class="base"></div></div>' : '') +
         '<div class="proto-screen card-demo"><iframe src="'+p.cardDemo+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div>' + (p.cardDesktop ? '</div>' : '') : heroDevicesHtml(p);
-    var bg = devices ? heroBackground(p) : (p.coverBg || p.gradient);
+    var bg = p.cardMotion ? (p.cardBg || '#eef0f8') : devices ? heroBackground(p) : (p.coverBg || p.gradient);
     a.innerHTML =
       '<div class="thumb'+(devices ? ' has-devices' : '')+(heroGlow(p) ? ' has-glow' : '')+(p.cover ? ' has-cover' : '')+(p.coverDark ? ' dark' : '')+(p.coverLight ? ' light' : '')+'" style="background:'+bg+'">'+
         '<div class="lens"'+(bg ? ' style="background:'+bg+'"' : '')+'>'+
