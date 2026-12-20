@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch Together in motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Four friends carry the story from the questions to the debrief. Flat and 2D: 1em = 1% of the card's width, origin in the middle. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:Inter,-apple-system,"Segoe UI",sans-serif;user-select:none;background:#000}
+#glow{position:absolute;inset:0;background:radial-gradient(75% 60% at 50% 112%,rgba(229,9,20,.62),rgba(120,4,10,.28) 50%,transparent)}
+#w{position:absolute;left:50%;top:50%}#w>*,.c{position:absolute;left:0;top:0}.c{transform:translate(-50%,-50%)}
+svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.t{position:absolute;white-space:nowrap}.t b,.t span{display:block;line-height:1.1}
+.face{width:20em;height:20em;border-radius:2.4em;overflow:hidden}
+.face i{position:absolute;top:6em;width:2.4em;height:2.4em;border-radius:50%;background:#fff}
+.face svg{position:absolute;left:0;top:0;width:100%;height:100%;stroke:#fff;stroke-width:1.3}
+.face em{position:absolute;left:7em;top:10.6em;width:8.6em;height:5.6em;border-radius:1em 1em 5em 5em;background:#fff;transform-origin:50% 0;overflow:hidden}.face em::after{content:"";position:absolute;left:2em;right:2em;bottom:-1.2em;height:3em;border-radius:50%;background:#E50914}
+.ring{width:22.6em;height:22.6em;border-radius:3.6em;border:.8em solid #fff}
+.pic{overflow:hidden;background:#181818}.pic img,.ci img,.th img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;height:10.4em;border-radius:5.2em;background:#333;display:grid;place-items:center}.chip span{font-size:4em;font-weight:600;white-space:nowrap}
+.card{background:#232323;border-radius:1.6em;overflow:hidden}.ci{position:absolute;left:0;right:0;top:0;height:27em;overflow:hidden}
+.cb{position:absolute;left:2.4em;right:1em;top:29em}.cb>b{display:block;font-size:4em;line-height:1.1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.mt{display:flex;gap:1em;align-items:center;margin-top:1.3em;color:#c9c9c9}.mt span{font-size:2.4em;line-height:1.5}.mt .bx{font-size:1.9em;padding:0 .4em;border-radius:.2em;background:#6b6b6b;color:#fff;font-weight:600}.mt .ln{background:none;box-shadow:inset 0 0 0 .08em #8c8c8c;color:#c9c9c9}
+.tg{display:flex;gap:1em;margin-top:1.8em}.tg span{font-size:2.3em;font-weight:500;background:#0c0c0c;padding:.45em .7em;border-radius:.4em}
+.vt{position:absolute;left:2.4em;top:34.6em}.vt u{display:inline-block;text-decoration:none;background:#E50914;border-radius:.2em;padding:.2em .4em;font-size:2.7em;font-weight:700}.vt p{font-size:2.5em;line-height:1.3;margin-top:.6em;color:#dcdcdc;white-space:nowrap}
+.stp{position:absolute;right:2em;top:2em;width:9em;height:9em;border-radius:50%;display:grid;place-items:center}.stp svg{width:56%;stroke-width:3}
+.rb{width:11em;height:11em;border-radius:50%;display:grid;place-items:center}.rb svg{width:46%;stroke-width:2.4}
+.pill{border-radius:9em;display:flex;align-items:center;justify-content:center;gap:1.2em;white-space:nowrap}.pill span{font-size:3.1em;font-weight:600}.pill svg{width:3.8em;stroke-width:2.2}
+.ph{width:46em;height:60em;border-radius:6.5em 6.5em 0 0;background:#000;box-shadow:inset 0 0 0 .3em #626267,inset 0 0 0 .95em #101012;transform:translate(-50%,0)!important}
+.ph s{position:absolute;left:16.5em;top:2em;width:13em;height:2.6em;border-radius:2em;background:#1b1b1d}
+.th{overflow:hidden;border-radius:.8em;background:#222}
+.re{height:6.4em;border-radius:3.2em;padding:0 2em 0 1em;background:rgba(0,0,0,.62);display:flex;align-items:center;gap:1em}.re i{font-style:normal;font-size:4em;line-height:1}.re span{font-size:2.6em;font-weight:600}
+#tap{width:6em;height:6em;border-radius:50%;background:rgba(255,255,255,.72)}
+.ray{position:absolute;top:-60em;height:120em;transform-origin:50% 50%;mix-blend-mode:screen}
+</style></head><body><div id="stage" aria-hidden="true"><div id="glow"></div><div id="w"></div></div>
+<script>
+'use strict';
+const T = 30, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], W = $('#w');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, p) => a + (b - a) * p;
+const E = { io: p => p < .5 ? 8 * p ** 4 : 1 - 8 * (1 - p) ** 4, soft: p => p * p * (3 - 2 * p), out: p => 1 - (1 - p) ** 4, in: p => p ** 3, lin: p => p, pop: p => 1 + 2.5 * (p - 1) ** 3 + 1.5 * (p - 1) ** 2 };
+const ramp = (t, a, b, e = 'out') => E[e](clamp((t - a) / (b - a))), bump = (t, a, d = .3) => Math.sin(Math.PI * clamp((t - a) / d));
+function track(keys){ let prev = {}; const ks = keys.map(([t, v, e]) => { prev = { ...prev, ...v }; return { t, v: prev, e: e || 'io' }; });
+  return t => { let i = 0; while (i < ks.length && ks[i].t <= t) i++; if (!i) return ks[0].v; if (i === ks.length) return ks[i - 1].v; const a = ks[i - 1], b = ks[i], q = (t - a.t) / (b.t - a.t), hop = b.e[0] === '^', p = E[hop ? 'soft' : b.e](q), o = {}; for (const k in b.v) { const s = a.v[k] ?? b.v[k]; o[k] = mix(s, b.v[k], p); } if (hop) { o.y -= +b.e.slice(1) * 4 * q * (1 - q); o.air = Math.sin(Math.PI * q); } return o; }; }
+const els = []; function add(html, at, tick){ const d = document.createElement('div'); d.innerHTML = html; W.appendChild(d); const it = { el: d, box: d.firstChild, at, tick }; els.push(it); return it; }
+const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', Q = '<svg viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.500h.01"/></svg>', V = '<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>', MARK = '<svg viewBox="0 0 24 24" stroke-width="2.2"><path d="M7 4h10v16l-5-3.600L7 20z"/></svg>';
+const IMG = { n: 'still-nobody.jpg', i: 'still-night.jpg', w: 'still-wednesday.jpg' }, pic = (k, extra = '') => `<div class="c pic"><img src="${IMG[k]}" alt="">${extra}</div>`;
+const sized = (b, v) => { b.style.width = v.w + 'em'; b.style.height = v.h + 'em'; b.style.borderRadius = v.r + 'em'; };
+
+
+const CROP = [['w', '50% 30%'], ['i', '22% 40%'], ['n', '30% 40%'], ['i', '72% 40%'], ['n', '70% 40%'], ['w', '46% 40%'], ['i', '50% 40%'], ['n', '50% 50%']];
+const fade = (t, a, b, c, d) => ramp(t, a, b, 'soft') * (1 - ramp(t, c, d, 'soft'));
+const text = (html, x, y, o, extra = '') => add(`<div class="t" style="${extra}">${html}</div>`, t => ({ x, y, s: 1, o: o(t) }));
+
+/* a wall of titles behind the profile picker */
+[-1, 0, 1].forEach(r => { for (let i = 0; i < 8; i++) { const [k, pos] = CROP[(i * 3 + r + 1 + 8) % 8]; add(`<div class="c pic" style="width:25em;height:14.400em;border-radius:1em"><img src="${IMG[k]}" style="object-position:${pos}" alt=""></div>`, t => { const q = t > 20 ? t - T : t, a = -.19, X0 = -95 + i * 27 + (r ? 9 : 0) + q * 2.200 * (r ? 1 : -1), Y = r * 17; return { x: X0 * Math.cos(a) - Y * Math.sin(a), y: X0 * Math.sin(a) + Y * Math.cos(a) - 3, rot: -10.900, s: 1, o: .3 * (1 - ramp(q, 2, 2.700, 'soft')) * ramp(q, -1.200, -.2, 'soft') }; }); } });
+add('<div style="position:absolute;left:-60em;top:-50em;width:120em;height:100em;background:radial-gradient(50% 42% at 50% 50%,rgba(0,0,0,.82),rgba(0,0,0,.35))"></div>', t => { const q = t > 20 ? t - T : t; return { x: 0, y: 0, s: 1, o: ramp(q, -1.2, -.2, 'soft') * (1 - ramp(q, 2, 2.7, 'soft')) }; });
+
+/* three questions, as the real components: each page slides in with its chips */
+const PAGES = [["Who’s joining tonight?", [['Date night', 'Friends', 'Family'], ['Roommates', 'Coworkers'], ['Movie', 'Show', 'Both']]], ["Set tonight’s vibe", [['Edge of your seat', 'Light & funny'], ['Mind-bending', 'Cozy', 'Heartfelt'], ['Zone out', 'A little', 'Full focus']]], ['Make it yours', [['Sci-fi', 'Thriller', 'Comedy'], ['Documentary', 'Drama', 'Horror'], ['Gore', 'Jump scares', 'Sad endings']]]];
+const PICK = { Friends: [0, 3.35], Both: [2, 3.6], 'Edge of your seat': [0, 5.5], 'Light & funny': [1, 5.75], 'Mind-bending': [2, 5.95], 'A little': [3, 6.2], Thriller: [1, 7.900], 'Sci-fi': [0, 8.1], Drama: [3, 8.25], 'Jump scares': [2, 8.450] }, SPOT = {};
+const page = t => -1.100 + 1.100 * ramp(t, 2.6, 3.3, 'out') + ramp(t, 4.850, 5.500) + ramp(t, 7.250, 7.900);
+PAGES.forEach(([title, rows], p) => {
+  let h = `<div class="t" style="left:-43em;top:-25em"><b style="font-size:7.400em;letter-spacing:-.03em">${title}</b></div>`;
+  rows.forEach((r, j) => { let x = -43; r.forEach(c => { const w = c.length * 2.150 + 8.500, y = -12.500 + j * 12; SPOT[c] = { x: x + w / 2, y: y + 5.2, w }; h += `<div class="chip" data-c="${c}" style="left:${x}em;top:${y}em;width:${w}em"><span>${c}</span></div>`; x += w + 1.600; }); });
+  add(`<div>${h}</div>`, t => ({ x: (p - page(t)) * 108, y: 0, s: 1, o: t > 2.5 && t < 10.2 && Math.abs(p - page(t)) < 1 ? 1 : 0 }), (t, b) => { b.firstChild.style.opacity = p === 2 ? 1 - ramp(t, 9.35, 9.7, 'soft') : 1; $$('.chip', b).forEach((e, n) => { const k = PICK[e.dataset.c], on = k && t > k[1] + .4, d = (p - page(t)) * 14 * (n % 3), g = p === 2 ? ramp(t, 9.350 + n * .03, 9.800 + n * .03, 'in') : 0; e.style.background = on ? '#fff' : '#333'; e.style.color = on ? '#000' : '#fff'; e.style.opacity = k && p === 2 ? (t > 9.500 ? 0 : 1) : 1 - g; e.style.transform = `translate(${d}em,${g * 14}em) scale(${k ? 1 - .14 * bump(t, k[1] + .36, .22) + .1 * bump(t, k[1] + .56, .3) : 1})`; }); });
+});
+add('<div style="position:absolute;left:-43em;top:-.5em;width:86em;height:1em;border-radius:1em;background:#4a4a4a;overflow:hidden"><i style="position:absolute;inset:0;background:#E50914;transform-origin:0 50%"></i></div>', t => ({ x: 0, y: -30.500, s: 1, o: fade(t, 2.6, 3, 9.4, 9.8) }), (t, b) => b.firstChild.style.transform = `scaleX(${(1 + page(t) + .000) / 3})`);
+
+/* the answers turn into titles: chips grow into cards, cards get swiped, and the keepers line up as the shortlist */
+const CARDS = [
+  { k: 'n', name: 'Nobody Wants This', yr: '2024', len: '2 Seasons', tags: ['Light & funny', 'Cozy'], from: 'Drama', n: 3, q: '“Funny and cozy.”', who: 1, sx: -31.500, out: 12.100, pos: '50% 40%' },
+  { k: 'w', name: 'Wednesday', yr: '2022', len: '2 Seasons', tags: ['Spooky', 'Mind-bending'], from: 'Jump scares', n: 3, q: '“We all liked the trailer.”', who: 2, sx: 31.500, out: 11.1, pos: '50% 30%' },
+  { k: 'i', name: 'Into the Night', yr: '2020', len: '2 Seasons', tags: ['Edge of your seat'], from: 'Thriller', n: 4, q: '“Short episodes, big tension.”', who: 0, sx: 0, out: 13.3, pos: '50% 40%' }];
+const WHO = ['#2389E6', '#E50914', '#FFB000', '#5F8F3E'], NAMES = ['Bert', 'Lilah', 'Hannah', 'Fred'];
+add('<div class="chip c" style="background:#fff;color:#000"><span>Sci-fi</span></div>', t => { const a = SPOT['Sci-fi'], p = ramp(t, 9.5, 10.3); return { x: mix(a.x, 0, p), y: mix(a.y, -8, p), s: 1 - .6 * p, o: t > 9.5 ? 1 - ramp(t, 9.9, 10.2, 'soft') : 0 }; }, (t, b) => b.style.width = SPOT['Sci-fi'].w + 'em');
+[2, 0, 1].forEach((i, z) => { const c = CARDS[i], a = SPOT[c.from];
+  const deck = (2 - z), tr = track([[9.5, { x: a.x, y: a.y, w: a.w, h: 10.4, r: 5.2, s: 1, rot: 0, o: 1 }], [10.4 + z * .08, { x: deck * 1.2, y: -8 - deck * 1.600, w: 43, h: 50, r: 1.6, rot: deck * 1.200 }], [z ? CARDS[[0, 1][2 - z]].out : 11.1, {}], ...(i === 1 ? [] : [[(i === 0 ? 11.1 : 12.1) + .4, { x: 0, y: -8, rot: 0 }, 'pop']]), [c.out - .25, { x: 0, y: -8, rot: 0 }, 'pop'],
+    ...(i === 2 ? [[13.3, {}], [13.5, { s: 1.07 }, 'soft'], [13.9, { s: 1 }, 'soft']] : [[c.out, { x: -2, rot: -3 }, 'soft'], [c.out + .55, { x: 36, y: -14, rot: 16 }, 'out'], [c.out + .9, { x: 74, y: -20, rot: 24 }, 'in'], [13.5, { x: c.sx * 3, y: -5, rot: 0 }, 'lin']]),
+    [13.900, i === 2 ? {} : { x: c.sx * 3, y: -5, rot: 0, w: 30, h: 39 }, 'lin'], [14.8, { x: c.sx, y: -4, w: 30, h: 39, s: 1 }], [16.5, {}], ...(i === 2 ? [[16.9, { s: 1.06 }, 'soft'], [17.3, { o: 0 }, 'lin']] : [[17.1, { y: 60, rot: c.sx / 3 }, 'in'], [17.2, { o: 0 }, 'lin']]), [T, {}]]);
+  add(`<div class="c card"><div class="ci"><img src="${IMG[c.k]}" style="object-position:${c.pos}" alt=""></div><div class="cb"><b>${c.name}</b><div class="dt"><div class="mt"><span>${c.yr}</span><span class="bx">TV-MA</span><span>${c.len}</span><span class="bx ln">HD</span></div><div class="tg">${c.tags.map(x => `<span>${x}</span>`).join('')}</div></div></div><div class="vt"><u>${c.n} of 4 want this</u><p>${c.q}</p><p style="color:#9b9b9b">Loved by ${NAMES[c.who]}</p></div><div class="stp" style="background:#1B9A4B">${V}</div><div class="chip" style="position:absolute;inset:0;height:auto;background:#fff;color:#000"><span>${c.from}</span></div></div>`,
+    t => t < 9.5 ? { x: 0, y: 0, s: 1, o: 0 } : tr(t), (t, b, v) => { const f = v.w / 43, g = ramp(t, 9.700, 10.050, 'soft'), sl = ramp(t, 13.9, 14.5, 'soft'); b.style.fontSize = f + 'em'; b.style.width = '43em'; b.style.height = v.h / f + 'em'; b.style.borderRadius = v.r / f + 'em'; b.style.overflow = 'hidden'; const ch = b.lastChild; ch.style.opacity = 1 - g; ch.firstChild.style.fontSize = 4 / f + 'em'; $('.dt', b).style.opacity = 1 - sl; $('.vt', b).style.opacity = sl; const st = $('.stp', b); st.style.transform = `scale(${i === 2 ? 0 : Math.max(0, ramp(t, c.out - .1, c.out + .25, 'pop')) * (1 - sl)})`; b.style.boxShadow = i === 2 && t > 16.2 ? 'inset 0 0 0 .5em #fff' : 'none'; });
+});
+[[X, '#B4545E', -15], [Q, '#E57C0A', 0], [V, '#1B9A4B', 15]].forEach(([g, c, x], i) => add(`<div class="c rb" style="background:${c}">${g}</div>`, t => ({ x, y: 25.500, s: Math.max(0, ramp(t, 10.3 + i * .07, 10.700 + i * .07, 'pop')) * (1 - ramp(t, 12.8, 13.050, 'soft')) * (i === 2 ? 1 - .2 * bump(t, 11, .25) - .2 * bump(t, 12, .25) : 1), o: t > 10.2 && t < 13.1 ? 1 : 0 })));
+const THUMB = '<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-8c1.600 0 2.600 1 2.400 2.600L13 9h5.500c1.300 0 2.200 1.200 1.900 2.400l-1.600 7c-.2 1-1 1.600-2 1.600H7"/></svg>';
+add(`<div class="c pill" style="width:43em;height:11em;background:#E50914">${THUMB}<span style="font-size:3.6em">Love it</span></div>`, t => ({ x: 0, y: 25.5, s: Math.max(0, ramp(t, 12.9, 13.25, 'pop')) * (1 - .1 * bump(t, 13.3, .25)) * (1 - ramp(t, 13.8, 14.1, 'soft')), o: t > 12.8 && t < 14.1 ? 1 : 0 }));
+text('<b style="font-size:6em;letter-spacing:-.03em">Your shortlist</b>', -46.500, -36.300, t => fade(t, 14.2, 14.600, 16.5, 16.8));
+
+/* the pick becomes the TV, and the TV never leaves again until the night is over */
+const TV = { x: 0, y: -12, w: 90, h: 46 };
+const film = track([[16.7, { x: 0, y: -14, w: 31.800, h: 20, r: 1.2, s: 1, rot: 0, o: 0 }], [16.9, { o: 1 }, 'lin'], [17.8, { x: 0, y: 0, w: 124, h: 78, r: 0 }], [18.200, {}], [19, { ...TV, r: 1.4 }], [28.100, {}], [28.9, { s: .7, o: 0 }, 'in'], [T, {}]]);
+add(`<div class="c pic"><img src="${IMG.i}" alt=""><i style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),transparent 35%,rgba(0,0,0,.86))"></i><i class="dim" style="position:absolute;inset:0;background:#050505"></i></div>`, t => t < 16.7 ? { x: 0, y: 0, s: 1, o: 0 } : film(t), (t, b, v) => { b.style.width = v.w + 'em'; b.style.height = v.h + 'em'; b.style.borderRadius = v.r + 'em'; b.style.boxShadow = t > 18.2 ? '0 0 0 .35em #3b3b3e' : 'none'; const fr = t > 23.9 ? 1 : 0; $('img', b).style.transform = `scale(${1.05 + .12 * ramp(t, 17, 24, 'lin') * (1 - fr) + .12 * fr * ramp(t, 23.9, 29, 'lin')})`; $('.dim', b).style.opacity = .84 * fade(t, 21.600, 22, 23.500, 24); b.style.filter = `brightness(${1 + 1.4 * bump(t, 20.450, .4)})`; });
+text('<b style="font-size:6.2em;letter-spacing:-.03em">Into the Night</b><span style="font-size:2.700em;color:#d0d0d0;margin-top:.5em">S1 · E3 · “The Hijack”</span>', -41, -6, t => fade(t, 18.700, 19.1, 21.4, 21.7));
+add('<div style="position:absolute;left:-41em;top:-.4em;width:82em;height:.8em;border-radius:1em;background:rgba(255,255,255,.3)"><i style="position:absolute;left:0;top:0;height:100%;border-radius:1em;background:#E50914"></i><svg class="pin" viewBox="0 0 24 24" style="position:absolute;width:5em;top:-5.800em;margin-left:-2.500em;fill:#fff;stroke:none"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg></div>', t => ({ x: 0, y: 7, s: 1, o: fade(t, 18.700, 19.1, 21.4, 21.7) }), (t, b) => { b.children[0].style.width = 40 + (t - 18.700) * 3.200 + '%'; b.children[1].style.left = 40 + 1.8 * 3.200 + '%'; b.children[1].style.transform = `scale(${Math.max(0, ramp(t, 20.500, 20.900, 'pop'))})`; });
+
+/* a phone waits under the TV: first the remote, then the debrief controls */
+const phone = track([[18.4, { x: 0, y: 46, s: 1, rot: 0, o: 1 }], [19.2, { y: 14.500 }, 'pop'], [27.9, {}], [28.6, { y: 50 }, 'in'], [T, { o: 0 }]]), py = t => phone(t).y - 14.5;
+add('<div class="c ph"><s></s></div>', t => t < 18.4 ? { x: 0, y: 60, s: 1, o: 0 } : phone(t));
+const onPhone = (html, x, y, sc, o) => add(html, t => ({ x, y: y + (t > 18.4 ? py(t) : 40), s: sc(t), o: t > 18.4 && t < 28.7 ? o(t) : 0 }));
+const rem = t => 1 - ramp(t, 21.3, 21.6, 'soft'), deb = t => ramp(t, 23.7, 24.1, 'soft'), one = () => 1;
+onPhone('<div class="c rb" style="width:8em;height:8em;background:#2d2d2d"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.500-5.400M5 4v4h4"/></svg></div>', -13, 24.400, one, rem);
+onPhone('<div class="c rb" style="background:#E50914;width:9.600em;height:9.600em"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z"/></svg></div>', 0, 24.400, one, rem);
+onPhone('<div class="c rb" style="width:8em;height:8em;background:#2d2d2d"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400M19 4v4h-4"/></svg></div>', 13, 24.400, one, rem);
+onPhone(`<div class="c pill" style="width:40em;height:7.6em;background:#333">${MARK.replace('stroke-width="2.2"', 'style="fill:#fff"')}<span>Save scene</span></div>`, 0, 33.4, t => 1 - .08 * bump(t, 20.3, .25), t => rem(t) * (1 - ramp(t, 20.500, 20.600, 'lin')));
+onPhone(`<div class="c pill" style="width:40em;height:7.6em;background:#fff;color:#000">${V}<span>Scene saved at 24:05</span></div>`, 0, 33.4, t => .9 + .1 * ramp(t, 20.5, 20.9, 'pop'), t => rem(t) * ramp(t, 20.5, 20.6, 'lin'));
+onPhone('<div class="c pill" style="width:40em;height:9em;background:#E50914"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M7 4v16l13-8z"/></svg><span>Debrief</span></div>', 0, 26.500, t => Math.max(0, ramp(t, 21.4, 21.700, 'pop')) * (1 - .1 * bump(t, 21.750, .25)) * (1 - ramp(t, 23.5, 23.75, 'soft')), t => t > 21.4 && t < 23.8 ? 1 : 0);
+const EMO = [['😂', 3, 24.5, 31, -25], ['😮', 1, 25.1, 33, -14.5], ['😍', 2, 25.600, 9, -27.5], ['🔥', 0, 26.1, 29, -4]];
+EMO.forEach(([e], i) => onPhone(`<div class="c rb" style="width:8.4em;height:8.4em;background:#2d2d2d;font-size:1em"><i style="font-style:normal;font-size:4.2em;line-height:1">${e}</i></div>`, -14.7 + i * 9.800, 24.400, t => (1 - .2 * bump(t, EMO[i][2] - .1, .25)) * Math.max(0, ramp(t, 23.7 + i * .06, 24.1 + i * .06, 'pop')), deb));
+const STAR = '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="m12 2.800 2.800 6 6.500.8-4.800 4.500 1.200 6.500L12 17.400l-5.700 3.200 1.200-6.500L2.700 9.600l6.500-.8z"/></svg>';
+onPhone(`<div class="c pill" style="width:40em;height:7.600em;background:#E57C0A;color:#000">${STAR}<span>Mark as group’s best</span></div>`, 0, 33.4, t => 1 - .08 * bump(t, 26.850, .25), deb);
+
+/* the saved frame drops from the TV into the phone... */
+add(`<div class="c th" style="width:24em;height:14em;box-shadow:0 0 0 .5em #fff"><img src="${IMG.i}" alt=""></div>`, t => { const p = ramp(t, 20.6, 21.4, 'io'); return { x: 0, y: mix(-12, 33, p), s: mix(1.500, .2, p), rot: 8 * Math.sin(Math.PI * p), o: t > 20.5 && t < 21.4 ? ramp(t, 20.5, 20.65, 'soft') : 0 }; });
+/* ...and at the debrief everything saved tonight comes back up to the TV */
+const SC = [['Gate change', 2, '12% 40%'], ['Sylvie’s first lie', 3, '62% 20%'], ['Lights out', 1, '34% 60%'], ['The cabin reveal', 0, '50% 40%'], ['The cockpit standoff', 1, '78% 40%'], ['Racing the sunrise', 2, '92% 40%']];
+text('<b style="font-size:2.700em;color:#E50914;letter-spacing:.06em">DEBRIEF</b><b style="font-size:5.800em;letter-spacing:-.03em;margin-top:.25em">6 saved scenes from tonight</b>', -41, -31, t => fade(t, 21.8, 22.1, 23.4, 23.7));
+[0, 1, 2, 4, 5, 3].forEach(i => { const [, w, pos] = SC[i], a = 21.85 + i * .09, hit = i === 3, sx = -34.2 + i * 13.700, tr = track([[a, { x: 0, y: 34, w: 12.600, h: 10, s: .3, rot: 0, o: 0 }], [a + .05, { o: 1 }, 'lin'], [a + .75, { x: sx, y: -8, s: 1 }, '^8'], [23.300, {}], ...(hit ? [[23.5, { s: 1.1 }, 'soft'], [24.1, { ...TV, s: 1 }], [24.2, { o: 0 }, 'lin']] : [[23.8, { o: 0, y: -2 }, 'soft']]), [T, { o: 0 }]]);
+  add(`<div class="c th"><img src="${IMG.i}" style="object-position:${pos};transform:scale(${hit ? 1.050 : 1.700});transform-origin:${pos}" alt=""><span style="position:absolute;left:.7em;top:.7em;background:rgba(0,0,0,.7);border-radius:1em;padding:0 .7em"><b style="font-size:2em;line-height:1.4;display:block">${i + 1}/6</b></span><i style="position:absolute;right:.7em;bottom:.7em;width:3.4em;height:3.4em;border-radius:50%;background:${WHO[w]}"></i></div>`, tr, (t, b, v) => { b.style.width = v.w + 'em'; b.style.height = v.h + 'em'; if (hit) { const g = 1 - ramp(t, 23.5, 23.7, 'soft'); b.children[1].style.opacity = g; b.children[2].style.opacity = g; } }); });
+text('<b style="font-size:6.2em;letter-spacing:-.03em">The cabin reveal</b><span style="font-size:2.700em;color:#d0d0d0;margin-top:.5em">Saved by Bert · 24:05</span>', -41, -3.500, t => fade(t, 24, 24.4, 28, 28.3));
+EMO.forEach(([e, w, a, x, y], i) => add(`<div class="c re"><i>${e}</i><span>${NAMES[w]}</span></div>`, t => { const p = ramp(t, a, a + .9, 'io'), q = t - a - .9; return { x: mix(-14.7 + i * 9.8, x, p) + 5 * Math.sin(Math.PI * p), y: mix(24.4, y, p) - Math.max(0, q) * .9, s: .7 + .35 * ramp(t, a, a + .9, 'pop'), rot: 6 * Math.sin(p * 6), o: t > a ? ramp(t, a, a + .1, 'soft') * (1 - ramp(t, 27.900, 28.2, 'soft')) : 0 }; }, (t, b) => { const n = ramp(t, a + .5, a + .9, 'soft'); b.style.background = `rgba(0,0,0,${.62 * n})`; b.lastChild.style.opacity = n; }));
+add(`<div class="c pill" style="width:34em;height:7em;background:#E57C0A;color:#000">${STAR}<span>Group’s best scene</span></div>`, t => { const p = ramp(t, 26.950, 27.500, 'io'); return { x: mix(0, -24, p), y: mix(33.4, -9, p), s: mix(.5, 1, p) + .22 * bump(t, 27.450, .35), rot: -10 * Math.sin(Math.PI * p), o: t > 26.95 ? ramp(t, 26.95, 27.05, 'lin') * (1 - ramp(t, 28, 28.3, 'soft')) : 0 }; });
+
+/* light in the four profile colours opens the film and closes the night */
+const RAYS = []; for (let i = 0; i < 34; i++) { const r = n => { const v = Math.sin((i + 1) * n) * 43758.5; return v - Math.floor(v); }, c = ['#E50914', '#E50914', '#B0060F', ...WHO][Math.floor(r(12.9) * 7)]; RAYS.push({ x: (r(78.2) - .5) * 2, w: .25 + r(3.7) * r(3.7) * 2.4, d: r(9.1) }); add(`<div class="ray" style="width:${RAYS[i].w}em;left:${-RAYS[i].w / 2}em;background:linear-gradient(180deg,transparent,${c}22 18%,${c} 44%,${c} 56%,${c}22 82%,transparent)"></div>`, t => { const f = a => { const q = t - a - RAYS[i].d * .25; return q > 0 && q < 1 ? q : 0; }, p = f(16.75) || f(28.2); return { x: RAYS[i].x * (16 + 60 * p * p), y: 0, s: 1, o: p ? Math.sin(Math.PI * Math.min(1, p * 1.050)) * .8 : 0, p }; }, (t, b, v) => b.style.transform = `scale(${1 + v.p * 2.500},${.1 + 1.2 * Math.min(1, v.p * 2)})`); }
+
+/* who's watching */
+const q0 = t => t > 20 ? t - T : t;
+text('<b style="font-size:6.600em;letter-spacing:-.03em;transform:translateX(-50%)">Who’s watching?</b>', 0, -26, t => ramp(q0(t), -.7, -.2, 'soft') * (1 - ramp(q0(t), 2.2, 2.5, 'soft')));
+const HOME = [-34.500, -11.500, 11.500, 34.500];
+NAMES.forEach((n, i) => text(`<b style="font-size:3.4em;font-weight:500;transform:translateX(-50%)">${n}</b>`, HOME[i], 16.500, t => ramp(q0(t), -.5 + i * .08, -.1 + i * .08, 'soft') * (1 - ramp(q0(t), 2.1, 2.4, 'soft'))));
+add('<div class="c ring"></div>', track([[0, { x: HOME[0], y: 3, s: 1, o: 0 }], [.35, { o: 1 }, 'soft'], [.7, {}], [.95, { x: HOME[1] }], [1.1, {}], [1.35, { x: HOME[2] }], [1.5, {}], [1.75, { x: HOME[3] }], [2.1, {}], [2.350, { o: 0, s: 1.15 }, 'soft'], [T, {}]]));
+
+/* progress under each face while they swipe */
+const SIDE = [[-35.500, -19], [35.500, -19], [-35.500, 10], [35.500, 10]];
+SIDE.forEach(([x, y], i) => add('<div class="c" style="width:17em;height:1em;border-radius:1em;background:#4a4a4a;overflow:hidden"><i style="position:absolute;inset:0;background:#E50914;transform-origin:0 50%"></i></div>', t => ({ x, y: y + 13, s: 1, o: fade(t, 10.4, 10.7, 13.7, 14) }), (t, b) => { const n = [4, 5, 3, 6][i] + ramp(t, 11, 11.3) * 2 + ramp(t, 12, 12.3) * 2 + ramp(t, 13.2, 13.6) * 3; b.firstChild.style.transform = `scaleX(${Math.min(1, n / 10)})`; }));
+
+/* Bert, Lilah, Hannah, Fred */
+const LOOK = track([[0, { x: 0, y: .2 }], [2.5, {}], [3, { x: 0, y: -1 }], [9.800, {}], [10.5, { x: 0, y: -.2 }], [14, {}], [14.5, { y: -1 }], [18.8, {}], [19.3, { y: -1 }], [20.6, {}], [21.3, { y: .1 }], [22, { y: -1 }], [28.4, {}], [29.1, { x: 0, y: .2 }], [T, {}]]);
+const VOTE = [[[15, 0, -8]], [[15.15, -31.5, 0], [15.850, 0, -2.700]], [[15.350, 0, 2.700]], [[15.600, 0, 8]]], SEAT = [-42, -30.500, 30.500, 42];
+WHO.forEach((c, i) => {
+  const h = { x: HOME[i], y: 3, s: 1, rot: 0, o: 1 }, low = { x: -33 + i * 22, y: 29, s: .62 }, k = [[0, h], [2.500 + i * .05, {}], [3.1 + i * .05, low, '^8']];
+  Object.entries(PICK).filter(([, p]) => p[0] === i).sort((a, b) => a[1][1] - b[1][1]).forEach(([n, [, a]]) => { const s = SPOT[n]; k.push([a, {}], [a + .42, { x: s.x, y: s.y - 8.4, s: .42 }, '^9'], [a + .8, {}], [a + 1.200, low, '^6']); });
+  k.push([9.8 + i * .04, {}], [10.5 + i * .04, { x: SIDE[i][0], y: SIDE[i][1], s: .95 }, '^6'], [13.8 + i * .04, {}], [14.5 + i * .04, { x: -33 + i * 22, y: 28, s: .72 }, '^5']);
+  VOTE[i].forEach(([a, x, d]) => k.push([a, {}], [a + .5, { x: x + d, y: -26.9, s: .34 }, '^9']));
+  k.push([16.5, {}], [17.1, { y: -50 }, 'in'], [17.11, { x: SEAT[i], y: 60, s: .55 }, 'lin'], [18.6 + i * .06, {}], [19.3 + i * .06, { y: 28 }, 'pop'], [28.3 + i * .05, {}], [29.2 + i * .05, h, '^12'], [T, h]);
+  add(`<div class="c face" style="background:${c}"><i style="left:3.4em"></i><i style="left:14.200em"></i><svg viewBox="0 0 20 20"><path d="M7.500 13.200c2.800 2 6.200 1.800 8.600-.4"/></svg><em></em></div>`, track(k), (t, b, q) => {
+    const laugh = Math.max(0, ...[[.7, 0], [1.1, 1], [1.5, 2], [1.75, 3], [13.35, 0], [13.5, 3], [16.3, i], [20.8, 0], [24.5, 3], [25.6, 2], [26.1, 0], [27.450, i]].map(([a, w]) => w === i ? ramp(t, a, a + .2, 'soft') * (1 - ramp(t, a + .8, a + 1.1, 'soft')) : 0));
+    const l = { ...LOOK(t) }; if (t > 10.3 && t < 14) l.x = -Math.sign(q.x) * .9; if (t > 18.8 && t < 28.4) l.x = -Math.sign(q.x) * .7;
+    const beat = Math.sin(t * 2 * Math.PI * 20 / T + i * 1.5), j = laugh * Math.abs(Math.sin(t * 12 + i)), air = q.air || 0; b.style.transform = `translate(-50%,calc(-50% - ${j * 1.8 + beat * .25}em)) rotate(${beat * 1.200}deg) scale(${1 - .07 * air + .04 * j},${1 + .1 * air - .05 * j})`;
+    const blink = bump((t + i * .83) % 3, 2.600, .16); b.querySelectorAll('i').forEach(e => e.style.transform = `translate(${l.x * 1.2}em,${l.y * 1.5}em) scaleY(${1 - .9 * Math.max(blink, laugh * .55)})`);
+    const s = $('svg', b), m = $('em', b); s.style.transform = `translate(${l.x * .9}em,${l.y}em)`; s.style.opacity = 1 - clamp(laugh * 2); m.style.transform = `translate(${l.x}em,${l.y}em) scale(${clamp(laugh * 1.5)})`; });
+});
+add('<div class="c" id="tap"></div>', track([[19.6, { x: 14, y: 44, s: 1, o: 0 }], [20.2, { x: 8, y: 33.400, o: 1 }], [20.35, { s: .75 }, 'soft'], [20.6, { s: 1, o: 0 }, 'soft'], [24, { x: -8, y: 40 }], [24.350, { x: -13.700, y: 25, o: 1 }], ...EMO.flatMap(([, , a], i) => [[a - .12, { x: -13.700 + i * 9.8, y: 25 }, 'soft'], [a, { s: .72 }, 'soft'], [a + .15, { s: 1 }, 'soft']]), [26.750, { x: 8, y: 33.4 }], [26.900, { s: .72 }, 'soft'], [27.2, { s: 1, o: 0 }, 'soft'], [T, {}]]));
+
+const stage = $('#stage'), glow = $('#glow');
+function draw(t){
+  for (const it of els) { const v = it.at(t), on = v.o > .004 && v.s > .004; if (on !== it.on) { it.on = on; it.el.style.visibility = on ? 'visible' : 'hidden'; } if (!on) continue; it.el.style.transform = `translate(${v.x}em,${v.y}em) rotate(${v.rot || 0}deg) scale(${v.s})`; it.el.style.opacity = v.o; it.tick && it.tick(t, it.box, v); }
+  glow.style.opacity = .8 + .2 * Math.sin(t * 2 * Math.PI * 3 / T);
+}
+function size(){ stage.style.fontSize = Math.min(stage.clientWidth / 100, stage.clientHeight / 74) + 'px'; } size(); addEventListener('resize', size);
+/* plays only while it can be seen; with reduced motion it rests on the moment the phone meets the TV */
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = new URLSearchParams(location.search).get('t');
+let clock = 0, last = 0, seen = true, raf = 0;
+function loop(n){ raf = 0; if (!seen) return; clock = (clock + Math.min(.05, (n - last) / 1000)) % T; last = n; draw(clock); raf = requestAnimationFrame(loop); }
+function play(){ if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+window.seek = t => { seen = false; draw(t); };
+if (still || hold !== null) draw(hold !== null ? +hold : 25.6); else { draw(0); new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) play(); }).observe(stage); }
+</script></body></html>
