@@ -55,6 +55,17 @@ svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-line
 .dial b{position:absolute;inset:0;display:grid;place-items:center;font:700 10.5em/1 Inter,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .bar{width:36em;height:8em;border-radius:2.6em;display:flex;align-items:center;gap:1.6em;padding:0 2.2em}
 .bar b{font:600 2.35em/1 Inter,sans-serif;width:4.4em;flex:none}.bar u{flex:1;height:1.3em;border-radius:9em;background:rgba(36,64,255,.14);overflow:hidden}.bar u i{display:block;height:100%;border-radius:9em;background:linear-gradient(90deg,#2440ff,#7b3dff);transform-origin:0 50%}
+.res{width:44em;height:57em;border-radius:4.6em}
+.res .rg{position:absolute;left:3.4em;top:3.4em;width:15.4em;height:15.4em}.res .rg svg{position:absolute;inset:0;width:100%;transform:rotate(-90deg)}
+.res .tipdot{position:absolute;left:50%;top:50%;width:2em;height:2em;margin:-1em;border-radius:50%;background:#fff;box-shadow:0 0 0 .45em #2440ff,0 0 2.4em .6em rgba(74,60,255,.55)}
+.res .rg b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.res .rg b span{font:700 4.6em/1 Inter,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.res .rg b small{font:500 1.55em/1.3 Inter,sans-serif;color:#7b7a85;margin-top:.15em}
+.res .vd{position:absolute;left:21.6em;top:5.4em}.res .vd h3{font:700 3.7em/1.05 Inter,sans-serif;letter-spacing:-.035em}
+.res .sum{position:absolute;left:1.95em;right:1.2em;top:11.4em;white-space:nowrap;font:500 1.85em/1.35 Inter,sans-serif;color:#5b5752}
+.rbar{position:absolute;left:3.6em;right:3.4em;height:4em;display:flex;align-items:center;gap:1.4em}.rbar b{font:600 2.1em/1 Inter,sans-serif;width:4.6em;flex:none}
+.rbar u{flex:1;height:1.15em;border-radius:9em;background:rgba(36,64,255,.1);overflow:hidden}.rbar u i{display:block;height:100%;border-radius:9em;background:linear-gradient(90deg,#2440ff,#7b3dff);transform-origin:0 50%}
+.rbar em{font:700 2.3em/1 Inter,sans-serif;font-style:normal;width:1.2em;text-align:right;font-variant-numeric:tabular-nums}
+.rtip{position:absolute;left:2.6em;right:2.6em;top:45.2em;height:8.6em;border-radius:4.3em;background:linear-gradient(180deg,#eef1ff,#e2e7ff);display:flex;align-items:center;gap:1.4em;padding:0 1.4em}
+.rtip span{width:5.8em;height:5.8em;border-radius:50%;background:#fff;display:grid;place-items:center;color:#2440ff;flex:none;box-shadow:0 .6em 1.4em -.6em rgba(36,64,255,.5)}.rtip span svg{width:46%}.rtip b{font:600 2.35em/1 Inter,sans-serif;letter-spacing:-.015em}
 .tip{padding:1.05em 1.35em;border-radius:99em;font:600 2.7em/1 Inter,sans-serif;letter-spacing:-.015em;white-space:nowrap}
 
 .composer{width:92em;height:50em;border-radius:5em}
@@ -206,12 +217,21 @@ layer('glass ico', SHIRT, -18, -1.6, 12.15); layer('nm', 'Wardrobe Analyzer', -.
 add('try', CAM + '<b>Try it</b>', [[12.4, { x: -13.6, y: 21, z: 24, s: 1, o: 0 }], [13, { y: 24, z: 4, o: 1 }, 'out'], [13.25, {}], [13.37, { s: .9 }, 'soft'], [13.6, { s: 1.04 }, 'pop'], [14.05, { z: 40, y: 46, o: 0 }, 'in'], [T0, {}]]);
 
 /* the result, over the photo */
-add('glass dial', '<svg viewBox="0 0 100 100"><defs><linearGradient id="g"><stop stop-color="#7b3dff"/><stop offset="1" stop-color="#2440ff"/></linearGradient></defs><circle cx="50" cy="50" r="46" stroke="rgba(36,64,255,.14)" stroke-width="7"/><circle class="arc" cx="50" cy="50" r="46" stroke="url(#g)" stroke-width="7" pathLength="1" stroke-dasharray="1"/></svg><b>0.0</b>', [
-  [14.15, { x: 27, y: -15, z: -40, s: .3, ry: 60, o: 0 }], [14.9, { z: 8, s: 1, ry: -8, o: 1 }, 'pop'], [15.6, {}], [16.5, { ry: 0 }, 'soft'], [17.15, { x: 70, z: 30, o: 0 }, 'in'], [T0, {}]
-], { tick(t, el){ const p = ramp(t, 14.4, 15.6); $('b', el).textContent = (8.4 * p).toFixed(1); $('.arc', el).style.strokeDashoffset = 1 - .84 * p; $('.arc', el).style.opacity = p > .01 ? 1 : 0; } });
-[['Fit', 9], ['Color', 8], ['Occasion', 8]].forEach(([n, v], i) => add('glass bar', '<b>' + n + '</b><u><i></i></u>', [
-  [14.65 + i * .1, { x: 80, y: 8 + i * 9.4, z: 20, ry: -40, s: 1, o: 1 }], [15.4 + i * .1, { x: 27, z: 6 - i * 2, ry: -8 }, 'pop'], [15.6, {}], [16.5, { ry: 0 }, 'soft'], [17.1 + i * .05, { x: 80, o: 0 }, 'in'], [T0, {}]
-], { tick(t, el){ $('u i', el).style.transform = 'scaleX(' + v / 10 * ramp(t, 15.05 + i * .12, 16.05 + i * .12) + ')'; } }));
+/* the result card, built like the real result screen: score ring, verdict, criteria with values, one quick tip */
+add('glass res', '<div class="rg"><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7b3dff"/><stop offset="1" stop-color="#2440ff"/></linearGradient></defs><circle cx="50" cy="50" r="43" stroke="rgba(36,64,255,.1)" stroke-width="10"/><circle class="arc" cx="50" cy="50" r="43" stroke="url(#g)" stroke-width="10" pathLength="1" stroke-dasharray="1"/></svg><i class="tipdot"></i><b><span>0.0</span><small>out of 10</small></b></div>'
+  + '<div class="vd"><h3>Polished<br>casual</h3></div><p class="sum">The camel coat does most of the work.</p>'
+  + [['Fit', 9], ['Color', 8], ['Occasion', 8]].map(([n, v], k) => '<div class="rbar" style="top:' + (27.4 + k * 5.4) + 'em"><b>' + n + '</b><u><i></i></u><em>0</em></div>').join('')
+  + '<div class="rtip"><span>' + SPARK + '</span><b>Loafers for dinner</b></div>', [
+  [14.15, { x: 22, y: 1, z: -40, s: .3, ry: 50, o: 0 }], [14.9, { z: 8, s: 1, ry: -8, o: 1 }, 'pop'], [15.6, {}], [16.5, { ry: 0 }, 'soft'], [17.15, { x: 70, z: 30, o: 0 }, 'in'], [T0, {}]
+], { tick(t, el){
+  const p = ramp(t, 14.45, 15.55), arc = $('.arc', el), a = -Math.PI / 2 + 2 * Math.PI * .84 * p;
+  $('.rg span', el).textContent = (8.4 * p).toFixed(1); arc.style.strokeDashoffset = 1 - .84 * p; arc.style.opacity = p > .01 ? 1 : 0;
+  const d = $('.tipdot', el); d.style.transform = 'translate(' + (6.6 * Math.cos(a)) + 'em,' + (6.6 * Math.sin(a)) + 'em) scale(' + (p > .02 ? 1 + .35 * Math.sin(Math.PI * p) : 0) + ')';
+  const show = (e, k) => { const q = ramp(t, k, k + .45, 'out'); e.style.opacity = q; e.style.transform = 'translateY(' + (1 - q) * 2.2 + 'em)'; };
+  show($('.vd', el), 14.85); show($('.sum', el), 15);
+  el.querySelectorAll('.rbar').forEach((b, k) => { const v = [9, 8, 8][k], q = ramp(t, 15.05 + k * .12, 15.95 + k * .12); show(b, 14.95 + k * .1); $('u i', b).style.transform = 'scaleX(' + v / 10 * q + ')'; $('em', b).textContent = Math.round(v * q); });
+  const tp = $('.rtip', el), q = ramp(t, 15.75, 16.25, 'pop'); tp.style.opacity = clamp(q * 2); tp.style.transform = 'translateY(' + (1 - q) * 3 + 'em) scale(' + (.9 + .1 * q) + ')'; $('.rtip span svg', el).style.transform = 'rotate(' + 180 * (1 - ramp(t, 15.75, 16.4)) + 'deg)';
+} });
 
 /* the community tab: the bar's highlight slides over, and the photo falls into place among everyone else's skills */
 add('glass tabs', '<s></s>' + [HOME, CAM, GRID, USER].map(x => '<span>' + x + '</span>').join(''), [
@@ -309,8 +329,10 @@ size(); addEventListener('resize', size);
 /* plays only while it can be seen; with reduced motion it rests on the finished skill */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = new URLSearchParams(location.search).get('t');
 let clock = 0, last = 0, seen = true, raf = 0;
-function loop(now){ raf = 0; if (!seen) return; clock = (clock + Math.min(.05, (now - last) / 1000)) % T; last = now; draw(clock); raf = requestAnimationFrame(loop); }
-function play(){ if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+/* a calm start: each time the card begins to play it eases up from still to full speed over about a second */
+let born = 0; const warm = n => { const p = Math.min(1, Math.max(0, (n - born) / 1100)); return p * p * (3 - 2 * p); };
+function loop(now){ raf = 0; if (!seen) return; clock = (clock + Math.min(.05, (now - last) / 1000) * warm(now)) % T; last = now; draw(clock); raf = requestAnimationFrame(loop); }
+function play(){ if (!raf) { last = born = performance.now(); raf = requestAnimationFrame(loop); } }
 window.seek = t => { seen = false; draw(t); };
 if (still || hold !== null) draw(hold !== null ? +hold : 17.3);
 else { draw(0); new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) play(); }).observe(stage); }

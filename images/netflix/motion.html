@@ -160,8 +160,10 @@ function size(){ stage.style.fontSize = Math.min(stage.clientWidth / 100, stage.
 /* plays only while it can be seen; with reduced motion it rests on the moment the phone meets the TV */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = new URLSearchParams(location.search).get('t');
 let clock = 0, last = 0, seen = true, raf = 0;
-function loop(n){ raf = 0; if (!seen) return; clock = (clock + Math.min(.05, (n - last) / 1000)) % T; last = n; draw(clock); raf = requestAnimationFrame(loop); }
-function play(){ if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+/* a calm start: each time the card begins to play it eases up from still to full speed over about a second */
+let born = 0; const warm = n => { const p = Math.min(1, Math.max(0, (n - born) / 1100)); return p * p * (3 - 2 * p); };
+function loop(n){ raf = 0; if (!seen) return; clock = (clock + Math.min(.05, (n - last) / 1000) * warm(n)) % T; last = n; draw(clock); raf = requestAnimationFrame(loop); }
+function play(){ if (!raf) { last = born = performance.now(); raf = requestAnimationFrame(loop); } }
 window.seek = t => { seen = false; draw(t); };
 if (still || hold !== null) draw(hold !== null ? +hold : 25.6); else { draw(0); new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) play(); }).observe(stage); }
 </script></body></html>

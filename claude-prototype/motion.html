@@ -186,8 +186,10 @@ size(); addEventListener('resize', size);
 /* plays only while it can be seen; with reduced motion it rests on the mini chat */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = new URLSearchParams(location.search).get('t');
 let clock = 0, last = 0, seen = true, raf = 0, frozen = still || hold !== null ? +(hold ?? 10.500) : null;
-function loop(now){ raf = 0; if (!seen) return; clock = (clock + Math.min(.05, (now - last) / 1000)) % T; last = now; draw(clock); raf = requestAnimationFrame(loop); }
-function play(){ if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+/* a calm start: each time the card begins to play it eases up from still to full speed over about a second */
+let born = 0; const warm = n => { const p = Math.min(1, Math.max(0, (n - born) / 1100)); return p * p * (3 - 2 * p); };
+function loop(now){ raf = 0; if (!seen) return; clock = (clock + Math.min(.05, (now - last) / 1000) * warm(now)) % T; last = now; draw(clock); raf = requestAnimationFrame(loop); }
+function play(){ if (!raf) { last = born = performance.now(); raf = requestAnimationFrame(loop); } }
 window.seek = t => { seen = false; frozen = t; draw(t); };
 draw(frozen ?? 0); addEventListener('resize', () => frozen !== null && draw(frozen));
 if (frozen === null) new IntersectionObserver(es => { if (frozen !== null) return; seen = es[es.length - 1].isIntersecting; if (seen) play(); }).observe(stage);
