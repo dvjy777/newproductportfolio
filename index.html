@@ -996,6 +996,16 @@
   .card h3{ font-family:'General Sans',sans-serif; font-weight:500; font-size:21px; margin-top:16px; }
   .card .meta{ margin-top:4px; }
   .card.coming-soon{ cursor:default; }
+  /* a project that isn't ready: one quiet line under the grid instead of a card */
+  .soon-line{ margin:28px 0 0; font-size:16px; color:var(--text-muted); }
+  .soon-line b{ color:var(--text); font-weight:500; }
+  /* case pages: one line under the title says what the project is */
+  .case-sub{ max-width:46ch; margin:6px 0 clamp(24px,2.6vw,32px) !important; font-size:clamp(17px,1.6vw,21px); line-height:1.4; color:var(--text-muted); }
+  .case-title:has(+ .case-sub){ margin-bottom:0 !important; }
+  /* the prototype and demo buttons sit between the summary and the header image */
+  .case-sub:has(+ .case-links){ margin-bottom:0 !important; }
+  #case-view .case-title + .case-links, #case-view .case-sub + .case-links{ margin:22px 0 clamp(24px,2.6vw,32px) !important; display:flex; flex-wrap:wrap; gap:10px; }
+  .case-hero + .case-intro{ margin-top:clamp(36px,4vw,56px) !important; }
   .card.coming-soon:hover .thumb{ transform:none; }
   .thumb .soon-badge{
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
@@ -2420,7 +2430,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"><link rel="stylesheet" href="editorial.css?v=18"><script defer src="editorial.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=21"><script defer src="editorial.js?v=12"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -3600,18 +3610,10 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   projects.forEach(function(p){
     grid = SPATIAL.indexOf(p.slug) > -1 ? spatialGrid : workGrid;
     if(p.comingSoon){
-      var d = document.createElement('div');
-      d.className = 'card coming-soon';
-      d.setAttribute('aria-disabled', 'true'); d.dataset.slug = p.slug;
-      d.title = 'Coming soon';
-      d.innerHTML =
-        '<div class="thumb" style="background:'+(p.coverBg || p.gradient)+'">'+
-          '<span class="tag">'+p.company+'</span>'+
-          (p.soonMark ? '<span class="soon-mark">'+p.soonMark+'</span>' : '')+
-          (p.blurb ? '<div class="thumb-hover"><p>'+p.blurb+'</p>'+(p.role || p.keywords ? '<em class="kw">'+[p.role].concat(p.keywords || []).filter(Boolean).join(' · ')+'</em>' : '')+'<span>Coming soon</span></div>' : '<span class="soon-badge">Coming soon</span>')+
-        '</div>'+
-        cardCaption(p);
-      grid.appendChild(d);
+      var line = document.createElement('p');
+      line.className = 'soon-line';
+      line.innerHTML = '<b>' + p.company + '</b>, coming soon.' + (p.blurb ? ' ' + p.blurb : '');
+      grid.parentNode.insertBefore(line, grid.nextSibling);
       return;
     }
     var a = document.createElement(p.locked ? 'div' : 'a');
@@ -4342,6 +4344,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     caseView.innerHTML =
       '<button class="back-link" id="backBtn">&#8592; Back</button>'+
       '<h1 class="case-title">'+p.title+'</h1>'+
+      (p.blurb ? '<p class="case-sub">'+p.blurb+'</p>' : '')+
+      linksHtml+
       (p.depth ? '<div class="depth-panel" role="radiogroup" aria-label="How much time do you have?"><p class="dp-label">How much time do you have?</p><div class="dp-opts" style="--i:'+(D - 1)+'">' +
         [[1, '1 min', 'The gist'], [2, '5 min', 'Key decisions'], [3, '10 min', 'The full story']].map(function(o){
           return '<button type="button" role="radio" class="dp-opt'+(o[0] === D ? ' on' : '')+'" aria-checked="'+(o[0] === D)+'" data-d="'+o[0]+'"><b>'+o[1]+'</b><span>'+o[2]+'</span></button>';
@@ -4353,7 +4357,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         (heroDevicesHtml(p) ? heroDevicesHtml(p) + ((p.heroNote || (p.heroPhone && p.heroPhone.note)) ? '<div class="hero-note">'+(p.heroNote || p.heroPhone.note)+'</div>' : '') :
          p.logo ? '<div class="hero-logo">'+p.logo+'</div>' + (p.heroNote ? '<div class="hero-note">'+p.heroNote+'</div>' : '') :
          p.cover ? '<img src="'+p.cover+'" alt="'+p.company+'">' : '<span>'+p.word+'</span>')+'</div>'))+
-      '<div class="case-intro'+(links.length ? ' has-links' : '')+'">' + metaHtml + linksHtml + '</div>' + glanceHtml(p.glance, p.glanceTint) +
+      '<div class="case-intro">' + metaHtml + '</div>' + glanceHtml(p.glance, p.glanceTint) +
       (p.heroLotus && heroDevicesHtml(p) ? '<figure class="case-fig lotus-devices"><div class="case-hero has-phone" style="background:'+heroBackground(p)+'">'+heroDevicesHtml(p)+'</div><figcaption>ANIMI running in a desktop browser and on a phone</figcaption></figure>' : '') +
       (p.demo ? '<figure class="case-fig proto-demo'+(p.demo.live ? ' try-demo' : '')+'"'+(p.demo.live ? ' data-try' : '')+'><div class="proto-stage" style="background:'+(p.coverBg || p.gradient)+'">' +
         (p.demo.live ? '<div class="try-toggle" role="group" aria-label="Prototype mode"><button type="button" class="pm-opt" data-live="1" aria-pressed="false">Try it yourself</button><button type="button" class="pm-opt" data-live="0" aria-pressed="true">Watch the demo</button></div>' : '') +

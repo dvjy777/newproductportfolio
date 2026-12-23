@@ -1,6 +1,5 @@
 // EDITORIAL LOOK: loaded only when the editorial look is on
 (function(){
-  var name = document.querySelector('.brand .name'); if(name){ name.textContent = 'David Jinho Yang'; new MutationObserver(function(){ if(name.textContent === 'DAVID JINHO YANG') name.textContent = 'David Jinho Yang'; }).observe(name, { childList:true, characterData:true, subtree:true }); }
   // who I am right now: one grouped list between the work and the house
   var work = document.getElementById('work');
   if(work){ var f = document.createElement('section'); f.className = 'section ed-now'; f.setAttribute('aria-label', 'Right now');
@@ -8,7 +7,8 @@
     work.after(f); }
   // in a case study the facts come before the big image, and the section list waits until you are past it
   var cv = document.getElementById('case-view'), root = document.documentElement;
-  function order(){ var h = cv.querySelector(':scope > .case-hero'), i = cv.querySelector(':scope > .case-intro'); if(h && i && (h.compareDocumentPosition(i) & 4)) cv.insertBefore(i, h); past(); }
+  // the header image leads; the role, timeline and team row follows it
+  function order(){ past(); }
   function past(){ var h = cv.querySelector(':scope > .case-hero'); root.classList.toggle('ed-past', !!h && h.getBoundingClientRect().bottom < 110); }
   new MutationObserver(order).observe(cv, { childList:true }); addEventListener('scroll', past, { passive:true }); order();
 })();
@@ -98,11 +98,13 @@ function edPlate(nav, links, moved, signal){
   function build(){
     var next = phone.matches ? list().filter(function(x){ return x.el || x.href; }) : [], key = inCase() + next.map(function(x){ return x.label; }).join('|') + location.hash;
     if(key === shape && items.every(function(x){ return x.href || x.el.isConnected; })) return;
-    shape = key; if(life) life.abort(); life = new AbortController(); items = next; rail.textContent = ''; rail.classList.remove('sliding'); touched = 0; pin = trip = null; view.scrollLeft = 0;
+    shape = key; if(life) life.abort(); life = new AbortController(); items = next; rail.textContent = ''; var pinned = bar.querySelector('.eb-pin'); if(pinned) pinned.remove(); rail.classList.remove('sliding'); touched = 0; pin = trip = null; view.scrollLeft = 0;
     back.hidden = !inCase(); bar.hidden = items.length < 2; if(bar.hidden) return;
     items.forEach(function(x){
-      var a = x.a = document.createElement('a'); a.textContent = x.label; rail.appendChild(a);
-      if(x.href){ a.href = x.href; a.target = '_blank'; a.rel = 'noopener'; return; }
+      var a = x.a = document.createElement('a'); a.textContent = x.label;
+      // the resume is pinned at the right end of the bar, so it never scrolls out of view
+      if(x.href){ a.href = x.href; a.target = '_blank'; a.rel = 'noopener'; a.className = 'eb-pin'; bar.appendChild(a); return; }
+      rail.appendChild(a);
       a.href = '#' + (x.el.id || ''); a.addEventListener('click', function(e){ e.preventDefault(); touched = 0; pin = { x:x, y:null }; spy(); glide(x.el); });
     });
     spy(); edPlate(rail, items.filter(function(x){ return x.el; }).map(function(x){ return x.a; }), centre, life.signal); edges();
