@@ -2447,7 +2447,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css"><script defer src="editorial.js?v=13"><\/script><script defer src="v4.js?v=2"><\/script><link rel="stylesheet" href="mascot.css?v=9"><script defer src="mascot.js?v=5"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css"><script defer src="editorial.js?v=14"><\/script><script defer src="v4.js?v=2"><\/script><link rel="stylesheet" href="mascot.css?v=9"><script defer src="mascot.js?v=5"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -6206,7 +6206,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
 <script type="module">
 // the hero brick lab in real 3D: our own toy bricks and hooded figure; drag to look around, click to rebuild.
 // if WebGL or the library can't load, the flat drawing stays.
-import { manor } from './manor.js';
+import { hallWing } from './hallwing.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -7027,7 +7027,7 @@ function init(){
   });
   // the old half, seen from outside, brought forward of its place on the map so the glass wing doesn't hide it: only on the small house and in the look-around view, never through a window
   const manorHits = [], old = new THREE.Group(); scene.add(old);
-  old.add(piece(g => { const m = new THREE.Group(); m.position.set(-49, 0, 46.5); m.scale.setScalar(1.16); g.add(m); manor(THREE, m, { mesh, mat, glowMat, glowDecal, brass, marble, black, hits:manorHits }); }));
+  old.add(piece(g => { const m = new THREE.Group(); m.position.set(-47.1, .1, 46.5); m.scale.setScalar(1.16); g.add(m); hallWing(THREE, m, { mesh, mat, glowMat, glowDecal, brass, marble, black, hits:manorHits, woodTex, timber, concrete, plaster:plasterW, glassMat, roof, airy }); }));
   piece(g => {                                                                                  // roof planes: a high one over the kitchen, a lower one floating over the deck
     roof(g, -37.5, -19, -13.5, -6.2, 21.3, [[-33, -8], [-28, -8], [-23, -8]]);
     roof(g, 9.5, 25, -16.5, -7.2, 19.5, [[12, -12], [16, -12], [20, -12], [14, -8.2], [19, -8.2]]);
@@ -8053,7 +8053,7 @@ function init(){
     { tab:'Studio', vb:[-36, -11.5, 60, 37], rooms:[{ n:'Glass room', d:'M-33.6 -8.8H-15.2V-4H-30.2V12.6H-33.6Z', in:(x, z) => x < -15.1, at:[-22, -5.8], to:[-33, -6.4], y:9, c:[-24.2, -6.4] },
       { n:'Bridge', d:R4(-15.2, -9.1, 12.4, -6.9), in:(x, z) => x < 12.4, at:[-8, -8], to:[12, -8], y:9.17, c:[-1.4, -8] }, box4('Studio', 12.4, -9.1, 21.5, -3.05, [13.2, -6.8], [21.4, -6.2], 11.65)],
       more:[['s', R4(-33.8, -9, 21.8, 23.6)]] },
-    { tab:'Upstairs', vb:[-59.5, -11.5, 83.5, 37], rooms:[['landing', 'Landing'], ['signal', 'Signal room'], ['listening', 'Listening room'], ['nook', 'Reading nook'], ['bedroom', 'Bedroom'], ['bath', 'Bath']].map(q => eggRoom(...q)).concat(hallRoom('Grand gallery', -25, -34, 25, -18, 'gallery')), more:[['g', 'M' + Array.from({ length:60 }, (_, i) => uP(i * 6, uC(i * 6) - .5).map(v => v.toFixed(2)).join(' ')).join('L') + 'Z']] }
+    { tab:'Upstairs', vb:[-59.5, -11.5, 83.5, 37], rooms:[['landing', 'Landing'], ['signal', 'Signal room'], ['listening', 'Listening room'], ['nook', 'Reading nook'], ['bedroom', 'Bedroom'], ['bath', 'Bath']].map(q => eggRoom(...q)).concat([hallRoom('Grand gallery', -25, -34, 25, -18, 'gallery'), hallRoom('Fireside', -25, -56.6, -4.2, -34, 'fireside'), hallRoom('Old library', 4.2, -56.6, 25, -34, 'library'), hallRoom('Statues', -25, -83, -4.2, -64.4, 'statues'), hallRoom('Guest room', 4.2, -83, 25, -64.4, 'guest'), { ...hallRoom('Long hallway', -25, -83, 25, -34, 'hallway'), d:'M' + [[-4, -34], [-4, -56.9], [-25, -56.9], [-25, -64.1], [-4, -64.1], [-4, -83], [4, -83], [4, -64.1], [25, -64.1], [25, -56.9], [4, -56.9], [4, -34]].map(p => (HX + p[0] * HK).toFixed(2) + ' ' + (HZ + p[1] * HK).toFixed(2)).join('L') + 'Z', c:[HX, HZ - 60.5 * HK] }]), more:[['g', 'M' + Array.from({ length:60 }, (_, i) => uP(i * 6, uC(i * 6) - .5).map(v => v.toFixed(2)).join(' ')).join('L') + 'Z']] }
   ];
   const planSvg = (lv, big) => { const p = plans()[lv], rm = (q, i) => '<path class="r' + (q.k ? ' ' + q.k : '') + '" data-i="' + i + '" d="' + q.d + '"/>';
     return '<svg viewBox="' + p.vb.join(' ') + '"' + (big ? '' : ' aria-hidden="true"') + '>' + (lv === 1 ? p.more.map(m => '<path class="' + m[0] + '" d="' + m[1] + '"/>').join('') : '') + p.rooms.map((q, i) => big ? '<a role="button" tabindex="0" data-go="' + i + '" aria-label="Go to: ' + q.n + '">' + rm(q, i) + '</a>' : rm(q, i)).join('') +
@@ -8264,7 +8264,7 @@ function init(){
     else if(!moving && slow > 70 && restDpr > 1.5){ restDpr = Math.max(Math.min(1.5, dprMax), restDpr - .25); slow = 20; }
     const want = moving && view !== 'room' ? Math.min(moveDpr, restDpr) : restDpr; if(want !== dpr){ dpr = want; slow = 20; renderer.setPixelRatio(dpr); }
   }
-  window.hbWalkTo = async (q, o) => { t0 = -1e9; pieces.forEach(p => { p.visible = true; p.position.y = 0; }); if(o.night !== isNight()){ todMode = o.night ? 'night' : 'day'; setTod(true); }
+  window.hbWalkTo = async (q, o) => { if(q === 'up') buildUpper(); if(q === 'wing') loadWing(); t0 = -1e9; pieces.forEach(p => { p.visible = true; p.position.y = 0; }); if(o.night !== isNight()){ todMode = o.night ? 'night' : 'day'; setTod(true); }
     const e = { ...(typeof q === 'string' ? OLD[q] : clearSpot(q)), quick:true }; if(!e.at) return; e.y = e.y || 0; viaHall = true; exploring = false; const go = () => enterWalk(e);
     if(view === 'room') openWall(go); else { if(view === 'explore') ctrlMode(false); if(view !== 'walk') leaveSpot(); controls.enabled = false; go(); }
     for(let i = 0; i < 100 && (fly || view !== 'walk'); i++) await rest(50); if(o.sound) setSound(true); };
