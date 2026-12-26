@@ -748,6 +748,22 @@
   .hero-bricks.zoomed{ background:var(--roombg, #1a140f); }
   .hero-bricks.zoomed .hb-btn{ background:rgba(26,20,15,.66); color:#fff8ec; }
   .hero-bricks.zoomed .hb-btn:hover{ background:rgba(26,20,15,.82); }
+  /* the floor plan: a small one while you walk, a big one to go places */
+  .hb-map{ position:absolute; left:24px; bottom:24px; display:none; flex-direction:column; align-items:center; gap:6px; width:156px; padding:12px 12px 11px; border:0; border-radius:20px; background:rgba(26,20,15,.72); color:#fff8ec; font:500 13px/1.2 inherit; font-family:inherit; cursor:pointer; transition:background .2s ease; }
+  .hb-map:hover{ background:rgba(26,20,15,.9); } .hb-map svg{ display:block !important; width:100%; height:128px; } .hb-map span{ min-height:16px; }
+  .hb-zoomui.walk .hb-map{ display:flex; } .hb-zoomui.walk [data-t="map"]{ display:none; }
+  .hb-plan .r, .hb-map .r{ fill:rgba(255,248,236,.2); transition:fill .2s ease; } .hb-plan .r.on, .hb-map .r.on{ fill:rgba(255,248,236,.46); } .hb-plan .s, .hb-map .s{ fill:rgba(255,248,236,.1); } .hb-plan .w, .hb-map .w{ fill:rgba(120,178,180,.42); } .hb-plan .g, .hb-map .g{ fill:rgba(142,166,68,.24); }
+  .hb-plan .me, .hb-map .me{ fill:#ff9a3c; } .hb-plan .see, .hb-map .see{ fill:#ff9a3c; opacity:.38; }
+  .hb-plan{ position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:76px 16px 24px; box-sizing:border-box; background:rgba(26,20,15,.95); color:#fff8ec; }
+  .hb-plan[hidden]{ display:none; }
+  .hb-plan svg{ display:block !important; flex:0 1 auto; min-height:0; width:min(100%, 760px); height:min(calc(100vh - 210px), 640px); overflow:visible; }
+  .hb-plan a{ cursor:pointer; outline:none; } .hb-plan a:hover .r, .hb-plan a:focus-visible .r{ fill:rgba(255,248,236,.62); } .hb-plan a:hover .g, .hb-plan a:focus-visible .g{ fill:rgba(142,166,68,.5); }
+  .hb-plan text{ letter-spacing:0; fill:#fff8ec; font-weight:500; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  .hb-plan p{ margin:0; font-size:15px; text-align:center; } .hb-plan nav{ display:flex; gap:6px; }
+  .hero-bricks.zoomed .hb-plan .hb-btn{ min-height:40px; padding:0 16px; font-size:14px; background:rgba(255,248,236,.12); } .hero-bricks.zoomed .hb-plan nav .hb-btn[aria-pressed="true"]{ background:#fff8ec; color:#1a140f; }
+  .hero-bricks.zoomed .hb-plan [data-p="x"]{ position:absolute; right:20px; top:20px; }
+  @media(max-width:760px){ .hb-map{ left:14px; bottom:20px; width:118px; padding:9px 9px 8px; border-radius:16px; font-size:12px; } .hb-map svg{ height:92px; } }
+  @media(max-width:390px){ .hero-bricks.zoomed .hb-zoomui .hb-tools .hb-btn{ padding:8px 7px; } }
   .hb-zoomui .hb-acts{ position:absolute; left:50%; bottom:24px; transform:translateX(-50%); display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; width:max-content; max-width:calc(100vw - 32px); }
   .hb-zoomui .hb-acts .hb-btn{ padding:10px 18px; font-size:13px; }
   .hb-zoomui .hb-tools{ position:absolute; right:20px; top:20px; display:none; gap:6px; }
@@ -2430,7 +2446,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><script defer src="editorial.js?v=12"><\/script><link rel="stylesheet" href="mascot.css?v=5"><script defer src="mascot.js?v=5"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><script defer src="editorial.js?v=12"><\/script><link rel="stylesheet" href="mascot.css?v=9"><script defer src="mascot.js?v=5"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -7928,6 +7944,7 @@ function init(){
     view = 'walkin'; zoomUi.classList.add('spot', 'walk'); backLabel(); acts([]); solidMap(0); solidMap(1); solidMap(2); stairWas = upWas = false;
     caption(matchMedia('(pointer:coarse)').matches ? 'Hold the arrows to walk · drag to look around' : 'Walk with the arrow keys or WASD · drag to look around');
     walkPos.set(-57.4, 4.6, 6.7); yaw = Math.PI / 2; pitch = 0; stepY = -.25; if(up === true){ walkPos.set(-21, 26.8, 13.2); yaw = 1.87; stepY = 22; } if(up === 'wing'){ loadWing(); walkPos.set(-17.6, 7.8, 34.9); yaw = Math.PI / 2; stepY = 3; }
+    if(up && up.at){ if(up.wing) loadWing(); stepY = up.y; walkPos.set(up.at[0], 4.8 + stepY, up.at[1]); yaw = Math.atan2(up.to[0] - up.at[0], up.to[1] - up.at[1]); }
     flyTo(walkPos.clone(), walkPos.clone().add(walkDir()), 1300, () => { view = 'walk'; walkLast = performance.now(); setTimeout(() => { if(view === 'walk') caption(null); }, 5000); },
       () => { fig.visible = false; walkRoom.visible = glassCeil.visible = yard.visible = foyerTop.visible = true; paintSky(); }, 62);
   }
@@ -7982,13 +7999,64 @@ function init(){
   const zoomUi = document.createElement('div'); zoomUi.className = 'hb-zoomui';
   zoomUi.innerHTML = '<button type="button" class="hb-btn" data-z="back">← Back to the room</button><p class="hb-cap" aria-live="polite"></p>' +
     '<nav class="hb-pad" aria-label="Walk"><button type="button" class="hb-btn" data-k="f" aria-label="Forward">▲</button><button type="button" class="hb-btn" data-k="tl" aria-label="Turn left">◀</button><button type="button" class="hb-btn" data-k="b" aria-label="Back">▼</button><button type="button" class="hb-btn" data-k="tr" aria-label="Turn right">▶</button></nav>' +
-    '<section class="hb-acts" aria-label="What you can do here"></section><section class="hb-tools" aria-label="Room settings"><button type="button" class="hb-btn" data-t="sound" aria-pressed="false">Sound off</button><button type="button" class="hb-btn" data-t="tod">Night</button></section>' +
+    '<section class="hb-acts" aria-label="What you can do here"></section><button type="button" class="hb-map" aria-label="Open the floor plan"></button><section class="hb-plan" role="dialog" aria-label="Floor plan" hidden></section><section class="hb-tools" aria-label="Room settings"><button type="button" class="hb-btn" data-t="map">Map</button><button type="button" class="hb-btn" data-t="sound" aria-pressed="false">Sound off</button><button type="button" class="hb-btn" data-t="tod">Night</button></section>' +
     '<div><button type="button" class="hb-btn hb-main" data-z="pin">Pin your photo</button><small>Tap a photo to look closer. New photos show up after David approves them.</small></div>';
   box.appendChild(zoomUi);
   zoomUi.addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if(b){ keys[b.dataset.k] = true; e.preventDefault(); } });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => zoomUi.addEventListener(ev, e => { const b = e.target.closest('[data-k]'); if(b) keys[b.dataset.k] = false; }, true));
   zoomUi.addEventListener('click', e => { const a = e.target.closest('[data-a]'), t = e.target.closest('[data-t]');
-    if(a && actList[a.dataset.a]) actList[a.dataset.a][1](); if(t) t.dataset.t === 'sound' ? setSound(!ambOn) : flipLights(); });
+    if(a && actList[a.dataset.a]) actList[a.dataset.a][1](); if(t) t.dataset.t === 'map' ? openPlan() : t.dataset.t === 'sound' ? setSound(!ambOn) : flipLights(); });
+  // ---------- the floor plan ----------
+  // drawn from the same numbers the house is built from. [name, shape, where you arrive, what you face, floor height, label place]
+  const R4 = (x0, z0, x1, z1) => 'M' + [x0 + .22, z0 + .22] + 'H' + (x1 - .22) + 'V' + (z1 - .22) + 'H' + (x0 + .22) + 'Z', ring = (x, z, r) => 'M' + (x - r) + ' ' + z + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0Z';
+  const box4 = (n, x0, z0, x1, z1, at, to, y, o) => ({ n, d:R4(x0, z0, x1, z1), in:(x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1, at, to, y, c:[(x0 + x1) / 2, (z0 + z1) / 2], ...o });
+  const eggRoom = (k, n) => { const q = UROOMS.find(e => e[0] === k), out = [], inn = []; for(let i = 0; i <= 40; i++){ const u = q[1] + .9 + (q[2] - q[1] - 1.8) * i / 40; out.push(uPt(u, 1)); inn.unshift(uPt(u, .06)); } const m = uPt((q[1] + q[2]) / 2, .56), sp = SPOTS[k];
+    return { n, d:'M' + out.concat(inn).map(p => p.map(v => v.toFixed(2)).join(' ')).join('L') + 'Z', in:(x, z) => roomAt(x, z) === k, at:m, to:[sp.target.x, sp.target.z], y:22, c:m }; };
+  let PLAN = null; const plans = () => PLAN ||= [
+    { tab:'Downstairs', vb:[-50.5, -23.5, 73.5, 84], rooms:[
+      box4('Garden', -33.8, -23.5, 13, -10.2, [2.2, -11.9], [2, -20], 0, { k:'g', c:[-18, -16.8] }), box4('Entrance', -48.8, .7, -34.4, 13, [-44.6, 6.7], [-34, 6.7], 0),
+      box4('Kitchen', -33.8, -9, -14.2, 8.9, [-18.4, 6.2], [-24, -1.2], 0), box4('Hall', -33.8, 8.9, -13, 23.6, [-15.6, 12.6], [-34, 16.2], 0, { c:[-18, 19.8] }),
+      box4('Living room', -14.2, -9, .2, 12.6, [-2, 8.8], [-12.8, -1.2], 0, { c:[-7, 1.8] }), box4('Pool table', .2, -9, 12, 12.6, [6, 11.4], [6.2, 0], 0), box4('Library', 12, -9, 21.8, 12.6, [15, 1.4], [19.2, -8.4], 1.2),
+      box4('Lounge', -13, 12.6, 12, 23.6, [8, 14.6], [-1, 18.5], 0), box4('Dining', 12, 12.6, 21.8, 22.2, [13.4, 14.4], [19, 19], .6),
+      box4('Work room', -33.5, 30, WX, 43, [-23.4, 41], [-33, 34], 3, { wing:1 }), box4('Gallery', WX + WH, 32, 2, 36.4, [-13.6, 35.4], [-2, 32.6], 3, { wing:1 }), box4('Garden room', 2, 28, 18, 42, [4.6, 34.6], [15, 38.6], 3, { wing:1 }),
+      box4('Sunroom', -24, 48, -6, 59, [-16, 53.6], [-10, 50.4], 7, { wing:1 }), box4('Upper gallery', -6, 51, 12.4, 55.4, [9.6, 54.4], [-2.6, 51.2], 7, { wing:1 })],
+      more:[['s', R4(WX, 23.6, WX + WH, 48)], ['s', R4(8, 42, 12.4, 51)], ['w', R4(-14.7, 37.5, .7, 46.9)], ['w', R4(-6.5, -22.5, 10.5, -16.5)], ['s', ring(STAIR.x, STAIR.z, STAIR.r1 - .7)], ['s', ring(PIT.x, PIT.z, PIT.r0)]] },
+    { tab:'Studio', vb:[-36, -11.5, 60, 37], rooms:[{ n:'Glass room', d:'M-33.6 -8.8H-15.2V-4H-30.2V12.6H-33.6Z', in:(x, z) => x < -15.1, at:[-22, -5.8], to:[-33, -6.4], y:9, c:[-24.2, -6.4] },
+      { n:'Bridge', d:R4(-15.2, -9.1, 12.4, -6.9), in:(x, z) => x < 12.4, at:[-8, -8], to:[12, -8], y:9.17, c:[-1.4, -8] }, box4('Studio', 12.4, -9.1, 21.5, -3.05, [13.2, -6.8], [21.4, -6.2], 11.65)],
+      more:[['s', R4(-33.8, -9, 21.8, 23.6)]] },
+    { tab:'Upstairs', vb:[-36, -11.5, 60, 37], rooms:[['landing', 'Landing'], ['signal', 'Signal room'], ['listening', 'Listening room'], ['nook', 'Reading nook'], ['bedroom', 'Bedroom'], ['bath', 'Bath']].map(q => eggRoom(...q)), more:[['g', 'M' + Array.from({ length:60 }, (_, i) => uP(i * 6, uC(i * 6) - .5).map(v => v.toFixed(2)).join(' ')).join('L') + 'Z']] }
+  ];
+  const planSvg = (lv, big) => { const p = plans()[lv], rm = (q, i) => '<path class="r' + (q.k ? ' ' + q.k : '') + '" data-i="' + i + '" d="' + q.d + '"/>';
+    return '<svg viewBox="' + p.vb.join(' ') + '"' + (big ? '' : ' aria-hidden="true"') + '>' + (lv === 1 ? p.more.map(m => '<path class="' + m[0] + '" d="' + m[1] + '"/>').join('') : '') + p.rooms.map((q, i) => big ? '<a role="button" tabindex="0" data-go="' + i + '" aria-label="Go to: ' + q.n + '">' + rm(q, i) + '</a>' : rm(q, i)).join('') +
+      (lv === 1 ? '' : p.more.map(m => '<path class="' + m[0] + '" pointer-events="none" d="' + m[1] + '"/>').join('')) + (big ? p.rooms.map(q => '<text x="' + q.c[0].toFixed(1) + '" y="' + q.c[1].toFixed(1) + '">' + q.n + '</text>').join('') : '') + '<g class="you" pointer-events="none"><path class="see" d="M0 0L-7 -13A15 15 0 0 1 7 -13Z"/><circle class="me" r="5.5"/></g></svg>'; };
+  const mini = zoomUi.querySelector('.hb-map'), plan = zoomUi.querySelector('.hb-plan'); let miniKey = '', planLv = 0;
+  function whereAmI(){                                                                            // [x, z, which plan, which room, heading], or nothing when you're looking from above
+    const w = view === 'walk' || view === 'walkin'; if(!w && !(view === 'spot' && spotNow) && view !== 'tour') return null;
+    const x = w ? walkPos.x : controls.target.x, z = w ? walkPos.z : controls.target.z, y = w ? stepY : controls.target.y - 3, wing = z > 21.9 && inWing(x, z) && y < 12, lv = y > 17 ? 2 : y > 4.6 && !wing && z < 24 ? 1 : 0;
+    return { x, z, lv, i:plans()[lv].rooms.findIndex(q => q.in(x, z)), a:w ? 180 - yaw * 180 / Math.PI : null };
+  }
+  function pinMe(svg, me){ const g = svg.querySelector('.you'), vb = plans()[me ? me.lv : 0].vb; g.style.display = me ? '' : 'none'; if(!me) return; const k = Math.min(svg.clientWidth / vb[2], svg.clientHeight / vb[3]) || 1, s = (svg.parentNode === mini ? .72 : 1.15) / k;
+    g.setAttribute('transform', 'translate(' + Math.max(vb[0], Math.min(vb[0] + vb[2], me.x)).toFixed(2) + ' ' + Math.max(vb[1], Math.min(vb[1] + vb[3], me.z)).toFixed(2) + ') scale(' + s.toFixed(3) + ')' + (me.a === null ? '' : ' rotate(' + me.a.toFixed(1) + ')')); g.firstChild.style.display = me.a === null ? 'none' : ''; }
+  function stepMap(){ if(view !== 'walk') return; const me = whereAmI(), key = me.lv + '|' + me.i;
+    if(key !== miniKey){ const lvNew = miniKey[0] !== key[0]; miniKey = key; if(lvNew) mini.innerHTML = planSvg(me.lv) + '<span></span>'; mini.querySelectorAll('.r').forEach((p, i) => p.classList.toggle('on', i === me.i)); mini.lastChild.textContent = me.i < 0 ? (me.lv ? '' : wingRoom >= 0 ? 'Glass wing' : outdoors(me.x, me.z) ? 'Outside' : '') : plans()[me.lv].rooms[me.i].n; }
+    pinMe(mini.firstChild, me); }
+  function drawPlan(lv, focus){ planLv = lv; const me = whereAmI(), here = me && me.lv === lv;
+    plan.innerHTML = '<p>' + (me && me.i >= 0 ? 'You are here: ' + plans()[me.lv].rooms[me.i].n + '. ' : '') + 'Pick a room to go there.</p>' + planSvg(lv, true) + '<nav aria-label="Floor">' + plans().map((p, i) => '<button type="button" class="hb-btn" data-f="' + i + '" aria-pressed="' + (i === lv) + '">' + p.tab + '</button>').join('') + '</nav><button type="button" class="hb-btn" data-p="x">Close</button>';
+    const svg = plan.querySelector('svg'), k = Math.min(svg.clientWidth / plans()[lv].vb[2], svg.clientHeight / plans()[lv].vb[3]) || 1; svg.style.fontSize = ((innerWidth < 760 ? 11.5 : 14) / k).toFixed(2) + 'px';
+    if(here) plan.querySelectorAll('.r').forEach((p, i) => p.classList.toggle('on', i === me.i)); pinMe(svg, here ? me : null); if(here && me.i >= 0){ const tx = plan.querySelectorAll('text')[me.i], c = plans()[lv].rooms[me.i].c; if(Math.abs(me.x - c[0]) * k < 60 && Math.abs(me.z - c[1]) * k < 24) tx.setAttribute('y', me.z + (me.z > c[1] ? -26 : 26) / k); } plan.querySelector(focus || '[data-p="x"]').focus({ preventScroll:true }); }
+  function openPlan(){ if(fly || !plan.hidden) return; for(const k in keys) keys[k] = false; plan.hidden = false; const me = whereAmI(); drawPlan(me ? me.lv : upMode ? 2 : 0); }
+  function closePlan(){ if(plan.hidden) return; plan.hidden = true; plan.innerHTML = ''; const b = view === 'walk' ? mini : zoomUi.querySelector('[data-t="map"]'); b.focus({ preventScroll:true }); }
+  function clearSpot(q){ const lv = q.y > 17 ? 2 : q.y > 8 ? 1 : 0, ok = (x, z) => q.in(x, z) && !blocked(x, z, lv, .6);                    // the nearest free bit of floor in that room
+    for(let d = 0; d < 9; d += .5) for(let i = 0; i < 16; i++){ const x = q.at[0] + Math.cos(i * .3927) * d, z = q.at[1] + Math.sin(i * .3927) * d; if(ok(x, z)) return { ...q, at:[x, z] }; } return q; }
+  function travel(p){ closePlan(); const q = clearSpot(p), go = () => enterWalk(q); if(view === 'explore') goTo(go); else { if(view !== 'walk') leaveSpot(); go(); } }
+  mini.addEventListener('click', openPlan);
+  plan.addEventListener('click', e => { const f = e.target.closest('[data-f]'), g = e.target.closest('[data-go]'); if(f) drawPlan(+f.dataset.f, '[data-f="' + f.dataset.f + '"]'); else if(g) travel(plans()[planLv].rooms[g.dataset.go]); else if(e.target === plan || e.target.closest('[data-p="x"]')) closePlan(); });
+  addEventListener('keydown', e => {
+    if(!plan.hidden){ const g = e.target.closest && e.target.closest('[data-go]'); if(e.key === 'Escape' || e.key === 'm'){ e.preventDefault(); closePlan(); } else if(g && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); travel(plans()[planLv].rooms[g.dataset.go]); }
+      else if(e.key === 'Tab'){ const all = [...plan.querySelectorAll('a, button')], i = all.indexOf(document.activeElement), n = i + (e.shiftKey ? -1 : 1); e.preventDefault(); all[(n + all.length) % all.length].focus(); } e.stopImmediatePropagation(); }
+    else if(e.key === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey && !dlg.open && /^(walk|explore|spot|tour)$/.test(view) && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !document.querySelector('.mq.on')) openPlan();
+  }, true);
+  addEventListener('resize', () => { if(!plan.hidden) drawPlan(planLv); });
   function openWall(then){
     saved = { p:camera.position.clone(), q:controls.target.clone() };
     spacer = document.createElement('div'); spacer.style.cssText = 'flex-shrink:0;margin-left:auto;width:' + box.offsetWidth + 'px;height:' + box.offsetHeight + 'px';
@@ -8385,7 +8453,7 @@ function init(){
       if(view === 'explore') controls.target.clamp(new THREE.Vector3(-33, -1.5, -29), new THREE.Vector3(23, 30, 23));
       controls.update();
     }
-    syncUpper(); stepUpper(t); wingSay(); if(!still && (view === 'spot' ? spotNow === SPOTS.wing : view !== 'room')) swim(t);
+    syncUpper(); stepUpper(t); wingSay(); stepMap(); if(!still && (view === 'spot' ? spotNow === SPOTS.wing : view !== 'room')) swim(t);
     pace(now); if(upDirty){ upDirty = false; renderer.shadowMap.needsUpdate = true; }
     renderer.render(scene, camera);
     requestAnimationFrame(loop);

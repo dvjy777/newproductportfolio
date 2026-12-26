@@ -3,7 +3,8 @@
 .mq{ --orb:var(--accent); --soft:color-mix(in srgb, var(--text) 7%, var(--bg)); --o:104px; --gap:34px;
   position:fixed; inset:0; z-index:400; display:none; flex-direction:column; color:var(--text); font-family:'Inter Tight', Inter, sans-serif; letter-spacing:-.015em; }
 .mq.on{ display:flex; }
-.mq::before{ content:''; position:absolute; inset:0; background:var(--bg); opacity:0; transition:opacity .4s ease; }
+html:not(.light) .mq{ --soft:color-mix(in srgb, var(--text) 15%, var(--bg)); }   /* on dark, a clear step up from the see-through background */
+.mq::before{ content:''; position:absolute; inset:0; background:color-mix(in srgb, var(--bg) 46%, transparent); -webkit-backdrop-filter:blur(2.5px); backdrop-filter:blur(2.5px); opacity:0; transition:opacity .4s ease; }   /* see-through, so the page stays with you */
 .mq.in::before{ opacity:1; }
 .mq button, .mq textarea{ font:inherit; letter-spacing:inherit; color:inherit; }
 .mq-x{ position:absolute; z-index:3; right:clamp(16px,3vw,36px); top:22px; min-height:44px; padding:0 18px; border:0; border-radius:99px; background:var(--soft); font-size:16px !important; font-weight:500 !important; cursor:pointer; opacity:0; transition:opacity .3s ease, background .2s ease; }
@@ -53,7 +54,7 @@
 .mq-ask i{ width:14px; height:14px; border-radius:50%; background:var(--c); }
 .mq-asks.row .mq-ask.food{ padding:0 18px; font-size:26px !important; line-height:1; }
 .mq-ask.go{ background:var(--text); color:var(--bg); padding:0 22px !important; }
-.mq-asks.used .mq-ask:not(.go):not(:hover):not(:focus-visible){ opacity:.55; }
+.mq-asks.used .mq-ask:not(.go):not(:hover):not(:focus-visible){ color:var(--text-muted); }
 @media(hover:hover){ .mq-ask:hover, .mq-x:hover{ background:var(--text); color:var(--bg); } .mq-ask.go:hover{ background:color-mix(in srgb, var(--text) 82%, var(--bg)); } }
 .mq :is(button,a):focus-visible{ outline:2px solid var(--text); outline-offset:3px; }
 
@@ -76,4 +77,5 @@
   .mq-ask{ font-size:17px !important; padding:0 20px; }
   .mq-foot{ padding-left:14px; padding-right:14px; }
 }
+@media (prefers-reduced-transparency: reduce){ .mq::before{ background:var(--bg); } }
 @media (prefers-reduced-motion: reduce){ .mq, .mq *, .mq::before{ transition:none !important; animation:none !important; } }
