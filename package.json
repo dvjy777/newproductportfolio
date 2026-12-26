@@ -2,6 +2,7 @@
   "private": true,
   "description": "David Jinho Yang's portfolio. A static site plus small functions in api/.",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@vercel/blob": "^3.0.0"
   }
 }

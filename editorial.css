@@ -1,7 +1,7 @@
 /* EDITORIAL LOOK: loaded by the script above the header in index.html. One tight sans, a handful of sizes,
    60px margins, 10px gaps, square corners, and space instead of lines. */
 html.ed{ --m:60px; --g:10px; --sans:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif; --big:clamp(38px,4.3vw,76px); --huge:clamp(44px,6.67vw,120px); }
-html.ed.light{ --bg:#f7f7f7; --surface:#f7f7f7; --text:#000; --text-muted:#74756f; --border:transparent; --accent:#000; --accent-soft:#e6e6e3; }
+html.ed.light{ --bg:#f7f7f7; --surface:#f7f7f7; --text:#000; --text-muted:#686963; --border:transparent; --accent:#000; --accent-soft:#e6e6e3; }
 html.ed body{ padding-inline:var(--m); font-family:var(--sans); font-size:16px; font-weight:500; letter-spacing:-.01em; }
 html.ed :is(.serif,.mono,.label,h1,h2,h3,h4,h5,.brand .name,.brand .role,.side-nav a,.hold-hint,.live-bar,.lb-hint,.ethos-line,.timeline-row .year,.chip,.footer-links a,.card-cap,.cf-desc p,.cf-desc .cf-go,.case-nav,.case-nav *,.back-link){ font-family:var(--sans) !important; }
 html.ed :is(.label,.timeline-row .year,.footer-links a,.hold-hint,.back-link,.case-nav-head,.lb-hint,.cf-desc .cf-go){ text-transform:none !important; letter-spacing:-.01em !important; }

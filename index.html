@@ -900,10 +900,10 @@
     transform-style:preserve-3d; pointer-events:none;
   }
   .ethos-line .w{
-    display:inline-block; opacity:0; filter:blur(12px);
+    display:inline-block; opacity:0; filter:blur(5px);
     transform:translate3d(0,.4em,40px) scale(1.04);
-    transition:opacity 1.1s ease, filter 1.3s cubic-bezier(.16,1,.3,1), transform 1.5s cubic-bezier(.16,1,.3,1);
-    transition-delay:calc(var(--i) * 60ms + 150ms);
+    transition:opacity .6s ease, filter .6s cubic-bezier(.16,1,.3,1), transform 1.1s cubic-bezier(.16,1,.3,1);
+    transition-delay:calc(var(--i) * 24ms + 100ms);
   }
   .ethos-line.active .w{ opacity:1; filter:blur(0); transform:none; }
   .ethos-line.leaving .w{
@@ -2430,7 +2430,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=21"><script defer src="editorial.js?v=12"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><script defer src="editorial.js?v=12"><\/script><link rel="stylesheet" href="mascot.css?v=5"><script defer src="mascot.js?v=5"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -2444,8 +2444,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       <button type="button" data-mode="dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8 8 0 0 1 9.4 4a8 8 0 1 0 10.6 10.6z"/></svg></button>
       <button type="button" data-mode="time" aria-label="Follow the time of day" title="Time of day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
     </div>
-    <p class="hold-hint" id="holdHint"><span class="hh-text"><span class="hh-idle"><span class="hh-verb">Click and hold</span> for creative work</span><span class="hh-busy">Keep holding…</span></span><span class="hh-arrow" aria-hidden="true">→</span></p>
-    <button class="menu-btn quiet" id="menuBtn" aria-label="Press and hold for my design and branding work"><span class="dot"><span class="eye eye-l"></span><span class="eye eye-r"></span></span></button>
+    <p class="hold-hint" id="holdHint"><span class="hh-text"><span class="hh-idle"><span class="hh-verb">Ask me</span> about David</span><span class="hh-busy">Keep holding…</span></span><span class="hh-arrow" aria-hidden="true">→</span></p>
+    <button class="menu-btn quiet" id="menuBtn" aria-label="Ask the mascot about David"><span class="dot"><span class="eye eye-l"></span><span class="eye eye-r"></span></span></button>
   </div>
 </header>
 
@@ -2612,7 +2612,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         {label:'Try the prototype &#8599;', url:'claude-prototype/'},
         {label:'Watch the motion demo &#8599;', url:'claude-prototype/?mode=present'}
       ],
-      heroEmbed:{src:'claude-prototype/hero.html?v=3', title:'Side Quests interactive prototype'},
+      heroEmbed:{src:'claude-prototype/hero.html?v=4', title:'Side Quests interactive prototype'},
       hmwTint:{ bg:'linear-gradient(120deg, #FBEBE3 0%, #F8F4EE 60%, #F6E2D7 100%)', ink:'#C15F3C' },
       overviewArt:'<div class="ov-art" role="img" aria-label="How Side Quests work: select a phrase in the main chat, ask about it in a side chat, then merge it, keep it as a branch, open it as a new chat, or dissolve it. The main chat never moves.">' +
         '<div class="ov-col ov-main"><div class="ov-step"><i>1</i>Select a phrase</div><div class="ov-card"><span class="ov-who">Main chat</span>' +
@@ -4350,8 +4350,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         [[1, '1 min', 'The gist'], [2, '5 min', 'Key decisions'], [3, '10 min', 'The full story']].map(function(o){
           return '<button type="button" role="radio" class="dp-opt'+(o[0] === D ? ' on' : '')+'" aria-checked="'+(o[0] === D)+'" data-d="'+o[0]+'"><b>'+o[1]+'</b><span>'+o[2]+'</span></button>';
         }).join('') + '</div></div>' : '')+
-      (p.heroLotus ? '<div class="case-hero lotus-hero"><iframe src="'+p.heroLotus.src+'" title="'+p.heroLotus.title+'" loading="lazy"></iframe></div>' :
-      (p.heroEmbed ? '<div class="case-hero embed-hero"><iframe src="'+p.heroEmbed.src+'" title="'+p.heroEmbed.title+'" loading="lazy" allow="clipboard-write"></iframe></div>' + (p.heroEmbed.note ? '<p class="embed-note">'+p.heroEmbed.note+'</p>' : '') :
+      (p.heroLotus ? '<div class="case-hero lotus-hero"><iframe src="'+p.heroLotus.src+'" title="'+p.heroLotus.title+'"></iframe></div>' :
+      (p.heroEmbed ? '<div class="case-hero embed-hero"><iframe src="'+p.heroEmbed.src+'" title="'+p.heroEmbed.title+'" allow="clipboard-write"></iframe></div>' + (p.heroEmbed.note ? '<p class="embed-note">'+p.heroEmbed.note+'</p>' : '') :
       '<div class="case-hero'+(heroDevicesHtml(p) ? ' has-phone' : '')+(heroGlow(p) ? ' has-glow' : '')+'" style="background:'+heroBackground(p)+'">'+
         (heroGlow(p) ? '<div class="proj-orb" aria-hidden="true"><i></i></div>' : '') +
         (heroDevicesHtml(p) ? heroDevicesHtml(p) + ((p.heroNote || (p.heroPhone && p.heroPhone.note)) ? '<div class="hero-note">'+(p.heroNote || p.heroPhone.note)+'</div>' : '') :
@@ -5768,7 +5768,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       setTimeout(function(){ out.classList.remove('leaving'); }, 1400);
       i = (i + 1) % lines.length;
       setTimeout(function(){ lines[i].classList.add('active'); }, 450);
-    }, 5500);
+    }, 7500);
   })();
 
   // Local time in New York, kept current while the page is open.
@@ -5923,7 +5923,6 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
 
   var holdHint = document.getElementById('holdHint');
   if(window.matchMedia && window.matchMedia('(hover: none)').matches){
-    holdHint.querySelector('.hh-verb').textContent = 'Touch and hold';
   }
   // on phones the bubble steps aside once you start scrolling
   window.addEventListener('scroll', function(){
@@ -5959,6 +5958,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   });
 
   menuBtn.addEventListener('click', function(e){
+    // a tap starts a conversation (mascot.js); holding still opens the creative site
+    if(window.openMascot){ e.preventDefault(); if(!heldLong) window.openMascot(); return; }
     if(menuBtn.classList.contains('quiet')){ e.preventDefault(); return; }
     if(heldLong){ e.preventDefault(); return; }
     if(menuMotionOk){
