@@ -2447,7 +2447,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css"><script defer src="editorial.js?v=12"><\/script><script defer src="v4.js"><\/script><link rel="stylesheet" href="mascot.css?v=9"><script defer src="mascot.js?v=5"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css"><script defer src="editorial.js?v=13"><\/script><script defer src="v4.js"><\/script><link rel="stylesheet" href="mascot.css?v=9"><script defer src="mascot.js?v=5"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -6206,6 +6206,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
 <script type="module">
 // the hero brick lab in real 3D: our own toy bricks and hooded figure; drag to look around, click to rebuild.
 // if WebGL or the library can't load, the flat drawing stays.
+import { manor } from './manor.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -6244,17 +6245,17 @@ function init(){
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(27, W / H, .1, 620);
-  camera.position.set(84, 117.5, 125);
+  camera.position.set(78, 152, 174);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(-9, 9.5, 12); controls.enableZoom = false; controls.enablePan = false;
+  controls.target.set(-21.5, 2, 20.5); controls.enableZoom = false; controls.enablePan = false;
   controls.enableDamping = true; controls.dampingFactor = .08; controls.rotateSpeed = .75;
   controls.minPolarAngle = .5; controls.maxPolarAngle = 1.3; controls.minAzimuthAngle = -1.25; controls.maxAzimuthAngle = 1.45;
   controls.update();
 
   scene.add(new THREE.HemisphereLight(0xfff0dc, 0x3b2a20, .55));
   const sun = new THREE.DirectionalLight(0xffcf98, 1.1); sun.position.set(19, 40, 17); sun.target.position.set(-6, 0, -3);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left:-48, right:48, top:48, bottom:-48, near:1, far:170 }); sun.shadow.bias = -.001; sun.shadow.normalBias = .04;
+  sun.castShadow = true; sun.shadow.mapSize.set(2560, 2560);
+  Object.assign(sun.shadow.camera, { left:-74, right:50, top:56, bottom:-66, near:1, far:190 }); sun.shadow.bias = -.001; sun.shadow.normalBias = .04;
   scene.add(sun, sun.target);
   const fill = new THREE.DirectionalLight(0xffe2c4, .25); fill.position.set(-10, 10, 18); scene.add(fill);
 
@@ -7024,6 +7025,9 @@ function init(){
     mesh(new THREE.BoxGeometry(.14, .4, .3), brass, -44.6, 8.5, zw - .16, T); const br = mesh(new THREE.CylinderGeometry(.08, .08, 1.3, 16), brass, -44.6, 8.55, zw - .5, T); br.rotation.z = Math.PI / 2; glowDecal(T, -44.6, 7.5, zw - .17, 3, 3.6, .55, 0, Math.PI); glowDecal(T, lx, 5.2, zw - .02, 5.5, 5, .55, 0, Math.PI);
     T.traverse(o => { o.castShadow = false; });
   });
+  // the old half, seen from outside, brought forward of its place on the map so the glass wing doesn't hide it: only on the small house and in the look-around view, never through a window
+  const manorHits = [], old = new THREE.Group(); scene.add(old);
+  old.add(piece(g => { const m = new THREE.Group(); m.position.set(-49, 0, 46.5); m.scale.setScalar(1.16); g.add(m); manor(THREE, m, { mesh, mat, glowMat, glowDecal, brass, marble, black, hits:manorHits }); }));
   piece(g => {                                                                                  // roof planes: a high one over the kitchen, a lower one floating over the deck
     roof(g, -37.5, -19, -13.5, -6.2, 21.3, [[-33, -8], [-28, -8], [-23, -8]]);
     roof(g, 9.5, 25, -16.5, -7.2, 19.5, [[12, -12], [16, -12], [20, -12], [14, -8.2], [19, -8.2]]);
@@ -7939,7 +7943,7 @@ function init(){
   function explore(){
     viaHall = false; exploring = true; view = 'explore'; zoomUi.classList.add('spot'); backLabel();
     caption(matchMedia('(pointer:coarse)').matches ? 'Drag to look around · pinch to zoom · tap things to visit them' : 'Drag to look around · scroll or pinch to zoom · click things to visit them'); setTimeout(() => { if(view === 'explore') caption(null); }, 5000);
-    flyTo(wide(new THREE.Vector3(62, 80, 112), new THREE.Vector3(-8, 2, 14), 1.3), new THREE.Vector3(-8, 2, 14), 1200, () => { ctrlMode(true); controls.enabled = true; }); exploreActs(); loadFlow(); loadPins();
+    flyTo(wide(new THREE.Vector3(44, 114, 156), new THREE.Vector3(-26, 0, 22), 1.3), new THREE.Vector3(-26, 0, 22), 1200, () => { ctrlMode(true); controls.enabled = true; }); exploreActs(); loadFlow(); loadPins();
   }
   function goTo(fn){ exploreAt = { p:camera.position.clone(), q:controls.target.clone() }; controls.enabled = false; fn(); backLabel(); }
   function backToExplore(){
@@ -8166,7 +8170,8 @@ function init(){
     if(upMode || upSpot || (view === 'walk' && stepY > 14)){ const w = ray.intersectObjects(upHits)[0], k = w && w.object.userData.up; if(k === 'record' && view !== 'explore'){ toggleRecord(); return; } if(!k) return; const key = k === 'record' ? 'listening' : k;
       if(view === 'explore') goTo(() => lookAtSpot(SPOTS[key])); else if(view === 'walk' && key === 'signal'){ caption(SPOTS.signal.text()); } return; }
     if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits, ...galleryHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, ...poolHits, ...mailHits, ...studioHits, ...pondHits])[0]; if(w && pondHits.includes(w.object) && w.distance > 24) return; if(w && touch3(w.object)) return; if(w) (bookHits.includes(w.object) || galleryHits.includes(w.object)) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
-    const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits, ...bookHits, ...kitchenHits, ...poolHits, ...gardenHits, ...loungeHits, ...galleryHits, ...wingHits, ...loftHits, ...foyerHits, ...studioHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, shelfZone])[0]; let o = h && h.object;
+    const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits, ...bookHits, ...kitchenHits, ...poolHits, ...gardenHits, ...loungeHits, ...galleryHits, ...wingHits, ...loftHits, ...foyerHits, ...studioHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, shelfZone, ...(view === 'room' || view === 'explore' ? manorHits : [])])[0]; let o = h && h.object;
+    if(manorHits.includes(o)){ if(!crossing) toHall('front', { night:isNight(), sound:view === 'explore' && ambOn }); return; }
     if((view === 'room' || view === 'explore') && (!o || gardenHits.includes(o))){                // anywhere in the garden counts as the garden, unless a wall is in the way
       const w = ray.ray.origin, v = ray.ray.direction, wl = w.clone().addScaledVector(v, (-9.6 - w.z) / v.z);
       const seen = wl.x < -34.5 || wl.x > 22.2 || wl.y > (wl.x > 13.4 ? 19.2 : wl.x < -14 ? 21 : 11.8);
@@ -8447,7 +8452,7 @@ function init(){
     for(let n = 0; n < 7; n++){ c.beginPath(); c.lineWidth = n === 3 ? 4 : 2; c.strokeStyle = 'hsl(' + (hue + (n - 3) * 13) + ' 80% ' + (n === 3 ? 76 : 60) + '%)'; c.globalAlpha = n === 3 ? 1 : .55; const y0 = 46 + n * 41, am = 5 + sig * 17; for(let x = 0; x <= W; x += 6){ const u = x * .012, e = Math.sin(Math.PI * x / W), y = y0 + e * (Math.sin(u * 1.1 + t * .8 + n) * am + sig * Math.sin(u * 7 + t * 9 + n * 2) * 9 + sig * Math.sin(u * 17 - t * 13 + n) * 5 + Math.sin(u * 2.3 - t * .5 + n * 1.7) * 5); x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } upWaveTex.needsUpdate = true;
     upOrb.material.emissive.set(col); upRing.material.emissive.set(col); if(!still) upOrb.scale.setScalar(1 + Math.sin(t * (1.1 + sig * 4)) * (.05 + sig * .05));
   }
-  function setUp(v){ if(view !== 'explore' || fly) return; controls.enabled = false; caption(v ? 'Upstairs. Click a room to step in.' : null); acts([]); const a = v ? [new THREE.Vector3(21, 114, 72), new THREE.Vector3(-5.5, 22, 7.5)] : [new THREE.Vector3(56, 64, 84), new THREE.Vector3(-4, 3, 1)];
+  function setUp(v){ if(view !== 'explore' || fly) return; controls.enabled = false; caption(v ? 'Upstairs. Click a room to step in.' : null); acts([]); const a = v ? [new THREE.Vector3(21, 114, 72), new THREE.Vector3(-5.5, 22, 7.5)] : [new THREE.Vector3(44, 114, 156), new THREE.Vector3(-26, 0, 22)];
     flyTo(wide(a[0], a[1], 1.3), a[1], 1300, () => { controls.enabled = true; exploreActs(); setTimeout(() => { if(view === 'explore') caption(null); }, 3500); }, () => { upMode = v; }); }
   let on = true, last = 0;
   new IntersectionObserver(es => { on = es[0].isIntersecting; if(on) requestAnimationFrame(loop); }).observe(box);
@@ -8456,6 +8461,7 @@ function init(){
     const t = now / 1000;
     pieces.forEach((p, i) => { const s = (now - t0 - 150 - i * 110) / 650;
       if(still) return; if(s <= 0){ p.visible = false; return; } p.visible = true; p.position.y = s >= 1 ? 0 : 14 * (1 - back(s)); });
+    old.visible = view === 'room' || view === 'explore' || !!fly && !walkRoom.visible && !yard.visible;
     if(now - last > 120){ last = now; screens.forEach(sc => drawScreen(sc, t)); leds.forEach((m, i) => m.emissiveIntensity = (Math.sin(t * 2.2 + i * 1.7) > -.2) ? 2 : .2); }
     if(chest && !still) chest.position.y = 2.7 + Math.sin(t * 1.5) * .03;
     if(toneArm){ armK += ((isPlaying() ? 1 : 0) - armK) * .06; toneArm.rotation.set(.04 * armK, -.72 * armK, 0); if(armK > .9 && !still) vinyl.rotation.y -= .055; }
@@ -8484,7 +8490,7 @@ function init(){
       if(fly.mid && k > .55){ fly.mid(); fly.mid = null; }
       if(k >= 1){ const done = fly.done; fly = null; if(done) done(); }
     } else if(view === 'room' || view === 'explore'){
-      if(view === 'explore') controls.target.clamp(new THREE.Vector3(-33, -1.5, -29), new THREE.Vector3(23, 30, 23));
+      if(view === 'explore') controls.target.clamp(new THREE.Vector3(-60, -1.5, -29), new THREE.Vector3(23, 30, 58));
       controls.update();
     }
     syncUpper(); stepUpper(t); wingSay(); stepMap(); if(!still && (view === 'spot' ? spotNow === SPOTS.wing : view !== 'room')) swim(t);
