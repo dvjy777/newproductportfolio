@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { broom, rider } from './broom.js';
 import { blocks, archShape } from './castle.js';
 import { reef, lock, bank, street } from './deep.js';
+import { kettle, lake } from './lakeside.js';
 import { court, skylib, glasshouse, steps } from './grounds.js';
 const PI = Math.PI, D = PI / 180;
 let env;
@@ -125,6 +126,6 @@ function dungeon(still){
     tick(t){ if(still) t = 3; else K.flick(t); U.t.value = t; fl.intensity = 62 + (still ? 0 : Math.sin(t * 6) * 6 + Math.sin(t * 11.7) * 5); fish.forEach(([g, tl, q, k]) => { const s = Math.sign(q[4]), x = ((t * Math.abs(q[4]) * 2.2 + k) % 52) - 26; g.position.set(x * s, q[3] + Math.sin(t * .5 + k) * .8, q[2]); g.rotation.y = s > 0 ? 0 : PI; tl.rotation.y = Math.sin(t * 5 + k) * .5; }); const bx = ((t * .55 + 34) % 84) - 42; big.position.x = bx; big.position.y = 8 + Math.sin(t * .3) * .8; arms.forEach((a, i) => { const p = a.geometry.attributes.position, o = a.userData.y; for(let j = 0; j < p.count; j++) p.setY(j, o[j * 3 + 1] - Math.sin(o[j * 3] * .8 - t * 1.3 + i) * .13 * o[j * 3] * (i % 2 ? 1 : .7) * .9); p.needsUpdate = true; }); } };
 }
 const made = {};
-export const PLACES = { stairs:'tower', tower:'tower', dungeon:'dungeon', dpool:'dungeon', reef:'reef', reefh:'reef', lock:'lock', lockfill:'lock', bank:'bank', bankin:'bank', street:'street', stairsc:'tower', court:'court', courtn:'court', courte:'court', skylib:'skylib', glasshouse:'glasshouse', glasse:'glasshouse', steps:'steps' };
-const BUILD = { tower, dungeon, reef:s => reef(kit, s), lock:s => lock(kit, s), bank:s => bank(kit, s), street:s => street(kit, s), court:s => court(kit, s), skylib:s => skylib(kit, s), glasshouse:s => glasshouse(kit, s), steps:s => steps(kit, s) };
+export const PLACES = { stairs:'tower', tower:'tower', dungeon:'dungeon', dpool:'dungeon', reef:'reef', reefh:'reef', lock:'lock', lockfill:'lock', bank:'bank', bankin:'bank', street:'street', stairsc:'tower', court:'court', courtn:'court', courte:'court', skylib:'skylib', glasshouse:'glasshouse', glasse:'glasshouse', steps:'steps', courtse:'court', courtsw:'court', kettle:'kettle', kettleb:'kettle', lake:'lake', lakew:'lake' };
+const BUILD = { tower, dungeon, reef:s => reef(kit, s), lock:s => lock(kit, s), bank:s => bank(kit, s), street:s => street(kit, s), court:s => court(kit, s), skylib:s => skylib(kit, s), glasshouse:s => glasshouse(kit, s), steps:s => steps(kit, s), kettle:s => kettle(kit, s), lake:s => lake(kit, s) };
 export function place(id, e, still){ env = e; const k = PLACES[id]; if(!k) return null; if(!made[k]){ made[k] = BUILD[k](still); made[k].id = k; } return made[k]; }
