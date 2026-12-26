@@ -1,0 +1,21 @@
+/* V3 EDITORIAL SPATIAL: sits on top of editorial.css. Same type, same calm, now with three distances.
+   Ground is furthest, a sheet lies on it, and what you can touch is nearest. Distance is shown by tone, corner, size and speed, never by a shadow or a line.
+   Names match the Figma variables on the page "v3 editorial spatial". */
+html.ed{ --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px; --s6:64px; --s7:104px; --s8:168px; --r-ground:0px; --r-inner:6px; --r-sheet:14px; --r-near:99px;
+  --t-far:520ms; --t-sheet:360ms; --t-near:200ms; --ease:cubic-bezier(.2,.8,.2,1); --g:16px; --big:clamp(38px,4.6vw,72px); --huge:clamp(48px,7.4vw,120px); }
+html.ed.light{ --bg:#f1f1ee; --surface:#fafaf8; --sheet:#fafaf8; --near:#ffffff; --text:#11110f; --text-muted:#66665f; --accent-soft:#e4e4df; }
+html.ed:not(.light){ --bg:#0d0d0c; --sheet:#181817; --near:#262624; --text:#f4f4f0; --text-muted:#a2a29a; }
+html.ed :is(.hero h1,.section-head h2,.ethos-line,.footer-cta h2,#case-view .case-title){ font-weight:500; letter-spacing:-.042em; line-height:.98; }
+html.ed .hero{ padding-top:var(--s6); } html.ed .section{ padding-top:clamp(var(--s7),12vw,var(--s8)); }
+/* work: each project is a sheet on the ground, its picture runs to the edge */
+html.ed .work-col{ gap:var(--g); } html.ed .card{ display:block; overflow:hidden; border-radius:var(--r-sheet); background:var(--sheet); transition:transform var(--t-sheet) var(--ease), background var(--t-sheet) ease; }
+html.ed .card .thumb{ border-radius:0; overflow:hidden; } html.ed .card-cap{ margin:0; padding:var(--s3) 20px 20px; }
+html.ed .card:focus-visible{ outline:2px solid var(--text); outline-offset:3px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference){ html.ed .card:hover{ transform:scale(1.012); background:var(--near); } }
+@media (min-width:900px){ html.ed .work-grid.two > .work-col:nth-child(2){ margin-top:var(--s7); } }
+/* everything you read at length sits on one sheet */
+html.ed #case-view .case-hero{ border-radius:var(--r-sheet); overflow:hidden; }
+html.ed #case-view .link-card{ border-radius:var(--r-near); background:var(--near); color:#11110f; } html.ed:not(.light) #case-view .link-card{ color:#f4f4f0; }
+/* far things arrive a little smaller and come up to size as you reach them */
+@supports (animation-timeline:view()){ @media (prefers-reduced-motion:no-preference){ html.ed .card .thumb > *{ animation:v3near linear both; animation-timeline:view(); animation-range:entry 0% cover 40%; } } }
+@keyframes v3near{ from{ scale:.965; } to{ scale:1; } }
