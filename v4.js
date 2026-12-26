@@ -27,8 +27,8 @@
   }
   // looking almost straight at a side shows a hair of it, which reads as an outline: a side only opens once you are clearly past the edge
   function side(x, w){ var g = 34; return x < g ? Math.min(g, x + 110) : x > w - g ? Math.max(w - g, x - 110) : x; }
-  function wake(){ if(!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function frame(now){ raf = 0; var dt = Math.min(.05, (now - last) / 1000), moving = false; last = now;
+  function wake(){ if(!raf) raf = requestAnimationFrame(frame); }
+  function frame(now){ raf = 0; var dt = last ? Math.max(0, Math.min(.05, (now - last) / 1000)) : .016, moving = false; last = now;
     if(!eye) eye = { x:aim.x, y:aim.y }; var k = 1 - Math.exp(-dt * 5.5); eye.x += (aim.x - eye.x) * k; eye.y += (aim.y - eye.y) * k; if(Math.abs(aim.x - eye.x) + Math.abs(aim.y - eye.y) > .4) moving = true;
     // read everything, then write everything
     var H = innerHeight, set = [];
@@ -41,7 +41,7 @@
       if(b.w0 !== w || b.h0 !== h){ b.w0 = w; b.h0 = h; b.all = box(w, h, 0, 4); b.lids = [2, 2.5].map(function(a){ return [box(w, h, a, 4), box(w, h, a, 3.5)]; }); }
       var k = EYE / (EYE + b.t); b.p[0].setAttribute('d', path(b.all, q[1], q[2], k)); b.p[1].setAttribute('d', path(b.lids[q[1] < 0 ? 1 : 0][q[1] > w ? 1 : 0], q[1], q[2], k)); });
     ks.forEach(function(s){ if(!s) return; s[0].style.setProperty('--kx', still ? 0 : s[1].toFixed(3)); s[0].style.setProperty('--ky', still ? -1 : s[2].toFixed(3)); });
-    if(moving && !still) wake(); }
+    if(moving && !still) wake(); else last = 0; }
   addEventListener('pointermove', function(e){ if(e.pointerType !== 'mouse' || still) return; aim.x = innerWidth / 2 + (e.clientX - innerWidth / 2) * 1.15; aim.y = innerHeight * (UP + (e.clientY / innerHeight - .5) * .3); wake(); }, { passive:true });
   addEventListener('scroll', wake, { passive:true }); addEventListener('resize', function(){ aim = { x:innerWidth / 2, y:innerHeight * UP }; scan(); });
   addEventListener('hashchange', function(){ setTimeout(scan, 60); setTimeout(scan, 600); }); addEventListener('load', scan); new ResizeObserver(wake).observe(document.body); scan();
