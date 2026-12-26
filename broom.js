@@ -1,3 +1,4 @@
+import { crag, rockMat, TOWER } from './castle.js';
 // The broom, and the sky it flies in. broom() is the model (it also waits in the hall and on the porch); ride() is the flight over the house.
 // Our own design throughout: a walnut handle, a bundle of twigs and Desmond in a hat.
 export function broom(THREE){
@@ -12,7 +13,7 @@ export function broom(THREE){
   [-1, 1].forEach(e => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, -.05, -.5), V(e * .22, -.45, -.75), V(e * .5, -.55, -1)]), 14, .04, 7), brass));
   return g;
 }
-function rider(THREE){
+export function rider(THREE){
   const g = new THREE.Group(), M = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness, side:THREE.DoubleSide }), add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
   add(new THREE.SphereGeometry(.85, 36, 26), M('#f6efe3', .35), 0, .85, 0); [-.27, .27].forEach(x => { const e = add(new THREE.SphereGeometry(.13, 16, 12), M('#15100c', .1), x, .96, .77); e.scale.z = .45; });
   const hat = new THREE.Group(), felt = M('#2a1b2e', .95); hat.position.set(0, 1.42, -.1); hat.rotation.x = -.18; g.add(hat); const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.08, .06, 40), felt); hat.add(brim);
@@ -26,7 +27,7 @@ function rider(THREE){
 const SKIES = { morning:['#8fb9e6', '#fbe0c4', '#ffffff', '#e6c9b4', 0], afternoon:['#4f8fd8', '#cfe5f6', '#ffffff', '#b9cfe2', 0], evening:['#33285a', '#ee8a5e', '#f4b59a', '#7a4a6c', .35], night:['#070d24', '#26376b', '#6f80b8', '#1a2550', 1] };
 // how high things reach, so the broom always clears them: [x0, x1, z0, z1, height]
 const ROOFS = [[-49, 25, -11, 25, 24], [-35, 23, -30, -11, 11], [-34, 19, 25, 60, 17], [-62, -33, 11, 62, 18.5], [-62, -33, 62, 70, 9]];
-const CX = -18, CZ = 18, STARS = [[-47, 25, 42], [-10, 32, 6], [-14, 15, -26], [4, 24, 46], [50, 16, 10], [-94, 20, 8], [-22, 52, 24]];
+const CX = -18, CZ = 18, STARS = [[-47, 25, 42], [-10, 32, 6], [-14, 15, -26], [4, 24, 46], [-6, -4, 78], [-80, 36, 30], [-22, 52, 24]];
 export function ride(THREE, scene, camera, o){
   const world = new THREE.Group(); world.visible = false; scene.add(world); const V = (...a) => new THREE.Vector3(...a);
   let s = 5; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), g = k.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = g; k.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
@@ -35,10 +36,10 @@ export function ride(THREE, scene, camera, o){
   const VS = 'varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', END = '\n#include <colorspace_fragment>\n}';
   const dome = new THREE.Mesh(new THREE.SphereGeometry(540, 32, 20), new THREE.ShaderMaterial({ uniforms:U, side:THREE.BackSide, depthWrite:false, depthTest:false, vertexShader:VS, fragmentShader:'uniform vec3 top, low; varying vec3 w; void main(){ float y = normalize(w - cameraPosition).y; gl_FragColor = vec4(mix(low, top, pow(clamp(y * 1.5, 0., 1.), .62)), 1.);' + END })); dome.renderOrder = -20; dome.frustumCulled = false; world.add(dome);
   // the house floats on a sea of cloud that melts into the horizon
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(520, 48).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms:U, vertexShader:VS, fragmentShader:NOISE + 'uniform vec3 low, lit, dim; uniform float t; varying vec3 w; void main(){ vec2 p = w.xz * .021 + vec2(t * .012, t * .005); float a = fbm(p + fbm(p * 1.7) * .9), b = fbm(p + vec2(.13, -.1) + fbm(p * 1.7 + vec2(.2, -.16)) * .9), d = length(w.xz - cameraPosition.xz); vec3 c = mix(dim, lit, clamp(smoothstep(.28, .72, a) * .8 + (a - b) * 2.4 + .1, 0., 1.)); gl_FragColor = vec4(mix(c, low, smoothstep(90., 420., d)), 1.);' + END })); sea.position.set(CX, -8, CZ); world.add(sea);
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(520, 48).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms:U, vertexShader:VS, fragmentShader:NOISE + 'uniform vec3 low, lit, dim; uniform float t; varying vec3 w; void main(){ vec2 p = w.xz * .021 + vec2(t * .012, t * .005); float a = fbm(p + fbm(p * 1.7) * .9), b = fbm(p + vec2(.13, -.1) + fbm(p * 1.7 + vec2(.2, -.16)) * .9), d = length(w.xz - cameraPosition.xz); vec3 c = mix(dim, lit, clamp(smoothstep(.28, .72, a) * .8 + (a - b) * 2.4 + .1, 0., 1.)); gl_FragColor = vec4(mix(c, low, smoothstep(90., 420., d)), 1.);' + END })); sea.position.set(CX, -25, CZ); { const rk = rockMat(THREE); world.add(crag(THREE, -49, 23, -23, 26, -.9, 21, rk), crag(THREE, -61, -33.4, 12, 68, -1.2, 20, rk)); }      // seen from the air, the whole house stands on rock world.add(sea);
   const puffM = new THREE.SpriteMaterial({ map:soft, transparent:true, depthWrite:false, opacity:.5, toneMapped:false }), puffs = [];
   const puff = (x, y, z, k, v) => { const c = new THREE.Group(); c.position.set(x, y, z); for(let i = 0; i < 6; i++){ const p = new THREE.Sprite(puffM); p.position.set((rnd() - .5) * k * 1.7, (rnd() - .5) * k * .22, (rnd() - .5) * k * .7); const r = k * (.6 + rnd() * .6); p.scale.set(r * 1.5, r * .8, 1); c.add(p); } world.add(c); if(v) puffs.push([c, v]); };
-  for(let i = 0; i < 22; i++){ const a = i / 22 * 6.283; puff(CX + Math.cos(a) * 62, -9, CZ + Math.sin(a) * 60, 15 + rnd() * 9, 0); } for(let i = 0; i < 16; i++){ const a = rnd() * 6.283, r = 115 + rnd() * 170; puff(CX + Math.cos(a) * r, 18 + rnd() * 62, CZ + Math.sin(a) * r, 24 + rnd() * 26, .6 + rnd()); }
+  for(let i = 0; i < 22; i++){ const a = i / 22 * 6.283; puff(CX + Math.cos(a) * 66, -23, CZ + Math.sin(a) * 64, 15 + rnd() * 9, 0); } for(let i = 0; i < 16; i++){ const a = rnd() * 6.283, r = 115 + rnd() * 170; puff(CX + Math.cos(a) * r, 18 + rnd() * 62, CZ + Math.sin(a) * r, 24 + rnd() * 26, .6 + rnd()); }
   const cloud = (n, fn, m) => { const p = new Float32Array(n * 3); for(let i = 0; i < n; i++) p.set(fn(i), i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const o = new THREE.Points(g, m); o.frustumCulled = false; world.add(o); return o; };
   const glow = (color, size, o) => new THREE.PointsMaterial({ map:soft, color, size, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false, ...o });
   const nightM = glow('#fff6e0', 3.4, { sizeAttenuation:false }), night = cloud(700, () => { const a = rnd() * 6.283, y = Math.pow(rnd(), 1.4), r = Math.sqrt(1 - y * y); return [Math.cos(a) * r * 500, y * 500 + 12, Math.sin(a) * r * 500]; }, nightM);
@@ -71,6 +72,7 @@ export function ride(THREE, scene, camera, o){
       const away = Math.hypot(pos.x - CX, pos.z - CZ), home = Math.atan2(CX - pos.x, CZ - pos.z) - yaw, h = Math.atan2(Math.sin(home), Math.cos(home)), pull = Math.max(0, Math.min(1, (away - 105) / 35));      // far out, the broom turns for home by itself
       turn += (tx * 1.15 * (1 - pull) + Math.max(-1, Math.min(1, h * 1.5)) * pull * 1.25 - turn) * e(4); yaw += turn * dt; pitch += (ty * .62 - pitch) * e(ty ? 2.6 : 1.6); roll += ((o.still ? 0 : -turn * .55) - roll) * e(5); speed += ((k.go ? 40 : 19) * (o.still ? .6 : 1) - speed) * e(1.8);
       face(); pos.addScaledVector(dir, speed * dt); const lo = floor(pos.x, pos.z); if(pos.y < lo){ pos.y += (lo - pos.y) * e(9); if(pitch < 0) pitch += -pitch * e(8); } if(pos.y > 78) pos.y += (78 - pos.y) * e(4);
+      { const x = pos.x - TOWER[0], z = pos.z - TOWER[1], r = Math.hypot(x, z) || 1, w = 12; if(pos.y < 52 && r < w){ const p = (w - r) * e(7); pos.x += x / r * p; pos.z += z / r * p; } }                     // round the tower, not through it
       place(); if(!o.still) bm.position.y += Math.sin(t * 2.2) * .12; spin = Math.max(0, spin - dt); des.rotation.y = o.still ? 0 : (1 - Math.cos(Math.min(1, 1 - spin / .9) * Math.PI)) * Math.PI;
       const q = seat(), f = first ? 1 : e(5); cam.lerp(q[0], f); aim.lerp(q[1], first ? 1 : e(8)); camera.position.copy(cam); camera.lookAt(aim); if(!o.still) camera.rotateZ(-turn * (first ? .22 : .08));
       if(!o.still){ puffAt += dt * (k.go ? 60 : 26); for(; puffAt > 1; puffAt--) spark(tmp.copy(pos).addScaledVector(dir, -3.8 - Math.random()), V((Math.random() - .5) * 2, (Math.random() - .5) * 2 - .4, (Math.random() - .5) * 2), ['#ffb347', '#ffe0a0', '#ff8a3c'][Math.random() * 3 | 0], .18 + Math.random() * .3, 1.5); }

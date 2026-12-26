@@ -143,7 +143,7 @@ function edPlate(nav, links, moved, signal){
   home.className = 'section ed-home'; home.setAttribute('aria-label', 'My house'); (document.querySelector('.ed-now') || document.getElementById('work')).after(home);
   home.appendChild(box); home.appendChild(bricks); if(bar) home.appendChild(bar);
   if(step){   // phones: a picture of the house is the way in, with the button under it
-    var pic = document.createElement('img'); pic.className = 'ed-house'; pic.src = 'images/house/house-3.webp'; pic.width = 1200; pic.height = 715; pic.alt = ''; pic.loading = 'lazy';
+    var pic = document.createElement('img'); pic.className = 'ed-house'; pic.src = 'images/house/house-4.webp'; pic.width = 1200; pic.height = 938; pic.alt = ''; pic.loading = 'lazy';
     pic.addEventListener('click', function(){ step.click(); }); box.appendChild(pic); box.appendChild(step);
   }
   function write(){ full.textContent = LINES.join('. ') + '.'; } write();

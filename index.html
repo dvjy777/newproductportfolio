@@ -2448,7 +2448,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css"><script defer src="editorial.js?v=14"><\/script><script defer src="v4.js?v=2"><\/script><link rel="stylesheet" href="mascot.css?v=9"><script defer src="mascot.js?v=5"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css"><script defer src="editorial.js?v=15"><\/script><script defer src="v4.js?v=2"><\/script><link rel="stylesheet" href="mascot.css?v=9"><script defer src="mascot.js?v=5"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -6209,6 +6209,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
 // if WebGL or the library can't load, the flat drawing stays.
 import { hallWing } from './hallwing.js';
 import { broom, ride } from './broom.js';
+import { towerOutside, dungeonOutside } from './castle.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -6231,6 +6232,7 @@ const openHall = async (spot, o) => { const m = await import('./mansion.js'); wi
   closed:() => { wakeHouse(); if(window.hbHome) window.hbHome(); },
   openCase:slug => setTimeout(() => { location.hash = '#work/' + slug; }, document.querySelector('.hero-bricks.zoomed') ? 950 : 0),
   door:id => toHouse(id),
+  fade:fn => cross(fn),
   fly:() => cross(async () => { const h = window.hbHall; boot(); await rest(30); if(!window.hbFly){ h.say('The broom is asleep. Try again in a moment.'); return; } const o = h.state(); h.leave(); wakeHouse(); await window.hbFly(o); }),
   plan:host => { if(window.hbPlan) window.hbPlan(host); else cross(async () => { boot(); await rest(60); if(window.hbPlan) window.hbPlan(host); }); } }); };
 const toHall = (spot, o) => cross(() => openHall(spot, o));
@@ -7032,6 +7034,8 @@ function init(){
   const manorHits = [], old = new THREE.Group(); scene.add(old);
   old.add(piece(g => { const b = broom(THREE); b.position.set(-36.6, 4.3, 62.4); b.rotation.set(-1.38, 0, .1); g.add(b); const h = new THREE.Mesh(new THREE.BoxGeometry(2.4, 8, 2.4), black); h.visible = false; h.position.copy(b.position); h.userData.fly = true; g.add(h); manorHits.push(h); }));
   old.add(piece(g => { const m = new THREE.Group(); m.position.set(-47.1, .1, 46.5); m.scale.setScalar(1.16); g.add(m); hallWing(THREE, m, { mesh, mat, glowMat, glowDecal, brass, marble, black, hits:manorHits, woodTex, timber, concrete, plaster:plasterW, glassMat, roof, airy }); }));
+  old.add(piece(g => { towerOutside(THREE, g, { mesh, mat, glowMat, glowDecal, brass, black, hits:manorHits, timber }); }));
+  old.add(piece(g => { dungeonOutside(THREE, g, { mesh, mat, glowMat, glowDecal, black, hits:manorHits }); }));
   piece(g => {                                                                                  // roof planes: a high one over the kitchen, a lower one floating over the deck
     roof(g, -37.5, -19, -13.5, -6.2, 21.3, [[-33, -8], [-28, -8], [-23, -8]]);
     roof(g, 9.5, 25, -16.5, -7.2, 19.5, [[12, -12], [16, -12], [20, -12], [14, -8.2], [19, -8.2]]);
@@ -7285,6 +7289,8 @@ function init(){
     glass(-24, 48, WX, 48, 7.3, U); solidW(E, 48, -6, 48, 7.3, U); solidW(-24, 48, -24, 54.2, 7.3, U, conc); glass(-24, 54.2, -24, 59, 7.3, U); post(-6.3, 58.7, 6.8, U); post(-23.7, 58.7, 6.8, U); boards(WX, E, 36.4, 48, U); glass(-24, 59, -6, 59, 7.3, U); glass(-6, 48, -6, 51, 7.3, U); glass(-6, 55.4, -6, 59, 7.3, U); roof(-24, -6, 48, 59, U);
     solidW(-6, 51, 8, 51, 7.3, U, conc); boards(-6, 12.4, 51, 55.4, U); boards(8, 12.4, 42, 51, U); post(12.1, 55.1, 6.8, U); glass(-6, 55.4, 12.4, 55.4, 7.3, U); glass(12.4, 51, 12.4, 55.4, 7.3, U); roof(-6, 12.4, 51, 55.4, U);
     solidW(8, 42, 8, 51, 3.3, U); rise(12.4, 42, 51, 3.3, 7.3, U); glass(8, 42, 12.4, 42, T, U); roof(8, 12.4, 42, 51, U);
+    { const hx = -31, hz = 40.6, ly = 3.42, q = new THREE.Group(), gr = glowMat('#4fb3cc', 1.2); q.position.set(hx, ly, hz); g.add(q); live.push(q); const st = mat('#8d8571', { roughness:.95 }); [[1.5, .12, st], [1.18, .15, gr]].forEach(k => mesh(new THREE.CylinderGeometry(k[0], k[0], k[1], 36), k[2], 0, k[1] / 2, 0, q)); for(let i = 0; i < 4; i++){ const b = mesh(new THREE.BoxGeometry(2.36, .07, .12), black, 0, .17, 0, q); b.rotation.y = i * Math.PI / 4; } mesh(new THREE.TorusGeometry(1.18, .07, 8, 36), brass, 0, .16, 0, q).rotation.x = Math.PI / 2; glowDecal(q, 0, .2, 0, 5, 5, .3, -Math.PI / 2);      // a grate in the floor, with light under it
+      const zn = mesh(new THREE.CylinderGeometry(1.5, 1.5, .7, 16), black, 0, .35, 0, q); zn.visible = false; zn.userData = { hall:'dungeon', spot:'dungeon' }; OLD.dungeon = { x:hx, z:hz, y:3, n:[0, 0], r:0 }; oldHits.push(zn); manorHits.push(zn); }
     oldDoor(g, 'wing', -33.05, 3, 33.1, Math.PI / 2, [-30.7, 33.1], [-20, 33.4], 2.3, true);      // the way back to the mansion
     // studio: a long worktable and stools
     const cream = mat('#efe4cf', { roughness:.95 }), green = mat('#8a5a34', { roughness:.5 });
@@ -7948,7 +7954,7 @@ function init(){
   function explore(){
     viaHall = false; exploring = true; view = 'explore'; zoomUi.classList.add('spot'); backLabel();
     caption(matchMedia('(pointer:coarse)').matches ? 'Drag to look around · pinch to zoom · tap things to visit them' : 'Drag to look around · scroll or pinch to zoom · click things to visit them'); setTimeout(() => { if(view === 'explore') caption(null); }, 5000);
-    flyTo(wide(new THREE.Vector3(44, 114, 156), new THREE.Vector3(-26, 0, 22), 1.3), new THREE.Vector3(-26, 0, 22), 1200, () => { ctrlMode(true); controls.enabled = true; }); exploreActs(); loadFlow(); loadPins();
+    flyTo(wide(new THREE.Vector3(48, 124, 170), new THREE.Vector3(-26, 5, 22), 1.3), new THREE.Vector3(-26, 5, 22), 1200, () => { ctrlMode(true); controls.enabled = true; }); exploreActs(); loadFlow(); loadPins();
   }
   function goTo(fn){ exploreAt = { p:camera.position.clone(), q:controls.target.clone() }; controls.enabled = false; fn(); backLabel(); }
   function backToExplore(){
@@ -8037,7 +8043,7 @@ function init(){
     caption(matchMedia('(pointer:coarse)').matches ? 'Drag to steer, or use the arrows. Catch the seven stars.' : 'Steer with the arrow keys or by dragging. Hold space to go faster. Catch the seven stars.'); clearTimeout(flyCap); flyCap = setTimeout(() => { if(view === 'broom') caption(null); }, 8000);
     const q = sky.start(); flyTo(q[0], q[1], 1500, () => { flyLast = performance.now(); }, null, camera.aspect < 1 ? 74 : 58); }
   function endRide(){ if(!sky.active()) return; sky.stop(); steer = null; padWords(false); zoomUi.classList.remove('walk', 'broom'); for(const k in keys) keys[k] = false; }
-  function flyNow(){ exploreAt = { p:wide(new THREE.Vector3(44, 114, 156), new THREE.Vector3(-26, 0, 22), 1.3), q:new THREE.Vector3(-26, 0, 22) }; ctrlMode(true); controls.enabled = false; takeOff(); }
+  function flyNow(){ exploreAt = { p:wide(new THREE.Vector3(48, 124, 170), new THREE.Vector3(-26, 5, 22), 1.3), q:new THREE.Vector3(-26, 5, 22) }; ctrlMode(true); controls.enabled = false; takeOff(); }
   { const c = renderer.domElement; c.addEventListener('pointerdown', e => { if(view === 'broom'){ steer = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); } }); c.addEventListener('pointermove', e => { if(steer && view === 'broom'){ const k = Math.min(150, innerWidth * .28); drag[0] = Math.max(-1, Math.min(1, (e.clientX - steer[0]) / k)); drag[1] = Math.max(-1, Math.min(1, (e.clientY - steer[1]) / k)); } }); ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { steer = null; drag[0] = drag[1] = 0; })); }
   function leaveSpot(){ endRide(); upSpot = false; doorTo = 0; picked = null; spotNow = null; fig.visible = true; rollFilm(false); endTour(); acts([]); outside.visible = yard.visible = foyerTop.visible = false; glassMat.opacity = .16; caption(null); }
   const zoomUi = document.createElement('div'); zoomUi.className = 'hb-zoomui';
@@ -8070,14 +8076,15 @@ function init(){
     { tab:'Studio', vb:[-36, -11.5, 60, 37], rooms:[{ n:'Glass room', d:'M-33.6 -8.8H-15.2V-4H-30.2V12.6H-33.6Z', in:(x, z) => x < -15.1, at:[-22, -5.8], to:[-33, -6.4], y:9, c:[-24.2, -6.4] },
       { n:'Bridge', d:R4(-15.2, -9.1, 12.4, -6.9), in:(x, z) => x < 12.4, at:[-8, -8], to:[12, -8], y:9.17, c:[-1.4, -8] }, box4('Studio', 12.4, -9.1, 21.5, -3.05, [13.2, -6.8], [21.4, -6.2], 11.65)],
       more:[['s', R4(-33.8, -9, 21.8, 23.6)]] },
-    { tab:'Upstairs', vb:[-59.5, -11.5, 83.5, 37], rooms:[['landing', 'Landing'], ['signal', 'Signal room'], ['listening', 'Listening room'], ['nook', 'Reading nook'], ['bedroom', 'Bedroom'], ['bath', 'Bath']].map(q => eggRoom(...q)).concat([hallRoom('Grand gallery', -25, -34, 25, -18, 'gallery'), hallRoom('Fireside', -25, -56.6, -4.2, -34, 'fireside'), hallRoom('Old library', 4.2, -56.6, 25, -34, 'library'), hallRoom('Statues', -25, -83, -4.2, -64.4, 'statues'), hallRoom('Guest room', 4.2, -83, 25, -64.4, 'guest'), { ...hallRoom('Long hallway', -25, -83, 25, -34, 'hallway'), d:'M' + [[-4, -34], [-4, -56.9], [-25, -56.9], [-25, -64.1], [-4, -64.1], [-4, -83], [4, -83], [4, -64.1], [25, -64.1], [25, -56.9], [4, -56.9], [4, -34]].map(p => (HX + p[0] * HK).toFixed(2) + ' ' + (HZ + p[1] * HK).toFixed(2)).join('L') + 'Z', c:[HX, HZ - 60.5 * HK] }]), more:[['g', 'M' + Array.from({ length:60 }, (_, i) => uP(i * 6, uC(i * 6) - .5).map(v => v.toFixed(2)).join(' ')).join('L') + 'Z']] }
+    { tab:'Upstairs', vb:[-59.5, -11.5, 83.5, 37], rooms:[['landing', 'Landing'], ['signal', 'Signal room'], ['listening', 'Listening room'], ['nook', 'Reading nook'], ['bedroom', 'Bedroom'], ['bath', 'Bath']].map(q => eggRoom(...q)).concat([hallRoom('Grand gallery', -25, -34, 25, -18, 'gallery'), hallRoom('Fireside', -25, -56.6, -4.2, -34, 'fireside'), hallRoom('Old library', 4.2, -56.6, 25, -34, 'library'), hallRoom('Statues', -25, -83, -4.2, -64.4, 'statues'), hallRoom('Guest room', 4.2, -83, 25, -64.4, 'guest'), { ...hallRoom('Long hallway', -25, -83, 25, -34, 'hallway'), d:'M' + [[-4, -34], [-4, -56.9], [-25, -56.9], [-25, -64.1], [-4, -64.1], [-4, -83], [4, -83], [4, -64.1], [25, -64.1], [25, -56.9], [4, -56.9], [4, -34]].map(p => (HX + p[0] * HK).toFixed(2) + ' ' + (HZ + p[1] * HK).toFixed(2)).join('L') + 'Z', c:[HX, HZ - 60.5 * HK] }]), more:[['g', 'M' + Array.from({ length:60 }, (_, i) => uP(i * 6, uC(i * 6) - .5).map(v => v.toFixed(2)).join(' ')).join('L') + 'Z']] },
+    { tab:'Hidden', vb:[-80, 6, 104, 58], rooms:[{ n:'Stargazer’s room', d:ring(-66.8, 21, 7), hall:'tower', c:[-66.8, 33], in:() => window.hbHall.me().x < -25 }, { ...box4('Tide room', -33.5, 29, 18, 47), hall:'dungeon', in:() => window.hbHall.me().x > -25 }], more:[['s', R4(-60.5, 13, -33.7, 68)]] }
   ];
   const planSvg = (lv, big) => { const p = plans()[lv], rm = (q, i) => '<path class="r' + (q.k ? ' ' + q.k : '') + '" data-i="' + i + '" d="' + q.d + '"/>';
     return '<svg viewBox="' + p.vb.join(' ') + '"' + (big ? '' : ' aria-hidden="true"') + '>' + (lv === 1 ? p.more.map(m => '<path class="' + m[0] + '" d="' + m[1] + '"/>').join('') : '') + p.rooms.map((q, i) => big ? '<a role="button" tabindex="0" data-go="' + i + '" aria-label="Go to: ' + q.n + '">' + rm(q, i) + '</a>' : rm(q, i)).join('') +
       (lv === 1 ? '' : p.more.map(m => '<path class="' + m[0] + '" pointer-events="none" d="' + m[1] + '"/>').join('')) + (big ? p.rooms.map(q => '<text x="' + q.c[0].toFixed(1) + '" y="' + q.c[1].toFixed(1) + '">' + q.n + '</text>').join('') : '') + '<g class="you" pointer-events="none"><path class="see" d="M0 0L-7 -13A15 15 0 0 1 7 -13Z"/><circle class="me" r="5.5"/></g></svg>'; };
   const mini = zoomUi.querySelector('.hb-map'), plan = zoomUi.querySelector('.hb-plan'); let miniKey = '', planLv = 0;
   function whereAmI(){                                                                            // [x, z, which plan, which room, heading], or nothing when you're looking from above
-    if(window.hbAway && window.hbHall){ const h = window.hbHall.me(), x = HX + h.x * HK, z = HZ + h.z * HK, lv = h.y > 6 ? 2 : 0; return { x, z, lv, i:plans()[lv].rooms.findIndex(q => q.hall && q.in(x, z)), a:180 - h.yaw * 180 / Math.PI }; }
+    if(window.hbAway && window.hbHall){ const h = window.hbHall.me(), x = HX + h.x * HK, z = HZ + h.z * HK, lv = h.zone ? 3 : h.y > 6 ? 2 : 0; return { x, z, lv, i:plans()[lv].rooms.findIndex(q => q.hall && q.in(x, z)), a:180 - h.yaw * 180 / Math.PI }; }
     const w = view === 'walk' || view === 'walkin'; if(!w && !(view === 'spot' && spotNow) && view !== 'tour') return null;
     const x = w ? walkPos.x : controls.target.x, z = w ? walkPos.z : controls.target.z, y = w ? stepY : controls.target.y - 3, wing = z > 21.9 && inWing(x, z) && y < 12, lv = y > 17 ? 2 : y > 4.6 && !wing && z < 24 ? 1 : 0;
     return { x, z, lv, i:plans()[lv].rooms.findIndex(q => q.in(x, z)), a:w ? 180 - yaw * 180 / Math.PI : null };
@@ -8189,7 +8196,7 @@ function init(){
     if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits, ...galleryHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, ...poolHits, ...mailHits, ...studioHits, ...pondHits])[0]; if(w && pondHits.includes(w.object) && w.distance > 24) return; if(w && touch3(w.object)) return; if(w) (bookHits.includes(w.object) || galleryHits.includes(w.object)) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
     const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits, ...bookHits, ...kitchenHits, ...poolHits, ...gardenHits, ...loungeHits, ...galleryHits, ...wingHits, ...loftHits, ...foyerHits, ...studioHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, shelfZone, ...(view === 'room' || view === 'explore' ? manorHits : [])])[0]; let o = h && h.object;
     if(o && o.userData.fly){ view === 'room' ? openWall(flyNow) : goTo(takeOff); return; }
-    if(manorHits.includes(o)){ if(!crossing) toHall('front', { night:isNight(), sound:view === 'explore' && ambOn }); return; }
+    if(manorHits.includes(o)){ if(!crossing) toHall(o.userData.spot || 'front', { night:isNight(), sound:view === 'explore' && ambOn }); return; }
     if((view === 'room' || view === 'explore') && (!o || gardenHits.includes(o))){                // anywhere in the garden counts as the garden, unless a wall is in the way
       const w = ray.ray.origin, v = ray.ray.direction, wl = w.clone().addScaledVector(v, (-9.6 - w.z) / v.z);
       const seen = wl.x < -34.5 || wl.x > 22.2 || wl.y > (wl.x > 13.4 ? 19.2 : wl.x < -14 ? 21 : 11.8);
@@ -8471,7 +8478,7 @@ function init(){
     for(let n = 0; n < 7; n++){ c.beginPath(); c.lineWidth = n === 3 ? 4 : 2; c.strokeStyle = 'hsl(' + (hue + (n - 3) * 13) + ' 80% ' + (n === 3 ? 76 : 60) + '%)'; c.globalAlpha = n === 3 ? 1 : .55; const y0 = 46 + n * 41, am = 5 + sig * 17; for(let x = 0; x <= W; x += 6){ const u = x * .012, e = Math.sin(Math.PI * x / W), y = y0 + e * (Math.sin(u * 1.1 + t * .8 + n) * am + sig * Math.sin(u * 7 + t * 9 + n * 2) * 9 + sig * Math.sin(u * 17 - t * 13 + n) * 5 + Math.sin(u * 2.3 - t * .5 + n * 1.7) * 5); x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } upWaveTex.needsUpdate = true;
     upOrb.material.emissive.set(col); upRing.material.emissive.set(col); if(!still) upOrb.scale.setScalar(1 + Math.sin(t * (1.1 + sig * 4)) * (.05 + sig * .05));
   }
-  function setUp(v){ if(view !== 'explore' || fly) return; controls.enabled = false; caption(v ? 'Upstairs. Click a room to step in.' : null); acts([]); const a = v ? [new THREE.Vector3(21, 114, 72), new THREE.Vector3(-5.5, 22, 7.5)] : [new THREE.Vector3(44, 114, 156), new THREE.Vector3(-26, 0, 22)];
+  function setUp(v){ if(view !== 'explore' || fly) return; controls.enabled = false; caption(v ? 'Upstairs. Click a room to step in.' : null); acts([]); const a = v ? [new THREE.Vector3(21, 114, 72), new THREE.Vector3(-5.5, 22, 7.5)] : [new THREE.Vector3(48, 124, 170), new THREE.Vector3(-26, 5, 22)];
     flyTo(wide(a[0], a[1], 1.3), a[1], 1300, () => { controls.enabled = true; exploreActs(); setTimeout(() => { if(view === 'explore') caption(null); }, 3500); }, () => { upMode = v; }); }
   let on = true, last = 0;
   new IntersectionObserver(es => { on = es[0].isIntersecting; if(on) requestAnimationFrame(loop); }).observe(box);
