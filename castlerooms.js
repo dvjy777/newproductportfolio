@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { broom, rider } from './broom.js';
 import { blocks, archShape } from './castle.js';
 import { reef, lock, bank, street } from './deep.js';
+import { court, skylib, glasshouse, steps } from './grounds.js';
 const PI = Math.PI, D = PI / 180;
 let env;
 function kit(bg){
@@ -43,7 +44,7 @@ function tower(still){
   for(let i = 0; i < 13; i++){ const u = (i + .7) / 13.4, a = 90 + u * 630, y = u * H, p = pol(RS - .12, a, y + 5), ry = Math.atan2(-p[0], CZ - p[2]);
     if(i % 3 === 1){ const g = at(...pol(RS - .2, a, y + 5.2), ry); box(.35, 1.1, .3, dark, 0, -.8, .1, 0, g); tube([[0, -.5, .1], [0, -.4, .5], [0, 0, .7]], .07, dark, g, 8); cyl(.14, .24, .4, dark, 0, 0, .7, g, 12); const q = pol(RS - .9, a, y + 5.6); K.flame(...q, .17, .8, fire); halo(q[0], q[1] + .3, q[2], 4.2, '#ffa650', .5); }
     else { const w = 1.9 + rnd() * .7, h = 2.3 + rnd() * .8, c = pics[i % 6], g = at(p[0], p[1], p[2], ry); box(w + .5, h + .5, .16, brass, 0, -h / 2 - .25, .12, 0, g); add(new THREE.PlaneGeometry(w, h), M('#fff', .6, { map:K.tex(128, 160, (k, W, Hh) => { const q = k.createLinearGradient(0, 0, 0, Hh); q.addColorStop(0, c[0]); q.addColorStop(1, c[1]); k.fillStyle = q; k.fillRect(0, 0, W, Hh); k.fillStyle = c[1]; k.beginPath(); k.arc(30 + rnd() * 68, 34 + rnd() * 20, 11, 0, 7); k.fill(); for(let r = 0; r < 4; r++){ k.fillStyle = 'rgba(18,12,14,' + (.22 + r * .17) + ')'; k.beginPath(); k.moveTo(0, Hh); let y0 = 80 + r * 20; for(let x = 0; x <= W; x += 8) k.lineTo(x, y0 + Math.sin(x * .05 + r * 2 + i) * 10 + rnd() * 6); k.lineTo(W, Hh); k.fill(); } }) }), 0, 0, .21, 0, g); } }
-  K.door('tdown', ...[pol(RS - .35, 45, 0)].flatMap(p => p), Math.atan2(-1, 1) , 'This door leads back to the long hallway.', wood, pale, dark);
+  K.door('tdown', ...[pol(RS - .35, 45, 0)].flatMap(p => p), Math.atan2(-1, 1) , 'This door leads back to the long hallway.', wood, pale, dark); K.door('tcourt', ...pol(RS - .35, 0, 0), -PI / 2, 'This door leads out to the Blossom Court.', red, pale, brass);
 
   // ---------- the round room ----------
   { const s = new THREE.Shape(); s.absarc(0, 0, R, 0, PI * 2, false); const h = new THREE.Path(); h.absarc(0, -CZ, RS, 150 * D, 360 * D, false); h.absarc(0, -CZ, 1.5, 360 * D, 150 * D, true); h.closePath(); s.holes.push(h); add(new THREE.ExtrudeGeometry(s, { depth:.5, bevelEnabled:false, curveSegments:64 }).rotateX(-PI / 2), boards, 0, H - .5, 0); }
@@ -74,11 +75,11 @@ function tower(still){
   const air = Array.from({ length:26 }, (_, i) => { const a = i * 2.4, r = 3 + Math.sqrt(i / 26) * 12.4, x = Math.cos(a) * r, z = Math.sin(a) * r - 1, y = H + 9.5 + rnd() * 4.5, g = new THREE.Group(), h = .7 + rnd() * .7; g.position.set(x, y, z); L.add(g); const c = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, h, 12), wax); g.add(c); const f = K.flame(0, h / 2, 0, .07, .34, fire, g); halo(0, h / 2 + .2, 0, 2, '#ffb868', .55, g); return [g, y, rnd() * 6]; });
   K.scene.add(new THREE.HemisphereLight('#ffe2b8', '#3a1c10', .7)); const fl = lamp(0, H + 3.4, -R + 4.6, 130, 34, '#ff9a4a', true); lamp(0, H + 11, -1, 90, 34, '#ffc684'); lamp(3, 8, CZ - 3, 60, 17, '#ffb266'); lamp(-3, 17, CZ + 3, 60, 17, '#ffb266'); const day = lamp(0, H + 8, 6, 0, 30, '#bcd4ff');
   K.merge();
-  const walk = (x, z) => { const r = Math.hypot(x, z - CZ), f = (Math.atan2(CZ - z, x) / D - 90 + 720) % 360, out = [], hole = r < RS + .5 && f >= 60 && f < 270; if(r < RS - .5 && r > 2.2){ [0, 1].forEach(n => { const y = P * (f / 360 + n); if(y <= H + .01) out.push(y); }); if(f >= 270) out.push(0); } if(Math.hypot(x, z) < R - 1.4 && !hole && r > 1.9) out.push(H); return out; };
+  const walk = (x, z) => { const r = Math.hypot(x, z - CZ), f = (Math.atan2(CZ - z, x) / D - 90 + 720) % 360, out = [], hole = r < RS + .5 && f >= 60 && f < 270; if(r < RS - .5 && r > 2.2){ [0, 1].forEach(n => { const y = P * (f / 360 + n); if(y <= H + .01) out.push(y); }); if(f >= 225) out.push(0); } if(Math.hypot(x, z) < R - 1.4 && !hole && r > 1.9) out.push(H); return out; };
   const c = pol(6, 62, 0), up = pol(5, 128, 0);
   return { ...K, levels:walk, blocked:(x, z, y) => y > H - 2 && solid.some(s => Math.hypot(x - s[0], z - s[1]) < s[2] + .35), exposure:1.05, at:p => [-43.7 + p.x * .5, -17 + p.z * .5],
     name:p => p.y > H - 2 ? 'Stargazer’s room' : 'Tower stairs', night:n => { pane.map = skyT[n ? 1 : 0]; day.intensity = n ? 0 : 60; },
-    spots:{ stairs:[c[0], c[2], 0, Math.atan2(up[0] - c[0], up[2] - c[2]), .16, 'The tower stairs. Keep climbing.'], tower:[11.6, 4.5, H, PI + .62, .02, 'The stargazer’s room. Desmond has the chair by the fire.'] },
+    spots:{ stairsc:[...(q => [q[0], q[2]])(pol(5.6, 8, 0)), 0, PI + .5, .1, 'Back at the foot of the tower.'], stairs:[c[0], c[2], 0, Math.atan2(up[0] - c[0], up[2] - c[2]), .16, 'The tower stairs. Keep climbing.'], tower:[11.6, 4.5, H, PI + .62, .02, 'The stargazer’s room. Desmond has the chair by the fire.'] },
     tick(t){ if(still) return; K.flick(t); fl.intensity = 130 + Math.sin(t * 7) * 9 + Math.sin(t * 13.3) * 7; air.forEach(q => { q[0].position.y = q[1] + Math.sin(t * .8 + q[2]) * .28; }); } };
 }
 
@@ -124,6 +125,6 @@ function dungeon(still){
     tick(t){ if(still) t = 3; else K.flick(t); U.t.value = t; fl.intensity = 62 + (still ? 0 : Math.sin(t * 6) * 6 + Math.sin(t * 11.7) * 5); fish.forEach(([g, tl, q, k]) => { const s = Math.sign(q[4]), x = ((t * Math.abs(q[4]) * 2.2 + k) % 52) - 26; g.position.set(x * s, q[3] + Math.sin(t * .5 + k) * .8, q[2]); g.rotation.y = s > 0 ? 0 : PI; tl.rotation.y = Math.sin(t * 5 + k) * .5; }); const bx = ((t * .55 + 34) % 84) - 42; big.position.x = bx; big.position.y = 8 + Math.sin(t * .3) * .8; arms.forEach((a, i) => { const p = a.geometry.attributes.position, o = a.userData.y; for(let j = 0; j < p.count; j++) p.setY(j, o[j * 3 + 1] - Math.sin(o[j * 3] * .8 - t * 1.3 + i) * .13 * o[j * 3] * (i % 2 ? 1 : .7) * .9); p.needsUpdate = true; }); } };
 }
 const made = {};
-export const PLACES = { stairs:'tower', tower:'tower', dungeon:'dungeon', dpool:'dungeon', reef:'reef', reefh:'reef', lock:'lock', lockfill:'lock', bank:'bank', bankin:'bank', street:'street' };
-const BUILD = { tower, dungeon, reef:s => reef(kit, s), lock:s => lock(kit, s), bank:s => bank(kit, s), street:s => street(kit, s) };
+export const PLACES = { stairs:'tower', tower:'tower', dungeon:'dungeon', dpool:'dungeon', reef:'reef', reefh:'reef', lock:'lock', lockfill:'lock', bank:'bank', bankin:'bank', street:'street', stairsc:'tower', court:'court', courtn:'court', courte:'court', skylib:'skylib', glasshouse:'glasshouse', glasse:'glasshouse', steps:'steps' };
+const BUILD = { tower, dungeon, reef:s => reef(kit, s), lock:s => lock(kit, s), bank:s => bank(kit, s), street:s => street(kit, s), court:s => court(kit, s), skylib:s => skylib(kit, s), glasshouse:s => glasshouse(kit, s), steps:s => steps(kit, s) };
 export function place(id, e, still){ env = e; const k = PLACES[id]; if(!k) return null; if(!made[k]){ made[k] = BUILD[k](still); made[k].id = k; } return made[k]; }
