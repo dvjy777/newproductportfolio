@@ -202,3 +202,6 @@ html.ed .ed-bar{ display:none; }
 @media(max-width:350px){ html.ed .ed-welcome button:not(.step-in){ min-height:4.1em; } }
 /* phones: no hint bubble under the mascot. Pressing and holding it still works */
 @media(max-width:640px){ html.ed .hold-hint{ display:none; } }
+
+/* mansion: the way in from a computer */
+@media(min-width:960px){ html.ed .ed-welcome .step-in{ display:block; align-self:center; width:max-content; margin:20px auto 0; padding:13px 18px; border-radius:10px; background:var(--text); color:var(--bg); font:500 16px/1 var(--sans); letter-spacing:-.01em; } }

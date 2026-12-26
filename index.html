@@ -736,6 +736,7 @@
   .hero-bricks .hb-zoomui{ display:none; }
   .hero-bricks.zoomed .hb-zoomui{ display:block; }
   .hb-zoomui.spot > div{ display:none; }
+  .hb-zoomui .hb-style{ position:absolute; left:20px; top:66px; } @media(max-width:480px){ .hb-zoomui .hb-style{ left:10px; } }   /* mansion */
   .hb-zoomui .hb-pad{ display:none; }
   .hb-zoomui.walk .hb-pad{ position:absolute; right:24px; bottom:24px; display:grid; grid-template-columns:repeat(3, 44px); grid-template-rows:repeat(2, 44px); gap:6px; }
   .hb-pad .hb-btn{ width:44px; height:44px; padding:0; font-size:14px; touch-action:none; }
@@ -6217,7 +6218,12 @@ const bootSoon = () => { const go = () => setTimeout(() => window.requestIdleCal
 if(box){ if(wideMq.matches) bootSoon(); else { const later = () => { if(wideMq.matches){ wideMq.removeEventListener('change', later); boot(); } }; wideMq.addEventListener('change', later); } }
 // small screens: the house isn't built until you step in, then it fills the screen
 const stepIn = document.getElementById('stepIn');
-if(stepIn) stepIn.addEventListener('click', () => { stepIn.disabled = true; stepIn.textContent = 'Opening the door…'; setTimeout(() => { boot(); if(window.hbHouse) window.hbHouse(); stepIn.disabled = false; stepIn.textContent = window.hbHouse ? 'Step into my house' : 'The house needs a newer browser'; }, 60); });
+// mansion: a second style for the house, in mansion.js. HOUSE is what visitors see first; 'modern' puts everything back as it was
+const HOUSE = 'mansion', houseStyle = () => { const q = /[?&]house=(modern|mansion)/.exec(location.search); let k = null; try{ k = localStorage.getItem('house'); }catch(e){} return q ? q[1] : k || HOUSE; }, keepStyle = k => { try{ localStorage.setItem('house', k); }catch(e){} };
+const stepLabel = () => wideMq.matches || houseStyle() === 'mansion' ? 'Step into the mansion' : 'Step into my house'; if(stepIn){ stepIn.textContent = stepLabel(); wideMq.addEventListener('change', () => { stepIn.textContent = stepLabel(); }); }
+const openMansion = async () => { const m = await import('./mansion.js'); window.hbAway = true; const hr = +new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', hour:'numeric', hourCycle:'h23' }).format(new Date()); window.hbHall = m.open({ night:hr < 7 || hr >= 17,
+  closed:() => { window.hbAway = false; document.dispatchEvent(new Event('visibilitychange')); }, openCase:slug => { location.hash = '#work/' + slug; }, modern:() => { keepStyle('modern'); stepIn.textContent = stepLabel(); boot(); if(window.hbHouse) window.hbHouse(); } }); };
+if(stepIn) stepIn.addEventListener('click', () => { stepIn.disabled = true; stepIn.textContent = 'Opening the door…'; if(wideMq.matches || houseStyle() === 'mansion'){ openMansion().then(() => { stepIn.textContent = stepLabel(); }, () => { stepIn.textContent = 'The mansion needs a newer browser'; }).finally(() => { stepIn.disabled = false; }); return; } setTimeout(() => { boot(); if(window.hbHouse) window.hbHouse(); stepIn.disabled = false; stepIn.textContent = window.hbHouse ? stepLabel() : 'The house needs a newer browser'; }, 60); });
    // also when a narrow window is widened
 function init(){
   // every lamp has a reach; skip the surface maths for pixels beyond it (three works them all out otherwise)
@@ -7997,11 +8003,12 @@ function init(){
   }
   function leaveSpot(){ upSpot = false; doorTo = 0; picked = null; spotNow = null; fig.visible = true; rollFilm(false); endTour(); acts([]); outside.visible = yard.visible = foyerTop.visible = false; glassMat.opacity = .16; caption(null); }
   const zoomUi = document.createElement('div'); zoomUi.className = 'hb-zoomui';
-  zoomUi.innerHTML = '<button type="button" class="hb-btn" data-z="back">← Back to the room</button><p class="hb-cap" aria-live="polite"></p>' +
+  zoomUi.innerHTML = '<button type="button" class="hb-btn" data-z="back">← Back to the room</button><button type="button" class="hb-btn hb-style" data-style>Mansion style</button><p class="hb-cap" aria-live="polite"></p>' +
     '<nav class="hb-pad" aria-label="Walk"><button type="button" class="hb-btn" data-k="f" aria-label="Forward">▲</button><button type="button" class="hb-btn" data-k="tl" aria-label="Turn left">◀</button><button type="button" class="hb-btn" data-k="b" aria-label="Back">▼</button><button type="button" class="hb-btn" data-k="tr" aria-label="Turn right">▶</button></nav>' +
     '<section class="hb-acts" aria-label="What you can do here"></section><button type="button" class="hb-map" aria-label="Open the floor plan"></button><section class="hb-plan" role="dialog" aria-label="Floor plan" hidden></section><section class="hb-tools" aria-label="Room settings"><button type="button" class="hb-btn" data-t="map">Map</button><button type="button" class="hb-btn" data-t="sound" aria-pressed="false">Sound off</button><button type="button" class="hb-btn" data-t="tod">Night</button></section>' +
     '<div><button type="button" class="hb-btn hb-main" data-z="pin">Pin your photo</button><small>Tap a photo to look closer. New photos show up after David approves them.</small></div>';
   box.appendChild(zoomUi);
+  zoomUi.querySelector('[data-style]').addEventListener('click', () => { keepStyle('mansion'); stepIn.textContent = stepLabel(); if(view === 'walk' || view === 'walkin') leaveWalk(); closeWall(); openMansion().catch(() => caption('The mansion couldn’t load. Try again?')); });   // mansion
   zoomUi.addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if(b){ keys[b.dataset.k] = true; e.preventDefault(); } });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => zoomUi.addEventListener(ev, e => { const b = e.target.closest('[data-k]'); if(b) keys[b.dataset.k] = false; }, true));
   zoomUi.addEventListener('click', e => { const a = e.target.closest('[data-a]'), t = e.target.closest('[data-t]');
@@ -8418,7 +8425,7 @@ function init(){
   let on = true, last = 0;
   new IntersectionObserver(es => { on = es[0].isIntersecting; if(on) requestAnimationFrame(loop); }).observe(box);
   function loop(now){
-    if(!on || document.hidden){ return; }
+    if(!on || document.hidden || window.hbAway){ return; }
     const t = now / 1000;
     pieces.forEach((p, i) => { const s = (now - t0 - 150 - i * 110) / 650;
       if(still) return; if(s <= 0){ p.visible = false; return; } p.visible = true; p.position.y = s >= 1 ? 0 : 14 * (1 - back(s)); });
