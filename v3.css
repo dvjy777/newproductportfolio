@@ -15,7 +15,7 @@ html.ed .card:focus-visible{ outline:2px solid var(--text); outline-offset:3px; 
 @media (min-width:900px){ html.ed .work-grid.two > .work-col:nth-child(2){ margin-top:var(--s7); } }
 /* everything you read at length sits on one sheet */
 html.ed #case-view .case-hero{ border-radius:var(--r-sheet); overflow:hidden; }
-html.ed #case-view .link-card{ border-radius:var(--r-near); background:var(--near); }
+html.ed #case-view .link-card{ border-radius:var(--r-near); background:var(--near); color:var(--text); }
 /* far things arrive a little smaller and come up to size as you reach them */
 @supports (animation-timeline:view()){ @media (prefers-reduced-motion:no-preference){ html.ed .card .thumb > *{ animation:v3near linear both; animation-timeline:view(); animation-range:entry 0% cover 40%; } } }
 @keyframes v3near{ from{ scale:.965; } to{ scale:1; } }
