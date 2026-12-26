@@ -6253,7 +6253,7 @@ function init(){
   function tube(pts, r, m, g){ return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(q[0], q[1], q[2]))), 48, r, 10), m, 0, 0, 0, g); }
   function at(g, x, z, ry){ const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = ry || 0; g.add(h); return h; }
   const deg = d => d * Math.PI / 180;
-  const leds = [], screens = [], flames = [], winHits = [], fireHits = [], recHits = [], dogHits = [], figHits = [], bookHits = [], caseBooks = [], kitchenHits = [], poolHits = [], gardenHits = [], loungeHits = [], bowlFlames = [], galleryHits = [], wingHits = [], wingPics = [], koi = [], loftHits = [], studioHits = [], pinPics = [];
+  const leds = [], screens = [], flames = [], winHits = [], fireHits = [], recHits = [], dogHits = [], figHits = [], bookHits = [], caseBooks = [], kitchenHits = [], poolHits = [], gardenHits = [], loungeHits = [], bowlFlames = [], galleryHits = [], wingHits = [], wingPics = [], koi = [], pondHits = [], loftHits = [], studioHits = [], pinPics = [];
   const STAIR = { x:-28.5, z:16.2, r0:2.7, r1:5.9 }, FL = { a0:118, r0:2.7, r1:5.2 };       // FL: the second flight, from the balcony up
   const upper = new THREE.Group(), upperTop = new THREE.Group(), flight = new THREE.Group(), flightRail = new THREE.Group(); [upper, upperTop, flight].forEach(o => { o.visible = false; scene.add(o); });
   let upMode = false, upSpot = false, upBuilt = false, upDirty = false;
@@ -7202,10 +7202,15 @@ function init(){
   const WING = [                                                                                 // [x0, x1, z0, z1, floor height]
     [WX, WX + WH, 21.4, 36.4, (x, z) => ramp(z, 23.6, 30, 0, 3)], [-33.5, WX, 30, 43, () => 3], [WX + WH, 2, 32, 36.4, () => 3], [2, 18, 28, 42, () => 3],
     [WX, WX + WH, 36.4, 48, (x, z) => ramp(z, 37.4, 46.6, 3, 7)], [-24, -6, 48, 59, () => 7], [-6, 12.4, 51, 55.4, () => 7], [8, 12.4, 42, 51, (x, z) => ramp(z, 42.6, 50.6, 3, 7)]];
-  const WSOLID = [[-29.8, -24.2, 34.6, 38.4], [6.2, 14.2, 29.4, 32.4], [8, 12.6, 34, 36.4], [-13.4, -8, 49.4, 51.9], [-22.9, -20.7, 55.6, 57.8], [-9, -7, 56.4, 58.2]];
+  const WSOLID = [[-29.8, -24.2, 34.6, 38.4], [6.2, 14.2, 29.4, 32.4], [8, 12.6, 34, 36.4], [-13.4, -8, 49.4, 51.9], [13.6, 16.2, 37.3, 39.9], [-22.9, -20.7, 55.6, 57.8], [-9, -7, 56.4, 58.2]];
   const wingAt = (x, z) => WING.find(r => x >= r[0] && x <= r[1] && z >= r[2] && z <= r[3]), inWing = (x, z) => z > 21.9 && !!wingAt(x, z);
   const wingY = (x, z) => { const r = wingAt(x, z); return r ? r[4](x, z) : 0; }, wingWalk = (x, z) => inWing(x, z) && !WSOLID.some(q => x > q[0] && x < q[1] && z > q[2] && z < q[3]);
-  const swim = t => koi.forEach(f => { const q = f.userData, a = t * (.16 + q.i * .02) * (q.i % 2 ? -1 : 1) + q.k[3], w = Math.sin(t * .5 + q.i) * .5, x = Math.cos(a) * (q.k[1] + w), z = Math.sin(a) * q.k[2], d = q.i % 2 ? -1 : 1; f.position.set(-7 + x, 2.38, 42.2 + z); f.rotation.y = Math.atan2(-Math.cos(a) * q.k[2] * d, -Math.sin(a) * q.k[1] * d) + Math.sin(t * 4 + q.i) * .08; q.tl.rotation.y = Math.sin(t * 5 + q.i) * .45; });
+  let ripple = null, snack = null;                                                              // click the water and the koi come over
+  const swim = t => { if(ripple) ripple.material.opacity = 0; if(snack){ if(snack.t === undefined) snack.t = t; const d = t - snack.t; if(d > 7) snack = null; else if(ripple){ const q = (d % 1.6) / 1.6, on = d < 3.2; ripple.position.set(snack.x, 2.37, snack.z); ripple.scale.setScalar(.2 + q * 1.5); ripple.material.opacity = on ? (1 - q) * .6 : 0; } }
+    koi.forEach(f => swim1(f, t)); };
+  const swim1 = (f, t) => { const q = f.userData, a = t * (.16 + q.i * .02) * (q.i % 2 ? -1 : 1) + q.k[3], w = Math.sin(t * .5 + q.i) * .5, x = Math.cos(a) * (q.k[1] + w), z = Math.sin(a) * q.k[2], d = q.i % 2 ? -1 : 1; f.position.set(-7 + x, 2.38, 42.2 + z); f.rotation.y = Math.atan2(-Math.cos(a) * q.k[2] * d, -Math.sin(a) * q.k[1] * d) + Math.sin(t * 4 + q.i) * .08; q.tl.rotation.y = Math.sin(t * 5 + q.i) * .45;
+    if(snack){ const s = t - snack.t, e = v => v * v * (3 - 2 * v), m = e(Math.max(0, Math.min(1, (s - q.i * .18) / 1.8))) * (1 - e(Math.max(0, Math.min(1, (s - 4.8) / 2)))), b = q.i * 1.57 + t * .35, gx = Math.max(-13.4, Math.min(-.6, snack.x + Math.cos(b) * .85)), gz = Math.max(38.7, Math.min(45.7, snack.z + Math.sin(b) * .85)), px = f.position.x, pz = f.position.z;
+      f.position.x += (gx - px) * m; f.position.z += (gz - pz) * m; const want = Math.atan2(-(snack.z - f.position.z), snack.x - f.position.x); let dr = (want - f.rotation.y) % (Math.PI * 2); if(dr > Math.PI) dr -= Math.PI * 2; if(dr < -Math.PI) dr += Math.PI * 2; f.rotation.y += dr * m; } };
   piece(g => {
     const frame = mat('#1c120c', { roughness:.4 }), stone = new THREE.MeshStandardMaterial({ map:woodTex(3, 3), color:'#ffe9c8', emissive:'#b98a58', emissiveIntensity:.42, roughness:.45 }), edge = mat('#8f8a82', { roughness:.85 }), teakW = new THREE.MeshStandardMaterial({ map:woodTex(5, 1), color:'#c9b48e', roughness:.5 });
     const pane = new THREE.MeshBasicMaterial({ color:'#d4e4ea', transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide }), roofM = new THREE.MeshBasicMaterial({ color:'#dfeaee', transparent:true, opacity:.09, depthWrite:false, side:THREE.DoubleSide });
@@ -7242,6 +7247,10 @@ function init(){
     [[-1.6, .3], [.2, -.4], [1.4, .4]].forEach(q => { const pp = mesh(new THREE.BoxGeometry(1, .02, .72), cream, -27 + q[0], 6.33, 36.5 + q[1], g); pp.rotation.y = q[1]; });
     // lounge: a long low sofa, a rug, a table
     mesh(new THREE.BoxGeometry(10.5, .04, 7), mat('#d8b98a', { roughness:.95 }), 10.2, 3.43, 33.6, g); mesh(rbox(8, .9, 2.8), cream, 10.2, 4, 30.9, g); mesh(rbox(8, 1.2, .7), cream, 10.2, 5, 29.8, g); [-2.6, 0, 2.6].forEach(x => mesh(rbox(2.4, .34, 2), cream, 10.2 + x, 4.6, 31.1, g)); mesh(rbox(4.4, .24, 2.2), walnut2, 10.3, 4.4, 35.2, g); mesh(rbox(3.4, .8, 1.4), walnutDk, 10.3, 3.85, 35.2, g);
+    // paper lanterns over the worktable, and a hanging fire in the garden room
+    [[-1.9, 9.2, .8], [.1, 9.9, 1.05], [2, 9, .7]].forEach(q => { const l = mesh(sph(q[2], 28, 20), glowMat('#ffe3b8', 1.05), -27 + q[0], q[1], 36.5, g); l.scale.y = .78; l.castShadow = false; mesh(new THREE.CylinderGeometry(.02, .02, T - q[1] - q[2] * .78, 6), black, -27 + q[0], (T + q[1] + q[2] * .78) / 2, 36.5, g); });
+    { const fx = 14.9, fz = 38.6; mesh(new THREE.CylinderGeometry(.16, .16, T - 7.6, 16), black, fx, (T + 7.6) / 2, fz, g); mesh(new THREE.ConeGeometry(1.15, 1.5, 36, 1, true), new THREE.MeshStandardMaterial({ color:'#15110f', roughness:.5, side:THREE.DoubleSide }), fx, 7, fz, g); mesh(new THREE.CylinderGeometry(1.15, .6, .7, 36), black, fx, 4.75, fz, g); [-.95, .95].forEach(d => mesh(new THREE.BoxGeometry(.08, 1.3, .08), black, fx + d, 5.65, fz, g));
+      [[0, .95, .3], [-.3, .65, .22], [.32, .7, .2]].forEach(q => { const f = mesh(new THREE.ConeGeometry(q[2], q[1], 12), glowMat('#ff9a3c', 2), fx + q[0], 5.1 + q[1] / 2, fz, g); f.castShadow = false; }); glowDecal(g, fx, 3.52, fz, 6, 6, .5, -Math.PI / 2); }
     // sunroom: a daybed and plants
     mesh(rbox(5.4, .7, 2.4), walnutDk, -10.7, 7.75, 50.7, g); mesh(rbox(5.2, .5, 2.2), cream, -10.7, 8.35, 50.7, g); mesh(rbox(1.1, .4, 1.8), mat('#b5552f', { roughness:.95 }), -12.6, 8.75, 50.7, g);
     [[-21.8, 56.7, 1.1], [-8, 57.3, .95]].forEach(q => { mesh(new THREE.CylinderGeometry(.9, .7, 1.2, 4).rotateY(Math.PI / 4), black, q[0], 8, q[1], g); airy(g, q[0], 8.5, q[1], q[2], '#8ea644'); });
@@ -7253,7 +7262,8 @@ function init(){
       pic.userData = { slug:w[0], name:w[1] }; fr.userData.book = pic; galleryHits.push(pic, fr); wingHits.push(pic, fr); wingPics.push([m, w[2], PW / PH]); });
     // the court: still water, a maple on its own stone, a few koi
     const CX = -7, CZ = 42.2, water = new THREE.MeshStandardMaterial({ color:'#1d4446', emissive:'#0f2c2e', emissiveIntensity:.5, roughness:.08, metalness:.3 });
-    mesh(rbox(15.4, 1.5, 9.4), edge, CX, 1.55, CZ, g); const wt = mesh(new THREE.BoxGeometry(14.4, .04, 8.4), water, CX, 2.33, CZ, g); wt.castShadow = false; wingHits.push(wt);
+    mesh(rbox(15.4, 1.5, 9.4), edge, CX, 1.55, CZ, g); const wt = mesh(new THREE.BoxGeometry(14.4, .04, 8.4), water, CX, 2.33, CZ, g); wt.castShadow = false; wingHits.push(wt); pondHits.push(wt); live.push(wt);
+    ripple = mesh(new THREE.RingGeometry(.86, 1, 48), new THREE.MeshBasicMaterial({ color:'#e6f3f2', transparent:true, opacity:0, depthWrite:false }), CX, 2.37, CZ, g); ripple.rotation.x = -Math.PI / 2; ripple.castShadow = false; live.push(ripple);
     mesh(new THREE.CylinderGeometry(1.4, 1.5, .4, 40), edge, CX + .8, 2.42, CZ, g); airy(g, CX + .8, 2.6, CZ, .95, '#8ea644');
     [[-5.4, 2.4, .8], [-3.7, 2.9, .7], [-2.2, 2.3, .85]].forEach(q => mesh(new THREE.CylinderGeometry(q[2], q[2], .16, 32), edge, CX + q[0], 2.42, CZ + q[1], g));
     [['#e8743b', 4.6, 2.6, 0], ['#f3ead9', 5.4, 3.1, 2.1], ['#d9532c', 3.9, 2.9, 4.2], ['#f0a35a', 5.8, 2.3, 5.3]].forEach((k, i) => { const f = new THREE.Group(), sk = mat(k[0], { roughness:.5 }); mesh(sph(.2, 14, 10), sk, 0, 0, 0, f).scale.set(2.3, .4, .8); const tl = mesh(new THREE.ConeGeometry(.24, .5, 3), sk, -.6, 0, 0, f); tl.rotation.z = -Math.PI / 2; tl.scale.z = .3; f.traverse(o => { o.castShadow = false; }); f.userData = { k, i, tl }; g.add(f); live.push(f, tl); koi.push(f); });
@@ -7541,7 +7551,7 @@ function init(){
       ['listening', [-25, 25, -3.2], [-15.6, 27.4, 4.6], 'The listening room. Shoes off, volume up.', () => [['Play or pause the record', toggleRecord, 1]]], ['nook', [-5.6, 25.9, -8], [-2.4, 28.6, -.9], 'The reading nook, behind the curtain.'], ['bedroom', [15, 25.4, -1], [6.6, 29.6, -6.2], 'The bedroom, as far from the front door as it gets.'], ['bath', [14, 25.6, 13], [8, 29.4, 18.6], 'The bath, in green marble.']]
       .map(q => [q[0], { up:1, get fov(){ return camera.aspect < 1 ? 84 : 60; }, target:new THREE.Vector3(...q[1]), from:new THREE.Vector3(...q[2]), text:() => q[3], mid:() => { upSpot = yard.visible = true; paintSky(); }, acts:() => q[4] ? q[4]() : [] }])),
     foyer:{ get fov(){ return camera.aspect < 1 ? 80 : 56; }, target:new THREE.Vector3(-48.6, 4.5, 6.5), from:new THREE.Vector3(-36.2, 5.2, 6.8), text:() => 'The front door. Come on in.', mid:() => { yard.visible = foyerTop.visible = true; paintSky(); }, acts:() => [['Step inside', () => { acts([]); leaveSpot(); enterWalk(); }, 1]] },
-    wing:{ get fov(){ return camera.aspect < 1 ? 82 : 58; }, target:new THREE.Vector3(-8.6, 6.1, 34), from:new THREE.Vector3(-13.6, 9.6, 47.4), text:() => 'The glass wing. Click a picture to open the work.', mid:() => { loadWing(); }, acts:() => [['Walk through it', () => { acts([]); leaveSpot(); enterWalk('wing'); }, 1]] },
+    wing:{ get fov(){ return camera.aspect < 1 ? 82 : 58; }, target:new THREE.Vector3(-8.6, 6.1, 34), from:new THREE.Vector3(-13.6, 9.6, 47.4), text:() => 'The glass wing. Click a picture to open the work, or the water to feed the koi.', mid:() => { loadWing(); }, acts:() => [['Walk through it', () => { acts([]); leaveSpot(); enterWalk('wing'); }, 1]] },
     loft:{ target:new THREE.Vector3(-27.6, 11.6, -3.2), from:new THREE.Vector3(-17.2, 13.8, 15), text:() => 'The glass room. Take the stair up.' },
     studio:{ target:new THREE.Vector3(18.4, 14, -6.2), get from(){ return camera.aspect < 1 ? new THREE.Vector3(8.2, 14.9, 4.2) : new THREE.Vector3(9.4, 16.2, 3.4); }, text:() => 'The studio, across the glass bridge.', acts:() => [['See the pinboard', () => lookAtSpot(SPOTS.pins), 1]] },
     pins:{ target:new THREE.Vector3(21.4, 15.05, -6.2), get from(){ return camera.aspect < 1 ? new THREE.Vector3(12.4, 15.7, -7.2) : new THREE.Vector3(12.4, 16.7, -7.4); }, text:() => 'Wireframes and first tries. Click one to see where it went.' },
@@ -7594,7 +7604,7 @@ function init(){
   const PINS = { claude:'Claude, as wireframes.', 'chance-ai':'Chance AI, in lo-fi.', animi:'Animi, the first prototype.', inyun:'Inyun, the user flow.' };
   function loadWing(){ wingPics.splice(0).forEach(q => { const t = picLoad(q[1], tx => { const a = tx.image.width / tx.image.height, r = q[2]; if(a > r){ tx.repeat.set(r / a, 1); tx.offset.set((1 - r / a) / 2, 0); } else { tx.repeat.set(1, a / r); tx.offset.set(0, 1 - a / r); } q[0].map = tx; q[0].color.set('#ffffff'); q[0].needsUpdate = true; }); }); }
   function loadPins(){ loadWing(); pinPics.splice(0).forEach(q => { const t = picLoad('images/studio/' + q[1] + '.jpg'); t.anisotropy = 8; q[0].map = t; q[0].color.set('#ffffff'); q[0].needsUpdate = true; }); }
-  function touch3(o){                                                                           // clicks that mean the same thing up close and on foot
+  function touch3(o){ if(pondHits.includes(o)){ const p = ray.intersectObject(o)[0]; if(p && !still){ snack = { x:Math.max(-13, Math.min(-1, p.point.x)), z:Math.max(39, Math.min(45.4, p.point.z)) }; } caption(still ? 'The koi say hi.' : 'Snack time.'); return true; }                                                                           // clicks that mean the same thing up close and on foot
     if(mailHits.includes(o)){ const m = document.querySelector('.footer-mail'); caption('Letters welcome.'); acts(m ? [['Email David', () => { location.href = m.href; }, 1]] : []); setTimeout(() => { if(view === 'walk'){ caption(null); acts([]); } }, 7000); return true; }
     if(studioHits.includes(o)){ const k = o.userData.pin; if(k){ caption(PINS[k]); acts(openAct(k)); } else if(spotNow === SPOTS.studio) lookAtSpot(SPOTS.pins); return true; }
     if(pullHits.includes(o)){ pullIt(); return true; }
@@ -7726,7 +7736,7 @@ function init(){
     setTimeout(() => dogGo(b[0], b[1], () => { carry = true; dogGo(DOGHOME[0], DOGHOME[1], home); }), 350);
   }
   // the tour: the dog trots ahead, you follow, and it stops at each project
-  const TOUR = [[-8.8, 1.2, 'watch'], [-10.2, 8.8, 'claude'], [-3.6, 15, 'tv'], [-17.6, 10.6, 'headset'], [-21.6, 14, 'gallery'], [12.6, 2, 'ekpyrosis'], [12.9, -5, 'books']];
+  const TOUR = [[-8.8, 1.2, 'watch'], [-10.2, 8.8, 'claude'], [-3.6, 15, 'tv'], [-17.6, 10.6, 'headset'], [-21.6, 14, 'gallery'], [-18.2, 19.6, 'wing'], [12.6, 2, 'ekpyrosis'], [12.9, -5, 'books']];
   let touring = false, tourI = 0;
   function startTour(){ solidMap(0); fetching = carry = false; toss = null; ball.position.set(.35, .64, 5.7); touring = true; tourI = -1; tourNext(); }
   function tourNext(){
@@ -8058,7 +8068,7 @@ function init(){
     ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
     if(upMode || upSpot || (view === 'walk' && stepY > 14)){ const w = ray.intersectObjects(upHits)[0], k = w && w.object.userData.up; if(k === 'record' && view !== 'explore'){ toggleRecord(); return; } if(!k) return; const key = k === 'record' ? 'listening' : k;
       if(view === 'explore') goTo(() => lookAtSpot(SPOTS[key])); else if(view === 'walk' && key === 'signal'){ caption(SPOTS.signal.text()); } return; }
-    if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits, ...galleryHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, ...poolHits, ...mailHits, ...studioHits])[0]; if(w && touch3(w.object)) return; if(w) (bookHits.includes(w.object) || galleryHits.includes(w.object)) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
+    if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits, ...galleryHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, ...poolHits, ...mailHits, ...studioHits, ...pondHits])[0]; if(w && pondHits.includes(w.object) && w.distance > 24) return; if(w && touch3(w.object)) return; if(w) (bookHits.includes(w.object) || galleryHits.includes(w.object)) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
     const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits, ...bookHits, ...kitchenHits, ...poolHits, ...gardenHits, ...loungeHits, ...galleryHits, ...wingHits, ...loftHits, ...foyerHits, ...studioHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, shelfZone])[0]; let o = h && h.object;
     if((view === 'room' || view === 'explore') && (!o || gardenHits.includes(o))){                // anywhere in the garden counts as the garden, unless a wall is in the way
       const w = ray.ray.origin, v = ray.ray.direction, wl = w.clone().addScaledVector(v, (-9.6 - w.z) / v.z);
@@ -8322,6 +8332,9 @@ function init(){
     const w = walkRoom.visible, hi = w && stepY > 14, U = w || upMode || upSpot, top = w || upSpot, G = w ? !(stepY > 20.5 && !(walkPos.x < -9)) : !(upMode || upSpot), L = hi || (!w && (upMode || upSpot)), k = [U, top, G, L].join(); if(k === upKey) return; upKey = k;
     if(U) buildUpper(); upper.visible = flight.visible = U; flightRail.visible = !U; upperTop.visible = top; ground(G); lend(L); upCast.forEach(o => { o.castShadow = L; }); upDirty = true; }
   const roomAt = (x, z) => { const q = uAt(x, z); return q.t < 0 ? 'courtyard' : UROOMS.find(r => q.u >= r[1] && q.u < r[2])[0]; }; let roomNow = '';
+  let wingRoom = -1;
+  function wingSay(){ if(view !== 'walk') { wingRoom = -1; return; } const i = stepY < 8 && inWing(walkPos.x, walkPos.z) ? WING.indexOf(wingAt(walkPos.x, walkPos.z)) : -1; if(i === wingRoom) return; const first = wingRoom === -1; wingRoom = i;
+    const say = { 1:'The work room. Good light, big table.', 2:first ? '' : 'The long hallway. Click a picture to see the work.', 3:'The garden room. Sit a while.', 5:'The sunroom, for naps.', 6:'More work up here, over the water.' }[i]; if(say){ caption(say); setTimeout(() => { if(view === 'walk' && wingRoom === i) caption(null); }, 3600); } }
   function stepUpper(t){
     if(upMode && !walkRoom.visible){ if(upDisc && isPlaying() && !still) upDisc.rotation.y -= .055; } const up = walkRoom.visible && stepY > 20.5, rm = up ? roomAt(walkPos.x, walkPos.z) : ''; if(upDisc && up && isPlaying() && !still) upDisc.rotation.y -= .055;
     if(rm !== roomNow){ roomNow = rm; if(rm && view === 'walk'){ caption(SPOTS[rm].text()); setTimeout(() => { if(view === 'walk' && roomNow === rm) caption(null); }, 3600); } }
@@ -8371,7 +8384,7 @@ function init(){
       if(view === 'explore') controls.target.clamp(new THREE.Vector3(-33, -1.5, -29), new THREE.Vector3(23, 30, 23));
       controls.update();
     }
-    syncUpper(); stepUpper(t); if(!still && (view === 'spot' ? spotNow === SPOTS.wing : view !== 'room')) swim(t / 1000);
+    syncUpper(); stepUpper(t); wingSay(); if(!still && (view === 'spot' ? spotNow === SPOTS.wing : view !== 'room')) swim(t);
     pace(now); if(upDirty){ upDirty = false; renderer.shadowMap.needsUpdate = true; }
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
