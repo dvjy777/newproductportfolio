@@ -5,9 +5,9 @@
   var gl = cv.getContext('webgl', { alpha:true, premultipliedAlpha:true, antialias:false }); if(!gl){ cv.remove(); return; }
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, FPS = 7;
   var FS = [
-    'precision highp float; uniform vec2 res, base; uniform float size, t, k, open, sway, fade; uniform float dark; float film = 0.;',
+    'precision highp float; uniform vec2 res, base; uniform float size, t, k, open, sway, fade; uniform float dark, mono; uniform vec3 tint; float film = 0.;',
     // pearl: the colour turns with the angle of the petal, the way it does on a shell
-    'vec3 pearl(float f, float deep){ vec3 c = cos(6.2832*(f+vec3(.0,.36,.62))); vec3 day = mix(vec3(.90,.87,.94)+c*vec3(.075,.085,.06), vec3(.73,.71,.87)+c*vec3(.20,.17,.12), deep); vec3 night = mix(vec3(.13,.13,.19)+c*vec3(.05,.05,.05), vec3(.29,.29,.42)+c*vec3(.17,.14,.15), deep); return mix(day,night,dark); }',
+    'vec3 pearl(float f, float deep){ vec3 c = cos(6.2832*(f+vec3(.0,.36,.62))); vec3 day = mix(vec3(.90,.87,.94)+c*vec3(.075,.085,.06), vec3(.73,.71,.87)+c*vec3(.20,.17,.12), deep); vec3 night = mix(vec3(.13,.13,.19)+c*vec3(.05,.05,.05), vec3(.29,.29,.42)+c*vec3(.17,.14,.15), deep); vec3 pearly = mix(day,night,dark); float lift = c.x*.07; vec3 oneDay = mix(vec3(.945,.94,.93), tint, mix(.20,.52,deep)+lift), oneNight = tint*(mix(.20,.50,deep)+lift)+.03; return mix(pearly, mix(oneDay,oneNight,dark), mono); }',
     'float h(vec2 p){ p = fract(p*vec2(123.34,345.45)); p += dot(p,p+34.345); return fract(p.x*p.y); }',
     'float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }',
     'float fb(vec2 p){ return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15; }',
@@ -45,21 +45,37 @@
   var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
-  var U = {}; ['res','base','size','t','k','open','sway','fade','dark'].forEach(function(q){ U[q] = gl.getUniformLocation(pr, q); });
+  var U = {}; ['res','base','size','t','k','open','sway','fade','dark','mono','tint'].forEach(function(q){ U[q] = gl.getUniformLocation(pr, q); });
 
-  var w = 0, h = 0, R = 1, k = 0, T = 0, sway = 0, to = 0, seen = true, timer = 0;
-  function size(){ w = cv.clientWidth; h = cv.clientHeight; R = 1; cv.width = w*R; cv.height = h*R; gl.viewport(0, 0, cv.width, cv.height); }
+  var w = 0, h = 0, R = 1, k = 0, T = 0, sway = 0, to = 0, seen = true, timer = 0, big = 600, floor = 600;
+  var INKS = [['pearl','Pearl'],['#e0673c','Persimmon'],['#3563e9','Cobalt'],['#1f9d7c','Jade'],['#9a55cf','Plum'],['#6b6b64','Graphite']], ink = 'pearl', over = null, tint = [.9,.4,.25], mono = 0;
+  try{ ink = localStorage.getItem('lotus-ink') || ink; }catch(e){}
+  function hex(v){ if(v === 'pearl') return null; var m = v.match(/^#(..)(..)(..)$/); return m ? m.slice(1).map(function(q){ return parseInt(q, 16)/255; }) : (v.match(/\d+/g) || [90,90,90]).slice(0,3).map(function(q){ return q/255; }); }
+  function size(){ w = cv.clientWidth; h = cv.clientHeight;
+    // it grows with the window up to the size it has on a laptop, and always stands behind the first row of projects
+    big = Math.max(250, Math.min(620, w*.43)); var g = document.querySelector('#work .card'); if(g && g.offsetWidth) floor = g.getBoundingClientRect().top+scrollY;
+    R = 1; if(cv.width !== w*R || cv.height !== h*R){ cv.width = w*R; cv.height = h*R; } gl.viewport(0, 0, cv.width, cv.height); }
   function draw(){
-    if(!w) return; var phone = w < 900, dark = document.documentElement.classList.contains('light') ? 0 : 1;
-    sway += (to-sway)*.16;
-    gl.uniform2f(U.res, cv.width, cv.height); gl.uniform2f(U.base, w*(phone ? .5 : .70)*R, (phone ? 640 : 730)*R); gl.uniform1f(U.size, (phone ? Math.max(430, w*1.1) : Math.min(640, w*.43))*R);
+    if(!w) return; var dark = document.documentElement.classList.contains('light') ? 0 : 1;
+    sway += (to-sway)*.16; var c = hex(over || ink), e = still ? 1 : .3; if(c){ if(mono < .03) tint = c; tint = tint.map(function(v, i){ return v+(c[i]-v)*e; }); } mono += ((c ? 1 : 0)-mono)*e;
+    gl.uniform1f(U.mono, mono); gl.uniform3f(U.tint, tint[0], tint[1], tint[2]);
+    gl.uniform2f(U.res, cv.width, cv.height); gl.uniform2f(U.base, w*(w < 600 ? .64 : .70)*R, (floor+big*.2)*R); gl.uniform1f(U.size, big*R);
     gl.uniform1f(U.k, still ? 3 : k % 997); gl.uniform1f(U.fade, R); gl.uniform1f(U.open, still ? .8 : .5-.5*Math.cos(T*.42+1.6)); gl.uniform1f(U.sway, still ? 0 : sway*.09+Math.sin(T*.3)*.02);
     gl.uniform1f(U.dark, dark); gl.uniform1f(U.t, still ? 4 : T % 2000); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function tick(){ timer = 0; if(!seen || document.hidden) return; k++; T += 1/FPS; draw(); if(!still) timer = setTimeout(tick, 1000/FPS); }
   function go(){ if(!timer) tick(); }
+  // the inks: a row of drops beside "Selected work". Pointing at a project prints the lotus in that project's colour
+  var head = document.querySelector('#work .section-head'), row = document.createElement('div'); row.className = 'inks'; row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', 'Lotus colour');
+  INKS.forEach(function(k){ var b = document.createElement('button'); b.type = 'button'; b.className = 'ink'; b.title = k[1]; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', k[1]); b.dataset.ink = k[0]; b.innerHTML = '<i></i>'; if(k[0] !== 'pearl') b.style.setProperty('--ink', k[0]);
+    b.onclick = function(){ pick(k[0]); }; row.appendChild(b); });
+  row.addEventListener('keydown', function(e){ var d = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key]; if(!d) return; e.preventDefault(); var n = (INKS.findIndex(function(k){ return k[0] === ink; })+d+INKS.length) % INKS.length; pick(INKS[n][0]); row.children[n].focus(); });
+  function mark(){ [].forEach.call(row.children, function(b){ var on = b.dataset.ink === ink; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); }
+  function pick(v){ ink = v; over = null; try{ localStorage.setItem('lotus-ink', v); }catch(e){} mark(); if(still) draw(); }
+  if(!INKS.some(function(k){ return k[0] === ink; })) ink = 'pearl'; mark(); if(head) head.appendChild(row);
+  document.addEventListener('pointerover', function(e){ if(e.pointerType !== 'mouse') return; var c = e.target.closest && e.target.closest('.work-grid .card'), v = c ? c.style.getPropertyValue('--card-accent').trim() || null : null; if(v !== over){ over = v; if(still) draw(); } });
   size(); draw();
-  new ResizeObserver(function(){ size(); draw(); }).observe(cv);
+  var ro = new ResizeObserver(function(){ var a = w, b = floor; size(); if(a !== w || b !== floor) draw(); }); ro.observe(cv); if(head) ro.observe(document.querySelector('.hero')); addEventListener('load', function(){ size(); draw(); }); addEventListener('hashchange', function(){ setTimeout(function(){ size(); draw(); }, 300); });
   new IntersectionObserver(function(e){ seen = e[e.length-1].isIntersecting; if(seen) go(); }).observe(cv);
   document.addEventListener('visibilitychange', go);
   new MutationObserver(function(){ draw(); }).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });

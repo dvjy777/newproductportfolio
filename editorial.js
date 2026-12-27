@@ -29,7 +29,7 @@ function edPlate(nav, links, moved, signal){
   function rest(L, R){ tf(L, R).forEach(function(t, i){ [a,b,c][i].style.transform = t; }); }
   function stop(){ anims.forEach(function(x){ x.cancel(); }); anims = []; path = null; }
   function now(){   // where each edge is, and how fast it is going
-    if(!path) return goal && { L:goal.L, R:goal.R, vL:0, vR:0 };
+    if(!path || !path.length || !anims.length) return goal && { L:goal.L, R:goal.R, vL:0, vR:0 };
     var t = (anims[0].currentTime || 0) / STEP, i = Math.min(path.length - 1, Math.floor(t)), p = path[i], q = path[Math.min(path.length - 1, i + 1)], f = Math.min(1, t - i);
     return { L:p.L + (q.L - p.L) * f, R:p.R + (q.R - p.R) * f, vL:p.vL, vR:p.vR };
   }
