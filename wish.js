@@ -31,7 +31,7 @@
     var spots = innerWidth < 700 ? SLIM : WIDE, used = [].map.call(slips.children, function(c){ return +c.dataset.at; }), n = 0; while(used.indexOf(n) > -1) n++; n %= MAX;
     var s = document.createElement('div'), p = document.createElement('p'), x = document.createElement('button'); s.className = 'wish-slip'+(theirs ? ' theirs' : ''); s.dataset.at = n; p.textContent = q.t; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Take down: '+q.t);
     s.style.setProperty('--x', spots[n][0]*100+'vw'); s.style.setProperty('--y', spots[n][1]*100+'vh'); s.style.setProperty('--r', [-4,3,2,-3,4,-2,1.5][n]+'deg'); s.style.setProperty('--d', -n*1.3+'s'); s.style.setProperty('--ink', shade(q.c)); s.insertAdjacentHTML('beforeend', BLOOM);
-    x.addEventListener('click', function(){ var i = list.indexOf(q); if(i > -1) list.splice(i, 1); save(); s.classList.add('gone'); setTimeout(function(){ s.remove(); }, still ? 0 : 500); say(); if(!input.disabled) input.focus(); });
+    x.addEventListener('click', function(){ var i = list.indexOf(q); if(i > -1) list.splice(i, 1); save(); dispatchEvent(new Event('lotus-wish')); s.classList.add('gone'); setTimeout(function(){ s.remove(); }, still ? 0 : 500); say(); if(!input.disabled) input.focus(); });
     s.appendChild(p); if(!theirs) s.appendChild(x); if(fresh && !still) s.classList.add('fresh'); slips.appendChild(s); s.offsetWidth; requestAnimationFrame(function(){ s.classList.remove('fresh'); }); }
 
   // wishes other people chose to share take the places you haven't used
@@ -46,7 +46,7 @@
     timer = setTimeout(function(){ veil.hidden = room.hidden = true; }, still ? 0 : 900); }
 
   form.addEventListener('submit', function(e){ e.preventDefault(); var t = input.value.replace(/\s+/g, ' ').trim(); if(!t){ input.focus(); return; } if(list.length >= MAX) return;
-    var q = { t:t, at:Date.now(), c:color }, all = open2all(); list.push(q); var kept = save(); input.value = ''; hang(q, true); L.bloom(true); setTimeout(function(){ L.bloom(false); }, 4200);
+    var q = { t:t, at:Date.now(), c:color }, all = open2all(); list.push(q); var kept = save(); input.value = ''; hang(q, true); if(window.magpie) magpie.carry(slips.lastElementChild, innerWidth < 700 ? 24 : 32); dispatchEvent(new Event('lotus-wish')); L.bloom(true); setTimeout(function(){ L.bloom(false); }, 4200);
     say(); if(all){ note.textContent = 'Adding it…'; fetch('/api/wishes', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ t:t, c:q.c, consent:true }) }).then(function(r){ if(!r.ok) throw 0; note.textContent = 'Your wish is on the lotus. Everyone will see it once David has read it.'; }).catch(function(){ note.textContent = 'Your wish is on the lotus, but it couldn’t be shared just now. Only you can see it.'; }); return; }
     if(!kept) note.textContent = 'Your wish is on the lotus, but this browser won’t remember it after you leave.'; else note.textContent = 'Your wish is on the lotus. Only you can see it.'; });
   form.addEventListener('change', function(e){ if(e.target.name === 'color'){ color = e.target.value; paint(); } if(e.target.name === 'who') say(); });

@@ -249,3 +249,12 @@ html.on-lotus, html.on-lotus body, html.on-lotus :is(section,h1,div,p,span){ cur
 @keyframes wishSway{ from{ transform:translateY(-5px) rotate(-.8deg); } to{ transform:translateY(6px) rotate(.9deg); } }
 @media(max-width:700px){ .wish-slip p{ font-size:13px; line-height:1.18; padding:9px 28px 10px 12px; } .wish-slip.theirs p{ padding-right:12px; } .wish-bloom{ width:42px; margin-left:-21px; } .wish-colors label{ width:44px; } .wish form button{ padding:0 15px; } .wish form{ gap:10px 16px; } }
 @media(prefers-reduced-motion:reduce){ .wish-slip{ animation:none; transition:none; } .wish, .wish-veil, .print-lotus, .hero-bricks .hb-poster{ transition:none !important; } }
+/* the magpie on the last letter, and the one that brings wishes */
+.magpie{ position:absolute; z-index:4; top:0; left:0; width:100%; height:0; overflow-x:clip; overflow-y:visible; pointer-events:none; } .magpie.over{ position:fixed; z-index:703; } .magpie canvas{ position:absolute; top:0; left:0; max-width:none; will-change:transform; }
+/* tonight's moon, only in the dark theme */
+.moon{ position:absolute; z-index:-1; top:96px; right:clamp(20px,7vw,130px); width:clamp(84px,10.4vw,150px); height:auto; pointer-events:none; transition:opacity .9s ease; } @media(max-width:1279px){ .moon{ top:88px; right:24px; width:46px; } } html.light .moon, body:has(#case-view.active) .moon{ opacity:0; visibility:hidden; }
+/* paw prints that walk to the next project */
+.paws{ height:clamp(150px,17vw,220px); margin-top:clamp(40px,6vw,90px); color:var(--nav-accent,var(--text)); overflow:visible; } .paws svg{ display:block; overflow:visible; } .paws path{ fill:currentColor; opacity:0; } .paws.on path{ opacity:var(--o); transition:opacity .22s ease calc(var(--i)*85ms + .15s); }
+@media(prefers-reduced-motion:reduce){ .moon, .paws.on path{ transition:none; } }
+
+html:not(.light) .case-end{ --nav-tint:color-mix(in srgb, var(--nav-accent,var(--accent)) 22%, #1c1e23); --nav-solid:color-mix(in srgb, var(--nav-accent,var(--accent)) 22%, #1c1e23); } html:not(.light) .ce-btns .ce-next b{ color:color-mix(in srgb, var(--nav-accent,var(--accent)) 50%, #fff); }

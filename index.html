@@ -2446,7 +2446,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=33"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=35"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <canvas class="print-lotus" id="printLotus" aria-hidden="true"></canvas>
@@ -6208,9 +6208,9 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
 <script type="module">
 // the hero brick lab in real 3D: our own toy bricks and hooded figure; drag to look around, click to rebuild.
 // if WebGL or the library can't load, the flat drawing stays.
-let hallWing, broom, ride, towerOutside, dungeonOutside, THREE, OrbitControls, RoundedBoxGeometry, mergeGeometries, RoomEnvironment;
-const parts = async () => { const [a, b, c, t, o, g, u, e] = await Promise.all(['./hallwing.js', './broom.js', './castle.js', 'three', 'three/addons/controls/OrbitControls.js', 'three/addons/geometries/RoundedBoxGeometry.js', 'three/addons/utils/BufferGeometryUtils.js', 'three/addons/environments/RoomEnvironment.js'].map(p => import(p)));
-  ({ hallWing } = a); ({ broom, ride } = b); ({ towerOutside, dungeonOutside } = c); THREE = t; ({ OrbitControls } = o); ({ RoundedBoxGeometry } = g); ({ mergeGeometries } = u); ({ RoomEnvironment } = e); };
+let pondIn, inPond, hallWing, broom, ride, towerOutside, dungeonOutside, THREE, OrbitControls, RoundedBoxGeometry, mergeGeometries, RoomEnvironment;
+const parts = async () => { const [p1, a, b, c, t, o, g, u, e] = await Promise.all(['./pond.js', './hallwing.js', './broom.js', './castle.js', 'three', 'three/addons/controls/OrbitControls.js', 'three/addons/geometries/RoundedBoxGeometry.js', 'three/addons/utils/BufferGeometryUtils.js', 'three/addons/environments/RoomEnvironment.js'].map(p => import(p)));
+  ({ pond:pondIn, inPond } = p1); ({ hallWing } = a); ({ broom, ride } = b); ({ towerOutside, dungeonOutside } = c); THREE = t; ({ OrbitControls } = o); ({ RoundedBoxGeometry } = g); ({ mergeGeometries } = u); ({ RoomEnvironment } = e); };
 const box = document.getElementById('heroBricks');
 let booted = null; const wideMq = matchMedia('(min-width:960px)'), boot = () => booted || (booted = parts().then(() => init()).catch(e => { console.warn('brick lab: staying flat', e); }));
 // a still picture holds the house's place. The real one loads and builds once you scroll towards it
@@ -6804,6 +6804,7 @@ function init(){
       const c0 = mesh(new THREE.CapsuleGeometry(.24, .9, 8, 16), glowMat('#ffe2b8', 1.6), x, 7.2, -9.05, g); c0.castShadow = false;
       glowDecal(g, x, 7.2, -9.27, 2.6, 5.2, .4); });
   });
+  let pondLife = null;
   outside.children.slice(1).forEach(o => { o.visible = false; });             // the painted lawn and trees give way to a real garden
   const maple = (g, x, z, k, hits) => {                                         // a japanese maple: a leaning trunk, flat clouds of red leaves
     tube([[x, .2, z], [x + .3 * k, 2.4 * k, z - .2 * k], [x - .4 * k, 4.2 * k, z + .2 * k], [x + .2 * k, 5.4 * k, z]], .22 * k, mat('#3d2a1e'), g);
@@ -6824,11 +6825,8 @@ function init(){
     mesh(rbox(8, 2.9, 1.1), leafMat, 17.7, 1.6, -15.6, g); mesh(rbox(1, 2.9, 5.2), leafMat, 13.8, 1.6, -12.8, g);
     mesh(new THREE.BoxGeometry(.6, 2.6, 20.4), plaster, 21.9, 1.3, -20.1, g);
     mesh(rbox(56, 3.4, 1.6), leafMat, -6.3, 1.9, -29.4, g);                                    // a clipped hedge at the back
-    // a long reflecting pool with a stone rim and a lit edge
-    mesh(new THREE.BoxGeometry(17, .3, 6), concrete, 2, .35, -19.5, g);
-    const water = mesh(new THREE.BoxGeometry(16, .1, 5), new THREE.MeshStandardMaterial({ color:'#3a6266', emissive:'#18363a', emissiveIntensity:.6, metalness:.35, roughness:.08 }), 2, .48, -19.5, g); gardenHits.push(water);
-    mesh(new THREE.BoxGeometry(15.8, .04, .06), glowMat('#ffd59a', 2), 2, .46, -17.05, g).castShadow = false;
-    [[-3, -20.4], [-1.6, -19.2], [6.2, -18.6], [7.6, -20.6]].forEach(q => mesh(new THREE.CylinderGeometry(.42, .42, .03, 18), mat('#4f7a3a'), q[0], .55, q[1], g));
+    // the pond: curved stone, lilies and lotuses, koi, a sleeping tiger and a lantern for every wish (pond.js)
+    pondLife = pondIn(THREE, g, { mesh, mat, glowMat, glowDecal, stone:concrete }); live.push(...pondLife.live); gardenHits.push(...pondLife.hits); addEventListener('lotus-wish', () => { gardenHits.splice(0, gardenHits.length, ...gardenHits.filter(o => !pondLife.hits.includes(o))); pondLife.light(); gardenHits.push(...pondLife.hits); });
     // stepping stones from the deck around the pool to a bench
     [[-8, -14.4], [-8.9, -16.2], [-8.4, -18.2], [-9.1, -20.3], [-8.2, -22.4], [-6.6, -24.0], [-4.6, -25.1], [-2.4, -25.6]].forEach((q, i) => { const st = mesh(new THREE.CylinderGeometry(.85 + (i % 3) * .12, .9, .18, 9), mat('#8d877d', { roughness:.85 }), q[0], .28, q[1], g); st.rotation.y = i; });
     mesh(new THREE.BoxGeometry(5, .25, 1.3), deck, -.6, 1.55, -26.4, g);
@@ -7595,7 +7593,7 @@ function init(){
     ekpyrosis:{ target:new THREE.Vector3(17.7, 15.2, -9.3), from:new THREE.Vector3(15.2, 16.4, 4.6), text:() => 'Ekpyrosis: name a feeling on your phone, and the room answers in light.', acts:() => { rollFilm(true); return openAct('ekpyrosis'); } },
     headset:{ target:new THREE.Vector3(-18.2, 4.25, 8.55), from:new THREE.Vector3(-16.7, 5.1, 14.6), text:() => 'Neuropal: translating your signals into a live interface. Coming soon.' },
     kitchen:{ target:new THREE.Vector3(-24, 3.8, -1.2), from:new THREE.Vector3(-20.4, 9.6, 9.4), text:() => 'The kitchen. Pull up a stool.' },
-    garden:{ target:new THREE.Vector3(-3, 1.2, -22), from:new THREE.Vector3(18, 8.5, -16), text:() => 'In the garden, ' + skyLine() },
+    garden:{ target:new THREE.Vector3(1.4, 1, -18.4), from:new THREE.Vector3(5.6, 9.4, -32.6), text:() => 'By the pond, ' + skyLine() + (pondLife.hits.length > 1 ? ' Your wishes are the lanterns.' : ' Click the water to feed the koi.') },
     gallery:{ target:new THREE.Vector3(-34, 7.6, 16.2), from:new THREE.Vector3(-21, 8.2, 16.2), text:() => 'The work, framed. Click one to open it.' },
     ...Object.fromEntries([['landing', [-17, 25.4, 12.6], [-33, 28.2, 10.6], 'The landing. Every room is one door away.'], ['signal', [-3.6, 26.2, 12], [-6.6, 27.4, 20], 'The Signal room. It reads how you move: walk and it wakes up, stand still and it settles.', () => openAct('neuropal')], ['courtyard', [-6, 25.8, 3.6], [1.4, 28, 9.4], 'The courtyard. One tree, and the sky.', () => [['Look up', () => { flyTo(new THREE.Vector3(-5.4, 25, 8.6), new THREE.Vector3(-3.6, 40, 2.6), 1500, null, null, 70); acts([]); caption('Open to the sky, day and night.'); }]]],
       ['listening', [-25, 25, -3.2], [-15.6, 27.4, 4.6], 'The listening room. Shoes off, volume up.', () => [['Play or pause the record', toggleRecord, 1]]], ['nook', [-5.6, 25.9, -8], [-2.4, 28.6, -.9], 'The reading nook, behind the curtain.'], ['bedroom', [15, 25.4, -1], [6.6, 29.6, -6.2], 'The bedroom, as far from the front door as it gets.'], ['bath', [14, 25.6, 13], [8, 29.4, 18.6], 'The bath, in green marble.']]
@@ -7654,7 +7652,9 @@ function init(){
   const PINS = { claude:'Claude, as wireframes.', 'chance-ai':'Chance AI, in lo-fi.', animi:'Animi, the first prototype.', inyun:'Inyun, the user flow.' };
   function loadWing(){ wingPics.splice(0).forEach(q => { const t = picLoad(q[1], tx => { const a = tx.image.width / tx.image.height, r = q[2]; if(a > r){ tx.repeat.set(r / a, 1); tx.offset.set((1 - r / a) / 2, 0); } else { tx.repeat.set(1, a / r); tx.offset.set(0, 1 - a / r); } q[0].map = tx; q[0].color.set('#ffffff'); q[0].needsUpdate = true; }); }); }
   function loadPins(){ loadWing(); pinPics.splice(0).forEach(q => { const t = picLoad('images/studio/' + q[1] + '.jpg'); t.anisotropy = 8; q[0].map = t; q[0].color.set('#ffffff'); q[0].needsUpdate = true; }); }
-  function touch3(o){ if(pondHits.includes(o)){ const p = ray.intersectObject(o)[0]; if(p && !still){ snack = { x:Math.max(-13, Math.min(-1, p.point.x)), z:Math.max(39, Math.min(45.4, p.point.z)) }; } caption(still ? 'The koi say hi.' : 'Snack time.'); return true; }                                                                           // clicks that mean the same thing up close and on foot
+  function touchPond(o){ if(o.userData.wish){ caption('Your wish: ' + o.userData.wish); } else { const p = ray.intersectObject(o)[0]; if(p && !still) pondLife.feed(p.point, performance.now() / 1000); caption(still ? 'The koi say hi.' : 'Snack time.'); }
+    clearTimeout(touchPond.t); touchPond.t = setTimeout(() => { if(view === 'walk') caption(null); else if(view === 'spot' && spotNow === SPOTS.garden) caption(SPOTS.garden.text()); }, 5000); return true; }
+  function touch3(o){ if(pondLife.hits.includes(o)) return touchPond(o); if(pondHits.includes(o)){ const p = ray.intersectObject(o)[0]; if(p && !still){ snack = { x:Math.max(-13, Math.min(-1, p.point.x)), z:Math.max(39, Math.min(45.4, p.point.z)) }; } caption(still ? 'The koi say hi.' : 'Snack time.'); return true; }                                                                           // clicks that mean the same thing up close and on foot
     if(mailHits.includes(o)){ const m = document.querySelector('.footer-mail'); caption('Letters welcome.'); acts(m ? [['Email David', () => { location.href = m.href; }, 1]] : []); setTimeout(() => { if(view === 'walk'){ caption(null); acts([]); } }, 7000); return true; }
     if(studioHits.includes(o)){ const k = o.userData.pin; if(k){ caption(PINS[k]); acts(openAct(k)); } else if(spotNow === SPOTS.studio) lookAtSpot(SPOTS.pins); return true; }
     if(pullHits.includes(o)){ pullIt(); return true; }
@@ -7690,7 +7690,7 @@ function init(){
     const im = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3, 4.4, 9), mat('#2f5236', { roughness:.9 }), spots.length * 3), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(); let n = 0;
     spots.forEach(q => [[2.6, 1], [4.9, .76], [7, .5]].forEach(r => { m4.compose(new THREE.Vector3(q[0], r[0] * q[2], q[1]), q0, new THREE.Vector3(q[2] * r[1], q[2] * .9, q[2] * r[1])); im.setMatrixAt(n++, m4); })); im.frustumCulled = false; yard.add(im); }
   // what stops you outdoors, and the walls you can only cross at a door
-  const OUT = [[-12, -23.5, .6], [14, -23, .6], [-30, -14.5, .5], [-3.5, -14.6, .4], [7.2, -14.8, .4], [11, -15.5, 1], [-14.6, -15.5, .9], [-16.5, -26.5, 1.1], [4, -26.8, .9], [8, -26.6, .7], [-32, -27, 1.6], [19.5, -26.8, 1.6], [-5.4, -16.2, .7], [11.4, -22.6, .7], [-19, -16, .7], [-27, -20, 1.6], [-23.5, -22.6, 1.1], [-21.8, -18.6, .9], [16.5, -16.5, .9],
+  const OUT = [[-12, -23.5, .6], [14, -23, .6], [-30, -14.5, .5], [-3.5, -14.6, .4], [7.2, -14.8, .4], [-.6, -14.75, 1.9], [11, -15.5, 1], [-14.6, -15.5, .9], [-16.5, -26.5, 1.1], [4, -26.8, .9], [8, -26.6, .7], [-32, -27, 1.6], [19.5, -26.8, 1.6], [-5.4, -16.2, .7], [11.4, -22.6, .7], [-19, -16, .7], [-27, -20, 1.6], [-23.5, -22.6, 1.1], [-21.8, -18.6, .9], [16.5, -16.5, .9],
     [-52.4, 18, .6], [-44.6, -6, .5], [-36.3, 14.9, .9], [-36.3, 18.2, .75], [-36.4, 21.6, 1], [-36.3, -3.4, .75], [-36.4, -6.6, .9], [-52.2, 11.4, .7], [-51.6, 2.1, .9], [-53.2, .2, .5], [-53.2, 1.2, .5], [-53.2, 2.4, .5], [-53.2, 3.4, .5], [-7.5, -10.9, .6], [4.45, -10.9, .6], [12.6, -10.9, .6]];
   const secretAt = (x, z) => x > 14.4 && z > -15.2, outdoors = (x, z) => (x < -34.3 && !inFoyer(x, z)) || (z < -9.6 && !secretAt(x, z));
   function wallAt(x, z){
@@ -7701,7 +7701,7 @@ function init(){
   }
   function outSolid(x, z){
     if(x < -34.3) return x < -62.6 || z > 24.5 || z < -16.2 || OUT.some(q => Math.hypot(x - q[0], z - q[1]) < q[2]);
-    return z < -28.5 || x > 21.5 || (Math.abs(x - 2) < 8.5 && Math.abs(z + 19.5) < 3) || (x > 13.3 && z > -16.2) || (x > -3.1 && x < 1.9 && z < -25.7 && z > -27.1) || OUT.some(q => Math.hypot(x - q[0], z - q[1]) < q[2]);
+    return z < -28.5 || x > 21.5 || inPond(x, z, .7) || (x > 13.3 && z > -16.2) || (x > -3.1 && x < 1.9 && z < -25.7 && z > -27.1) || OUT.some(q => Math.hypot(x - q[0], z - q[1]) < q[2]);
   }
   // both doors open as you walk up to them
   let gdK = 0, fdK = 0, doorsMove = false;
@@ -8199,7 +8199,7 @@ function init(){
     if(view === 'walk'){ const d = ray.intersectObjects(oldHits)[0]; if(d && d.distance < 13 && Math.abs(OLD[d.object.userData.hall].y - stepY) < 3){ throughDoor(d.object.userData.hall); return; } }
     if(upMode || upSpot || (view === 'walk' && stepY > 14)){ const w = ray.intersectObjects(upHits)[0], k = w && w.object.userData.up; if(k === 'record' && view !== 'explore'){ toggleRecord(); return; } if(!k) return; const key = k === 'record' ? 'listening' : k;
       if(view === 'explore') goTo(() => lookAtSpot(SPOTS[key])); else if(view === 'walk' && key === 'signal'){ caption(SPOTS.signal.text()); } return; }
-    if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits, ...galleryHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, ...poolHits, ...mailHits, ...studioHits, ...pondHits])[0]; if(w && pondHits.includes(w.object) && w.distance > 24) return; if(w && touch3(w.object)) return; if(w) (bookHits.includes(w.object) || galleryHits.includes(w.object)) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
+    if(view === 'walk' || view === 'walkin'){ const w = ray.intersectObjects([...recHits, ...dogHits, ...bookHits, ...galleryHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, ...poolHits, ...mailHits, ...studioHits, ...pondHits, ...pondLife.hits])[0]; if(w && (pondHits.includes(w.object) || pondLife.hits.includes(w.object)) && w.distance > 24) return; if(w && touch3(w.object)) return; if(w) (bookHits.includes(w.object) || galleryHits.includes(w.object)) ? pickBook(w.object) : recHits.includes(w.object) ? toggleRecord() : trick(); return; }
     const h = ray.intersectObjects([board, ...winHits, ...fireHits, ...recHits, ...dogHits, ...figHits, ...bookHits, ...kitchenHits, ...poolHits, ...gardenHits, ...loungeHits, ...galleryHits, ...wingHits, ...loftHits, ...foyerHits, ...studioHits, ...projHits, ...ballHits, ...switchHits, ...pullHits, ...(secret.visible ? artHits : []), ...pianoHits, shelfZone, ...(view === 'room' || view === 'explore' ? manorHits : [])])[0]; let o = h && h.object;
     if(o && o.userData.fly){ view === 'room' ? openWall(flyNow) : goTo(takeOff); return; }
     if(manorHits.includes(o)){ if(!crossing) toHall(o.userData.spot || 'front', { night:isNight(), sound:view === 'explore' && ambOn }); return; }
@@ -8301,6 +8301,7 @@ function init(){
     for(let i = 0; i < 100 && (fly || view !== 'walk'); i++) await rest(50); if(o.sound) setSound(true); };
   window.hbFly = async o => { t0 = -1e9; pieces.forEach(p => { p.visible = true; p.position.y = 0; }); if(o.night !== isNight()){ todMode = o.night ? 'night' : 'day'; setTod(true); } if(view === 'room') openWall(flyNow); else flyNow(); for(let i = 0; i < 60 && fly; i++) await rest(50); if(o.sound) setSound(true); };
   window.hbHome = () => { if(view === 'room') return; if(view === 'walk' || view === 'walkin') leaveWalk(); viaHall = exploring = false; closeWall(); };
+  window.hbPond = () => { if(view === 'room') openWall(() => lookAtSpot(SPOTS.garden)); else if(view === 'explore' || view === 'spot') lookAtSpot(SPOTS.garden); };
   window.hbHouse = () => { if(view !== 'room') return; if(small) t0 = -1e9; openWall(explore); };
   // ---------- upstairs: the plan ----------
   // everything turns around an egg-shaped courtyard: u is the way round, t the way out, and the walls between rooms lean as they go, like a shell
@@ -8532,6 +8533,7 @@ function init(){
       controls.update();
     }
     syncUpper(); stepUpper(t); wingSay(); stepMap(); if(!still && (view === 'spot' ? spotNow === SPOTS.wing : view !== 'room')) swim(t);
+    if(!still && (view === 'spot' ? spotNow === SPOTS.garden : view !== 'room')) pondLife.move(t);
     pace(now); if(upDirty){ upDirty = false; renderer.shadowMap.needsUpdate = true; }
     const drawn = pencil && (view === 'room' || view === 'explore' || (fly && old.visible)); if(drawn) pencil.show(renderer, now, Math.min((now - pencilAt) / 2600, (now - t0 - 500 - pieces.length * 110) / 2600), now - movedAt < 400 || overHouse, view === 'room' ? null : isNight());
     renderer.render(scene, camera); if(drawn) pencil.hide();
@@ -8552,6 +8554,7 @@ function init(){
 </script>
 <script defer src="portrait.js?v=8"></script>
 <script defer src="print-lotus.js?v=8"></script>
-<script defer src="wish.js?v=4"></script>
+<script defer src="wish.js?v=5"></script>
 <script defer src="tiger.js?v=7"></script>
+<script defer src="folk.js?v=4"></script>
 <script defer src="/_vercel/insights/script.js"></script>
