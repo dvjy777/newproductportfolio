@@ -82,6 +82,38 @@ His thesis, for his master’s in Integrated Design & Media at NYU. He’s been 
 
 He graduates in May 2027 and is looking for a full-time product design role after that.
 
+<!-- The next seven answer short typed questions when he can't reach Claude. -->
+
+### Hello
+
+Hi! I’m so happy you’re here. What do you want to know about David?
+
+### Tools
+
+Figma, Claude Code, Python, HTML and CSS, the Adobe Suite, Gemini, Flora, Maya and Blender. I only know how to use a spoon, and not very well.
+
+### Contact
+
+His email, LinkedIn, GitHub and resume are all at the bottom of the page.
+
+### How he works
+
+He goes from nothing to a working prototype quickly, tests what he assumed, and keeps changing it with what people tell him.
+
+Sometimes that means helping people decide faster. Other times it’s just enough friction to make them pause.
+
+### For fun
+
+Travel, photography and cooking. He also meditates in New York’s parks.
+
+### Who is David?
+
+David is a product designer in New York who makes complex systems simple, across AI, health and entertainment.
+
+### Who are you?
+
+I’m Desmond! I’m a baby and I’m David’s AI agent. I know about his work, and I’m very good at circles.
+
 ### Claude
 
 Side Quests is a concept for Claude. A side question usually buries your main thread, or starts a new chat that forgets everything.

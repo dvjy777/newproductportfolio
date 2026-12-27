@@ -24,6 +24,14 @@ html:not(.light) .mq{ --soft:color-mix(in srgb, var(--text) 15%, var(--bg)); }  
 .mq-orb i{ position:absolute; left:50%; top:var(--eyeline,46%); width:var(--eyes,15%); height:var(--eyes,15%); margin:calc(var(--eyes,15%) / -2) 0 0 calc(var(--eyes,15%) / -2); border-radius:50%; background:var(--eye, var(--bg)); transform:translate(calc(var(--side) * var(--apart,118%) + var(--ex,0px)), var(--ey,0px)) scaleY(var(--lid,1)); }
 .mq-orb i:first-child{ --side:-1; } .mq-orb i:nth-child(2){ --side:1; }
 
+/* his stroller: the hood goes behind him, the basket and wheels in front. Neutral, so his own colour stands out */
+.mq-pram{ position:absolute; left:calc(24px + var(--o) * (1 - var(--grow,1)) - var(--o) * var(--grow,1) * .4); top:calc(var(--o) * var(--grow,1) * -.3); width:calc(var(--o) * var(--grow,1) * 1.8); height:calc(var(--o) * var(--grow,1) * 1.9); overflow:visible; pointer-events:none; opacity:0; transform-origin:50% 90%; transition:opacity .3s ease; will-change:transform; }
+.mq.in .mq-pram{ opacity:1; }
+.mq-pram.back{ z-index:1; } .mq-pram.front{ z-index:3; }
+.mq-pram .p1{ fill:color-mix(in srgb, var(--text) 20%, var(--bg)); } .mq-pram .p2{ fill:color-mix(in srgb, var(--text) 30%, var(--bg)); }
+.mq-pram .p3{ fill:none; stroke:color-mix(in srgb, var(--text) 62%, var(--bg)); stroke-width:6; stroke-linecap:round; stroke-linejoin:round; }
+.mq-pram .w circle{ fill:color-mix(in srgb, var(--text) 78%, var(--bg)); } .mq-pram .w path{ stroke:color-mix(in srgb, var(--text) 30%, var(--bg)); stroke-width:3.500; stroke-linecap:round; }
+
 /* a mouth, only when there's something to eat */
 .mq-orb b{ position:absolute; left:50%; top:calc(var(--eyeline,46%) + 21%); width:20%; height:20%; margin:-10% 0 0 -10%; border-radius:50%; background:var(--eye, var(--bg)); transform:translate(var(--ex,0px), 0) scale(0); transition:transform .22s cubic-bezier(.3,1.4,.5,1); }
 .mq-orb.open b{ transform:translate(var(--ex,0px), 0) scale(1); }

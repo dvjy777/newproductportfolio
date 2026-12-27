@@ -5,6 +5,7 @@
   var BORN = new Date(2026, 11, 23), DAYS = Math.max(0, Math.floor((Date.now() - BORN) / 864e5));
   function n(x, unit){ return x + ' ' + unit + (x === 1 ? '' : 's') + ' old'; }
   var AGE = DAYS < 1 ? 'a few hours old' : DAYS < 14 ? n(DAYS, 'day') : DAYS < 61 ? n(Math.floor(DAYS / 7), 'week') : DAYS < 730 ? n(Math.floor(DAYS / 30.44), 'month') : n(Math.floor(DAYS / 365.25), 'year');
+  var RIDES = DAYS < 120;                // he rides in a stroller until he's four months old
   var GROWN = Math.min(1, DAYS / 180);   // 0 newborn, 1 full size at six months
   var P = {
     'claude':{ n:'Claude', full:'Side Quests', c:'#C15F3C', re:/side quests/i, a:'Side Quests is a concept for Claude. A side question usually buries your main thread, or starts a new chat that forgets everything.\n\nSo David designed a way to highlight a phrase, ask about it in a mini chat, and keep only what’s useful. Long chats fold into one card per question.' },
@@ -17,7 +18,7 @@
   };
   var RANDOM = [
     'I’m ' + AGE + ' and I already have a favorite shape. It’s circles.',
-    'I can’t walk yet. No legs. I roll, though, and I’m getting pretty good at it.',
+    RIDES ? 'I can’t walk yet. No legs. But I do have a stroller, and it has four wheels. I can only ever see two of them.' : 'I can’t walk. No legs. I roll, though, and I’m getting pretty good at it.',
     'David walks the aisles of Trader Joe’s looking for new recipes. The aisles are the inspiration, apparently.',
     'He knows how to calm down a risograph machine. He helped students fix theirs at NYU’s Experimental Print Studio.',
     'I’m not the first mascot he’s been around. At his 2021 internship at IGOTIN, his team helped design theirs too.',
@@ -36,17 +37,17 @@
   var btn = document.getElementById('menuBtn'), dot = btn && btn.querySelector('.dot');
   if(!btn) return;
   var calm = matchMedia('(prefers-reduced-motion: reduce)');
-  var el, scroll, inner, orb, form, input, send, log = [], open = false, busy = null, started = false, facts = [], spot = null, still, raf = 0, last = 0, mouse = null, timers = [], awake = 0;
+  var el, scroll, inner, orb, form, input, send, log = [], open = false, busy = null, started = false, facts = [], spot = null, still, raf = 0, last = 0, mouse = null, timers = [], awake = 0, prams = [], wheels = [], cart = { x:0, y:0, vx:0, vy:0, spin:0 }, away = 0, held = '';
   var body = { x:0, y:0, s:1, vx:0, vy:0, vs:0 }, goal = { x:0, y:0, s:1 }, look = { x:0, y:0 }, lid = 1;
 
   function make(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text != null) n.textContent = text; return n; }
   function build(){
     el = make('div', 'mq'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Ask ' + NAME + ' about David');
-    el.innerHTML = '<button type="button" class="mq-x">Close</button><div class="mq-scroll"><div class="mq-in"><div class="mq-orb" aria-hidden="true"><i></i><i></i><b></b></div><div class="mq-log" role="log"></div></div></div>' +
+    el.innerHTML = '<button type="button" class="mq-x">Close</button><div class="mq-scroll"><div class="mq-in">' + (RIDES ? '<svg class="mq-pram back" viewBox="-40 -30 180 190" aria-hidden="true"><path class="p3" d="M-9 92 L-27 46 L-36 46"/><path class="p2" d="M50 90 L-15 90 A65 65 0 0 1 82 33.700 Z"/><path class="p1" d="M50 90 L-15 90 A65 65 0 0 1 4 44 Z"/><path class="p1" d="M50 90 L36 26.500 A65 65 0 0 1 82 33.700 Z"/></svg>' : '') + '<div class="mq-orb" aria-hidden="true"><i></i><i></i><b></b></div>' + (RIDES ? '<svg class="mq-pram front" viewBox="-40 -30 180 190" aria-hidden="true"><path class="p1" d="M-15 88 H115 C113 118 90 136 50 136 C10 136 -13 118 -15 88 Z"/><path class="p2" d="M-19 84 H119 A5 5 0 0 1 119 96 H-19 A5 5 0 0 1 -19 84 Z"/><g class="w" style="transform-origin:14px 142px"><circle cx="14" cy="142" r="16"/><path d="M14 131 V153 M3 142 H25"/></g><g class="w" style="transform-origin:86px 142px"><circle cx="86" cy="142" r="16"/><path d="M86 131 V153 M75 142 H97"/></g></svg>' : '') + '<div class="mq-log" role="log"></div></div></div>' +
       '<div class="mq-foot"><form class="mq-form"><textarea rows="1" maxlength="500" enterkeyhint="send" aria-label="Your question" placeholder="Ask me something"></textarea><button class="mq-send" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>';
     size(); el.style.setProperty('--eyes', (21 - 6 * GROWN).toFixed(1) + '%'); el.style.setProperty('--apart', (88 + 30 * GROWN).toFixed(0) + '%'); el.style.setProperty('--eyeline', (55 - 9 * GROWN).toFixed(1) + '%');
     document.body.appendChild(el);
-    scroll = el.querySelector('.mq-scroll'); inner = el.querySelector('.mq-log'); orb = el.querySelector('.mq-orb'); form = el.querySelector('form'); input = el.querySelector('textarea'); send = el.querySelector('.mq-send');
+    scroll = el.querySelector('.mq-scroll'); inner = el.querySelector('.mq-log'); orb = el.querySelector('.mq-orb'); prams = [].slice.call(el.querySelectorAll('.mq-pram')); wheels = [].slice.call(el.querySelectorAll('.mq-pram .w')); form = el.querySelector('form'); input = el.querySelector('textarea'); send = el.querySelector('.mq-send');
     el.querySelector('.mq-x').addEventListener('click', close);
     form.addEventListener('submit', function(e){ e.preventDefault(); var q = input.value.trim(); if(!q || busy) return; input.value = ''; fit(); if(!own(q)) ask(q); });
     input.addEventListener('input', fit);
@@ -64,6 +65,7 @@
       if(!d) return;
       TOPICS.forEach(function(t){ if(d.answers[t.q]) t.a = d.answers[t.q]; });
       Object.keys(P).forEach(function(k){ if(d.answers[P[k].n]) P[k].a = d.answers[P[k].n]; });
+      Object.keys(HEART).forEach(function(k){ if(d.answers[k]) HEART[k] = d.answers[k]; });
       if(d.random.length){ RANDOM = OWN.concat(d.random); facts = []; }
     }).catch(function(){});
     new ResizeObserver(function(){ if(open) sit(); }).observe(inner);
@@ -74,10 +76,11 @@
   // ── the body: a spring, so it has some weight when it moves between bubbles
   function sit(){
     if(!spot) return;
-    goal.x = 0; goal.s = 1; goal.y = spot.offsetTop + 45 - orb.offsetWidth / 2;
+    goal.x = away; goal.s = 1; goal.y = spot.offsetTop + 45 - orb.offsetWidth / 2;
     if(innerWidth <= 700) goal.y = spot.offsetTop + 31 - orb.offsetWidth / 2;
-    if(calm.matches){ body.x = 0; body.y = goal.y; body.s = 1; }
+    if(calm.matches){ body.x = 0; body.y = cart.y = goal.y; body.s = 1; cart.x = 0; }
   }
+  function offstage(){ return -(inner.parentNode.getBoundingClientRect().left + orb.offsetLeft + orb.offsetWidth * 1.6); }   // just past the left edge of the screen
   function fromHeader(){   // where the header's mascot is, in the conversation's own coordinates
     var h = dot.getBoundingClientRect(), o = orb.offsetWidth, home = inner.parentNode.getBoundingClientRect(), s = 26 / o;
     return { x:h.left + h.width / 2 - home.left - orb.offsetLeft - o / 2, y:h.top + h.height / 2 - home.top - o / 2, s:s };
@@ -88,6 +91,15 @@
     ['x','y','s'].forEach(function(a){ var v = 'v' + a; body[v] = (body[v] + (goal[a] - body[a]) * .055 * k) * Math.pow(.79, k); body[a] += body[v] * k; });
     var sp = Math.min(.16, Math.hypot(body.vx, body.vy) / 190), ang = Math.atan2(body.vy, body.vx);
     orb.style.transform = 'translate(' + body.x.toFixed(2) + 'px,' + body.y.toFixed(2) + 'px) scale(' + (body.s * (asleep && !calm.matches ? 1 + Math.sin(now / 900) * .022 : 1)).toFixed(4) + ') rotate(' + ang.toFixed(3) + 'rad) scale(' + (1 + sp).toFixed(3) + ',' + (1 - sp).toFixed(3) + ') rotate(' + (-ang).toFixed(3) + 'rad)';
+    if(prams.length){   // the stroller has its own, heavier spring, so he bounces a little in the seat
+      var tox = open ? away : offstage(), px = cart.x, py = cart.y;
+      if(calm.matches){ cart.x = tox; if(open) cart.y = goal.y; }
+      else { cart.vx = (cart.vx + (tox - cart.x) * .045 * k) * Math.pow(.78, k); cart.x += cart.vx * k; if(open){ cart.vy = (cart.vy + (goal.y - cart.y) * .06 * k) * Math.pow(.74, k); cart.y += cart.vy * k; } }
+      cart.spin += ((cart.x - px) + Math.abs(cart.y - py) * .7) / (orb.offsetWidth * .16);
+      var rock = asleep && !calm.matches ? Math.sin(now / 900) * 2.4 : Math.max(-7, Math.min(7, cart.vx * .5));
+      prams.forEach(function(p){ p.style.transform = 'translate(' + cart.x.toFixed(2) + 'px,' + cart.y.toFixed(2) + 'px) rotate(' + rock.toFixed(2) + 'deg)'; });
+      wheels.forEach(function(w){ w.style.transform = 'rotate(' + cart.spin.toFixed(3) + 'rad)'; });
+    }
     // eyes: up and around while it thinks, down at the box while you type, at the cursor when it moves, otherwise at its own words
     var r = orb.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, tx = .55, ty = .05;
     function at(x, y){ var dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, t = Math.min(1, d / 240); tx = dx / d * t; ty = dy / d * t; }
@@ -150,6 +162,23 @@
     });
   }
   function project(k){ var p = P[k]; reply(p.n, p.a, function(){ asks([{ t:'Open the case study', href:'#work/' + k, go:true }], true); asks(projects(k), true); }, p.c); }
+  // what he can answer by heart when Claude can't be reached: short questions about things that are written down
+  var HEART = { 'Hello':'Hi! I’m so happy you’re here. What do you want to know about David?', 'Tools':'Figma, Claude Code, Python, HTML and CSS, the Adobe Suite, Gemini, Flora, Maya and Blender. I only know how to use a spoon, and not very well.',
+    'Contact':'His email, LinkedIn, GitHub and resume are all at the bottom of the page.', 'How he works':'He goes from nothing to a working prototype quickly, tests what he assumed, and keeps changing it with what people tell him.\n\nSometimes that means helping people decide faster. Other times it’s just enough friction to make them pause.',
+    'For fun':'Travel, photography and cooking. He also meditates in New York’s parks.', 'Who is David?':'David is a product designer in New York who makes complex systems simple, across AI, health and entertainment.', 'Who are you?':'I’m Desmond! I’m a baby and I’m David’s AI agent. I know about his work, and I’m very good at circles.' };
+  var KNOWS = [
+    [/^(hi+|hello|hey+|yo|hiya|good (morning|afternoon|evening))\b[\s!.,a-z]{0,14}$/i, 'Hello'], [/\b(who|what) are you\b|your name|how old/i, 'Who are you?'],
+    [/\b(tools?|software|figma|claude code|python|blender|adobe|can he code|does he code)\b/i, 'Tools'], [/\b(contact|e-?mail|reach (him|out|david)|linkedin|get in touch|github)\b/i, 'Contact'],
+    [/\b(for fun|hobb(y|ies)|free time|outside (of )?work)\b/i, 'For fun'], [/\b(process|how does (he|david) (work|design)|approach|methods?)\b/i, 'How he works'],
+    [/\b(experience|background|intern(ship)?s?|resume|cv|where has (he|david) worked|past jobs?)\b/i, 1], [/\b(working on|thesis|graduat\w*|availab\w*|hir(e|ing)|looking for|right now|currently|stud(y|ies|ying)|school|nyu|full.?time)\b/i, 2],
+    [/\b(projects?|case stud(y|ies)|portfolio|his work|best work)\b/i, 0], [/\bwho(’|')?s? (is )?(david|he|jinho)\b|about (david|him)\b/i, 'Who is David?']
+  ];
+  function byHeart(q){
+    if(q.length > 90) return null;
+    if(!/claude code/i.test(q)) for(var k in P) if(P[k].re.test(q) || new RegExp('\\b' + P[k].n + '\\b', 'i').test(q)) return { a:P[k].a, k:k };
+    for(var i = 0; i < KNOWS.length; i++) if(KNOWS[i][0].test(q)){ var t = KNOWS[i][1]; return typeof t === 'number' ? { a:TOPICS[t].a, t:TOPICS[t] } : { a:HEART[t] }; }
+    return null;
+  }
   // typed questions go to the server; the answer is written out as it arrives
   function ask(q){
     you(q); log.push({ role:'user', content:q });
@@ -173,7 +202,15 @@
       if(ctl.signal.aborted){ log.pop(); return; }
       done(); log.pop();
       if(text){ b.textContent = text + '…\n\nSorry, I dozed off mid-sentence. Ask me again?'; return; }
-      b.textContent = e && e.status === 429 ? 'That’s a lot of questions for someone who’s ' + AGE + '. I need a few minutes’ nap. These I can do in my sleep:' : 'I can’t answer typed questions right now. I’m only ' + AGE + '! These I know by heart, though:';
+      var h = byHeart(q);
+      if(h){
+        b.textContent = h.a; pop(b); log.push({ role:'user', content:q }, { role:'assistant', content:h.a });
+        if(h.k){ still = P[h.k].c; tint(still); asks([{ t:'Open the case study', href:'#work/' + h.k, go:true }], true); }
+        else if(h.t && h.t.projects) asks(projects(), true);
+        else { if(h.t && h.t.links) asks(h.t.links.map(function(l){ return { t:l[0], href:l[1], go:true }; }), true); asks(topics(h.t).slice(0, 3), true); }
+        show(b.parentNode); mood(); return;
+      }
+      b.textContent = e && e.status === 429 ? 'That’s a lot of questions for someone who’s ' + AGE + '. I need a few minutes’ nap. These I can do in my sleep:' : 'Hmm, I don’t know that one yet. I’m only ' + AGE + '! These I know by heart, though:';
       asks(topics(), true); show(b.parentNode);
     });
   }
@@ -185,7 +222,7 @@
   var EDIBLE = /[\u{1F32D}-\u{1F330}\u{1F33D}\u{1F336}\u{1F345}-\u{1F37F}\u{1F382}\u{1F950}-\u{1F96F}\u{1F99E}\u{1F9AA}\u{1F9C0}-\u{1F9CB}\u{1FAD0}-\u{1FADB}\u2615]/u;
   var GROWNUP = /[\u{1F376}-\u{1F37B}\u{1F37E}\u{1F942}\u{1F943}\u2615]/u, NOTFOOD = /[\u{1F374}\u{1F37D}\u{1F962}\u{1F944}]/u;
   var TOY = /[\u{1F9F8}\u{1F388}\u{1FA80}\u{1F9E9}\u26BD]/u, NIGHT = /^(good\s?night|night night|sleep (well|tight)|sweet dreams|go to sleep|nap time)\b[^?]{0,20}$/i, MOON = /^[\s\u{1F634}\u{1F319}\u{1F31B}\u{1F4A4}\u{1F6CC}\uFE0F]+$/u, ONLYEMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200D\uFE0F\s]+$/u;
-  var life = { meals:0 }, asleep = false, craving = null, full = 0, shy = false, turns = 0, due = 2, wants = ['snack', 'nap', 'teddy', 'nap'], waiting = 0;
+  var life = { meals:0 }, asleep = false, craving = null, full = 0, shy = false, turns = 0, due = 2, wants = RIDES ? ['snack', 'stroll', 'nap', 'teddy', 'nap'] : ['snack', 'nap', 'teddy', 'nap'], waiting = 0;
   try { life = Object.assign(life, JSON.parse(localStorage.getItem('desmond') || '{}')); } catch(e){}
   function remember(){ try { localStorage.setItem('desmond', JSON.stringify(life)); } catch(e){} }
   function any(list){ return list[Math.floor(Math.random() * list.length)]; }
@@ -204,7 +241,10 @@
   }
   function later_(){ you('Later'); shy = true; log.push({ role:'user', content:'Later' }); say(any(['Okay. I can wait. I’m very patient, for a baby.', 'That’s okay! You go ahead.'])); peek(asks(topics().slice(0, 2), true)); }
   function want(what){
-    if(what === 'snack'){
+    if(what === 'stroll'){
+      say(any(['Can we go for a stroll? Just a little one. I’ve got wheels.', 'I’ve been sitting very nicely. Could you push me around a bit?']));
+      peek(asks([{ t:'Push the stroller', f:function(){ stroll('Push the stroller'); } }, { t:'Later', f:later_ }], true));
+    } else if(what === 'snack'){
       craving = any(Object.keys(SNACKS));
       var plate = [craving].concat(Object.keys(SNACKS).filter(function(f){ return f !== craving; }).sort(function(){ return Math.random() - .5; }).slice(0, 2)).sort();
       say(any(['Um, is it snack time? I’d love ' + SNACKS[craving] + '.', 'My tummy just made a noise. Could I have ' + SNACKS[craving] + '?', 'I can’t stop thinking about ' + SNACKS[craving] + '.']));
@@ -252,6 +292,13 @@
     var a = t === '🧸' ? 'Teddy! Okay. Now I’m ready for anything.' : 'Is that for me? I love it. It’s a circle, isn’t it? I’m going to say it’s a circle.';
     log.push({ role:'user', content:words || t }, { role:'assistant', content:a }); say(a); peek(asks(topics().slice(0, 3), true));
   }
+  function stroll(words){   // off the edge of the screen and back again
+    you(words); if(asleep) wake(); clearTimeout(waiting); busy = { talking:true }; fit();
+    var a = any(['I went all the way over there! I saw the edge of the website. It’s nice.', 'Wheeee! Okay. I’m back. Did you miss me?', 'That was the longest trip of my life. I’m ' + AGE + ', but still.']);
+    later(function(){ away = offstage(); sit(); }, 350);
+    later(function(){ away = 0; sit(); }, 1500);
+    later(function(){ log.push({ role:'user', content:words }, { role:'assistant', content:a }); busy = null; awake = performance.now(); fit(); say(a); hop(.06); peek(asks(topics().slice(0, 3), true)); }, 2500);
+  }
   function tuck(words){
     var a = 'Good night… you can still ask me things… I’ll wake up… zzz';
     you(words); clearTimeout(waiting); log.push({ role:'user', content:words }, { role:'assistant', content:a });
@@ -264,6 +311,7 @@
     var f = q.match(EDIBLE), t = q.match(TOY);
     if(f && !NOTFOOD.test(f[0])){ feed(f[0], q); return true; }
     if(t){ toy(t[0], q); return true; }
+    if(RIDES && /\b(stroll|stroller|pram|push (you|him|desmond)|go for a (walk|ride))\b|🚼/i.test(q)){ stroll(q); return true; }
     if(NIGHT.test(q) || MOON.test(q)){ tuck(q); return true; }
     if(ONLYEMOJI.test(q) && /\p{Extended_Pictographic}/u.test(q)){ var a = 'I looked at that for a while. I don’t think I can eat it.'; you(q).classList.add('emoji'); if(asleep) wake(); log.push({ role:'user', content:q }, { role:'assistant', content:a }); say(a); peek(asks(topics().slice(0, 3), true)); return true; }
     return false;
@@ -277,11 +325,12 @@
   function openIt(){
     if(open) return; if(!el) build(); size();
     timers.forEach(clearTimeout); timers = [];
-    open = true; mouse = null; awake = performance.now(); el.classList.add('on'); document.documentElement.style.overflow = 'hidden';
-    var f = fromHeader(); body.x = f.x; body.y = f.y; body.s = f.s; body.vx = body.vy = body.vs = 0;
+    open = true; mouse = null; awake = performance.now(); el.classList.add('on'); held = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
+    var f = fromHeader(); body.x = f.x; body.y = f.y; body.s = f.s; body.vx = body.vy = body.vs = 0; away = 0; cart.x = calm.matches ? 0 : offstage(); cart.vx = cart.vy = 0;
     btn.style.visibility = 'hidden';
     requestAnimationFrame(function(){ el.classList.add('in'); });
     if(!started) begin(); else sit();
+    cart.y = goal.y;
     last = performance.now(); raf = requestAnimationFrame(tick);
     el.querySelector('.mq-x').focus({ preventScroll:true });
     if(matchMedia('(hover: hover)').matches) input.focus({ preventScroll:true });
@@ -289,7 +338,7 @@
   function close(){
     if(!open) return; open = false; clearTimeout(waiting);
     if(busy && busy.ctl){ busy.ctl.abort(); busy = null; var r = spot && spot.parentNode; if(r){ if(!spot.textContent) spot.textContent = 'Stopped.'; } fit(); }
-    el.classList.remove('in'); document.documentElement.style.overflow = '';
+    el.classList.remove('in'); document.documentElement.style.overflow = held;
     var f = fromHeader(); goal.x = f.x; goal.y = f.y; goal.s = f.s; tint();
     timers.push(setTimeout(function(){ el.classList.remove('on'); cancelAnimationFrame(raf); raf = 0; btn.style.visibility = ''; tint(still); btn.focus({ preventScroll:true }); }, calm.matches ? 0 : 430));
   }
