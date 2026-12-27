@@ -5,7 +5,7 @@
   var BORN = new Date(2026, 11, 23), DAYS = Math.max(0, Math.floor((Date.now() - BORN) / 864e5));
   function n(x, unit){ return x + ' ' + unit + (x === 1 ? '' : 's') + ' old'; }
   var AGE = DAYS < 1 ? 'a few hours old' : DAYS < 14 ? n(DAYS, 'day') : DAYS < 61 ? n(Math.floor(DAYS / 7), 'week') : DAYS < 730 ? n(Math.floor(DAYS / 30.44), 'month') : n(Math.floor(DAYS / 365.25), 'year');
-  var RIDES = DAYS < 120;                // he rides in a stroller until he's four months old
+  var RIDES = false;                     // the stroller, put away for now: true brings it and the strolls back
   var GROWN = Math.min(1, DAYS / 180);   // 0 newborn, 1 full size at six months
   var P = {
     'claude':{ n:'Claude', full:'Side Quests', c:'#C15F3C', re:/side quests/i, a:'Side Quests is a concept for Claude. A side question usually buries your main thread, or starts a new chat that forgets everything.\n\nSo David designed a way to highlight a phrase, ask about it in a mini chat, and keep only what’s useful. Long chats fold into one card per question.' },
