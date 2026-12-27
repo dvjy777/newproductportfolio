@@ -2448,7 +2448,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=28"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=29"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <canvas class="print-lotus" id="printLotus" aria-hidden="true"></canvas>
@@ -8547,4 +8547,5 @@ function init(){
 </script>
 <script defer src="portrait.js?v=7"></script>
 <script defer src="print-lotus.js?v=6"></script>
+<script defer src="tiger.js?v=4"></script>
 <script defer src="/_vercel/insights/script.js"></script>
