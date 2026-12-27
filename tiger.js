@@ -121,7 +121,9 @@
   var at = null, face = 1, jump = null, pose = K0.sit, look = [0,0], boil = panther ? 17 : 0, boilAt = 0, blinkAt = panther ? 4.3 : 3, T = panther ? -1.3 : 0, prev = 0, raf = 0, timer = 0, size = 0, box = 0, hopAt = panther ? 9 : 15, gone = false;
   function home(){ if(!last) return null; var r = last.getBoundingClientRect(), grid = last.closest('.work-grid'), c = [].filter.call(grid.children, function(q){ return !q.contains(last); })[0]; if(!c || !c.lastElementChild) return null;
     var q = c.lastElementChild.getBoundingClientRect(), space = r.bottom-q.bottom; if(q.left < r.right || space < 150) return null; var s = Math.min((space-46)/134, q.width/292, 3); return { id:'home', x:q.left+(panther ? q.width-108*s : 98*s), y:r.bottom-2, s:s, face:panther ? -1 : 1 }; }      // the two sit facing each other, tails out
-  function top(c, i){ var r = c.getBoundingClientRect(), s = innerWidth < 900 ? .56 : innerWidth < 1200 ? .74 : .92; return { id:i, x:r.left+r.width*(i%2 ? .7 : .76), y:r.top-(innerWidth < 900 ? 17 : 30), s:s }; }
+  function top(c, i){ var r = c.getBoundingClientRect(), s = innerWidth < 900 ? .56 : innerWidth < 1200 ? .74 : .92; var x = r.left+r.width*(i%2 ? .7 : .76), y = r.top-(innerWidth < 900 ? 17 : 30);
+    var sky = document.querySelector('.sky-now'), w = sky && sky.getBoundingClientRect(); if(w && w.width && innerWidth > 700 && w.bottom > y-155*s && w.top < y && w.left < x+100*s && w.right > x-100*s) x = w.left-110*s > r.left+30*s ? w.left-110*s : x;      // keep off the weather line
+    return { id:i, x:x, y:y, s:s }; }
   function spot(id){ return id === 'home' ? home() : top(cards[id], id); }
   function seen(p, m){ return p && p.y > 96 && p.y < innerHeight-(m || 10); }
   function taken(id){ return cats.some(function(c){ return c !== me && c.place() === id; }); }
