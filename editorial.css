@@ -205,3 +205,12 @@ html.ed .ed-bar{ display:none; }
 
 /* mansion: the way in from a computer */
 @media(min-width:960px){ html.ed .ed-welcome .step-in{ display:block; align-self:center; width:max-content; margin:20px auto 0; padding:13px 18px; border-radius:10px; background:var(--text); color:var(--bg); font:500 16px/1 var(--sans); letter-spacing:-.01em; } }
+
+/* the portrait made of letters, under the About heading */
+html.ed #about .section-head{ display:block; }
+.type-portrait{ margin:20px 0 0; width:min(100%,500px); color:var(--text); }
+.type-portrait canvas{ display:block; width:100%; aspect-ratio:290/362; touch-action:pan-y; }
+
+/* the hand printed lotus behind the headline and the first projects */
+.print-lotus{ position:absolute; z-index:-1; top:0; left:0; width:100%; height:1250px; pointer-events:none; }
+body:has(#case-view.active) .print-lotus{ display:none; }

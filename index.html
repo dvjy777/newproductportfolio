@@ -2448,9 +2448,10 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=22"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css"><script defer src="editorial.js?v=15"><\/script><script defer src="v4.js?v=2"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=9"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=25"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css"><script defer src="editorial.js?v=15"><\/script><script defer src="v4.js?v=2"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=9"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
+<canvas class="print-lotus" id="printLotus" aria-hidden="true"></canvas>
 <header class="site">
   <a class="brand" id="homeLink" href="#" aria-label="David Jinho Yang, home">
     <div class="name">DAVID JINHO YANG</div>
@@ -2538,7 +2539,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   </section>
 
   <section class="section" id="about">
-    <div class="section-head"><h2 class="serif">About</h2></div>
+    <div class="section-head"><h2 class="serif">About</h2>
+      <figure class="type-portrait"><canvas role="img" aria-label="Portrait of David, drawn in moving letters"></canvas></figure></div>
     <p class="about-body">I like making experiences better through efficiency. Sometimes that means helping people decide faster. Other times it means adding just the right friction so they pause and reflect.</p>
     <p class="about-body" style="margin-top:14px;">I believe small design decisions can change how people feel about a whole product. So I test my ideas early and often, with a wide range of stakeholders, and keep iterating until something sticks.</p>
     <p class="about-body" style="margin-top:14px;">Lately I&rsquo;ve been into affective computing: how emotion can shape interactive experiences and wearables. If you&rsquo;re working on similar questions, I&rsquo;d love to grab a coffee.</p>
@@ -8538,4 +8540,6 @@ function init(){
   requestAnimationFrame(loop);
 }
 </script>
+<script defer src="portrait.js?v=7"></script>
+<script defer src="print-lotus.js?v=4"></script>
 <script defer src="/_vercel/insights/script.js"></script>

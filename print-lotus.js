@@ -1,0 +1,67 @@
+/* A lotus behind the headline that looks carved and printed by hand: two pearl inks a little out of line, patchy ink, edges that
+   never sit still. It is redrawn about seven times a second on purpose, like drawings on paper, and opens and closes slowly. */
+(function(){
+  var cv = document.getElementById('printLotus'); if(!cv) return;
+  var gl = cv.getContext('webgl', { alpha:true, premultipliedAlpha:true, antialias:false }); if(!gl){ cv.remove(); return; }
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, FPS = 7;
+  var FS = [
+    'precision highp float; uniform vec2 res, base; uniform float size, t, k, open, sway, fade; uniform float dark; float film = 0.;',
+    // pearl: the colour turns with the angle of the petal, the way it does on a shell
+    'vec3 pearl(float f, float deep){ vec3 c = cos(6.2832*(f+vec3(.0,.36,.62))); vec3 day = mix(vec3(.90,.87,.94)+c*vec3(.075,.085,.06), vec3(.73,.71,.87)+c*vec3(.20,.17,.12), deep); vec3 night = mix(vec3(.13,.13,.19)+c*vec3(.05,.05,.05), vec3(.29,.29,.42)+c*vec3(.17,.14,.15), deep); return mix(day,night,dark); }',
+    'float h(vec2 p){ p = fract(p*vec2(123.34,345.45)); p += dot(p,p+34.345); return fract(p.x*p.y); }',
+    'float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }',
+    'float fb(vec2 p){ return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15; }',
+    // one petal: x is how far inside its edge (0 outside), y is the carved lines
+    'vec2 petal(vec2 p, float a, float len, float wide, float id){',
+    '  a += sway*(.5+.5*sin(id*2.)); float c = cos(a), s = sin(a); p = vec2(p.x*c-p.y*s, p.x*s+p.y*c);',
+    '  float y = p.y/len; if(y < 0. || y > 1.) return vec2(-1.,0.);',
+    '  p.x += (n(vec2(y*3.+id*9., k*.13))-.5)*.05;',
+    '  float w = wide*pow(sin(3.1416*pow(y,.86)),.72)*(1.-.12*y); float e = w-abs(p.x)+(fb(p*16.+id*5.+k*.37)-.5)*.03;',
+    '  float u = p.x/max(w,.001); float vein = abs(fract(u*3.2+.5+(n(vec2(y*7.,id*3.))-.5)*.35)-.5);',
+    '  float cut = smoothstep(.05,.13,vein+(.5-y)*.10+(n(p*vec2(60.,9.)+id)-.5)*.14);',
+    '  return vec2(e, cut); }',
+    'vec2 flower(vec2 p){ vec2 ink = vec2(0.);',
+    '  for(int r = 0; r < 3; r++){ float fr = float(r);',
+    '    for(int i = 0; i < 7; i++){ float m = 7.-fr*2.; if(float(i) >= m) break;',
+    '      float q = ((m-1.)*.5-floor(float(i)*.5))*(mod(float(i),2.) < .5 ? -1. : 1.);',
+    '      float id = fr*10.+float(i)+1.; float a = -q*(.46-fr*.03)*(.66+.34*open);',
+    '      vec2 e = petal(p+vec2(0.,fr*.035), a, (1.-fr*.15)*(1.-abs(q)*.05)+.03*sin(id*4.), .185-fr*.008, id);',
+    '      if(e.x > 0.) film = q*.13+fr*.21+length(p)*.55+p.x*.25; if(e.x > -.016) ink = e.x > .0 ? vec2(1., e.y*smoothstep(.0,.008,e.x)*(.62+.19*fr)) : vec2(ink.x*.0, 0.); } }',
+    '  return ink; }',
+    'void main(){',
+    '  vec2 px = vec2(gl_FragCoord.x, res.y-gl_FragCoord.y); vec2 p = vec2(px.x-base.x, base.y-px.y)/size;',
+    '  vec2 j = (vec2(h(vec2(k,1.)),h(vec2(k,2.)))-.5)*.006;',
+    '  vec2 A = flower(p+vec2(.020,-.014)+j); float fA = A.x > 0. ? film : p.x*.5-p.y*.9; film = 0.; vec2 B = flower(p-j*.6);',
+    // rough water under it, in the lighter ink
+    '  float wy = -p.y-.02; float wave = sin(wy*62.+n(vec2(p.x*3.+k*.05,wy*8.))*7.); float water = step(0.,wy)*smoothstep(.35,.75,wave*.5+.5+(n(vec2(p.x*7.-k*.04,wy*30.))-.72))*smoothstep(1.5,.1,abs(p.x)+wy);',
+    // paper takes ink unevenly: broad thin patches, then the tooth of the sheet
+    '  float patchy = fb(p*3.1+20.), tooth = n(px*.62/fade)*.6+n(px*.27/fade+9.)*.4, dry = n(vec2(p.x*5.,p.y*70.));',
+    '  float low = smoothstep(res.y*.98, res.y*.55, px.y);',
+    '  float cover = patchy*1.15+dry*.30+low*.4-.33;',
+    '  float a = max(A.x,water*.8)*smoothstep(-.06,.10,cover+.16-tooth*.62), b = B.y*smoothstep(-.06,.10,cover-tooth*.72);',
+    '  a *= low; b *= low; float turn = t*.035+sway*.9+(fb(p*2.2)-.5)*.35; vec3 c = mix(pearl(fA+turn+.18,0.), pearl(film+turn,1.), b); float al = max(a*.85, b); gl_FragColor = vec4(c*al, al);',
+    '}'].join('\n');
+  function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+  var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
+  var U = {}; ['res','base','size','t','k','open','sway','fade','dark'].forEach(function(q){ U[q] = gl.getUniformLocation(pr, q); });
+
+  var w = 0, h = 0, R = 1, k = 0, T = 0, sway = 0, to = 0, seen = true, timer = 0;
+  function size(){ w = cv.clientWidth; h = cv.clientHeight; R = 1; cv.width = w*R; cv.height = h*R; gl.viewport(0, 0, cv.width, cv.height); }
+  function draw(){
+    if(!w) return; var phone = w < 900, dark = document.documentElement.classList.contains('light') ? 0 : 1;
+    sway += (to-sway)*.16;
+    gl.uniform2f(U.res, cv.width, cv.height); gl.uniform2f(U.base, w*(phone ? .5 : .70)*R, (phone ? 640 : 730)*R); gl.uniform1f(U.size, (phone ? Math.max(430, w*1.1) : Math.min(640, w*.43))*R);
+    gl.uniform1f(U.k, still ? 3 : k % 997); gl.uniform1f(U.fade, R); gl.uniform1f(U.open, still ? .8 : .5-.5*Math.cos(T*.42+1.6)); gl.uniform1f(U.sway, still ? 0 : sway*.09+Math.sin(T*.3)*.02);
+    gl.uniform1f(U.dark, dark); gl.uniform1f(U.t, still ? 4 : T % 2000); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function tick(){ timer = 0; if(!seen || document.hidden) return; k++; T += 1/FPS; draw(); if(!still) timer = setTimeout(tick, 1000/FPS); }
+  function go(){ if(!timer) tick(); }
+  size(); draw();
+  new ResizeObserver(function(){ size(); draw(); }).observe(cv);
+  new IntersectionObserver(function(e){ seen = e[e.length-1].isIntersecting; if(seen) go(); }).observe(cv);
+  document.addEventListener('visibilitychange', go);
+  new MutationObserver(function(){ draw(); }).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
+  addEventListener('pointermove', function(e){ if(e.pointerType === 'mouse') to = e.clientX/innerWidth*2-1; }, { passive:true });
+})();
