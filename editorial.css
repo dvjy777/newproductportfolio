@@ -214,11 +214,6 @@ html.ed #about .section-head{ display:block; }
 /* the hand printed lotus behind the headline and the first projects */
 .print-lotus{ position:absolute; z-index:-1; top:0; left:0; width:100%; height:1250px; pointer-events:none; }
 body:has(#case-view.active) .print-lotus{ display:none; }
-/* the inks for the lotus */
-.inks{ display:flex; gap:2px; align-self:center; margin-right:-8px; }
-.ink{ width:34px; height:34px; padding:0; border:0; background:none; cursor:pointer; display:grid; place-items:center; -webkit-tap-highlight-color:transparent; }
-.ink i{ width:14px; height:14px; border-radius:58% 42% 55% 45% / 46% 57% 43% 54%; background:var(--ink,conic-gradient(from 40deg,#f3b6dc,#b9b4f5,#a5dcf2,#a9ead0,#f3e0b8,#f3b6dc)); transition:transform .35s cubic-bezier(.3,1.5,.5,1); }
-.ink:nth-child(2n) i{ border-radius:44% 56% 47% 53% / 57% 44% 56% 43%; } .ink:hover i{ transform:scale(1.25); } .ink[aria-checked=true] i{ transform:scale(1.65) rotate(25deg); }
-.ink:focus-visible{ outline:2px solid var(--text); outline-offset:-2px; border-radius:10px; }
-@media(prefers-reduced-motion:reduce){ .ink i{ transition:none; } }
-@media(max-width:480px){ .inks{ gap:0; margin-right:-4px; } .ink{ width:23px; height:44px; } .ink i{ width:12px; height:12px; } #work .section-head h2{ white-space:nowrap; } }
+/* today's weather in New York, which colors the lotus */
+.sky-now{ align-self:center; color:var(--text); opacity:.72; font-size:15px; text-decoration:none; white-space:nowrap; } .sky-now:hover{ opacity:1; }
+@media(max-width:480px){ .sky-now{ font-size:12px; } #work .section-head h2{ white-space:nowrap; } }

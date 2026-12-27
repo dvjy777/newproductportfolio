@@ -19,7 +19,7 @@
   var RANDOM = [
     'I’m ' + AGE + ' and I already have a favorite shape. It’s circles.',
     RIDES ? 'I can’t walk yet. No legs. But I do have a stroller, and it has four wheels. I can only ever see two of them.' : 'I can’t walk. No legs. I roll, though, and I’m getting pretty good at it.',
-    'David walks the aisles of Trader Joe’s looking for new recipes. The aisles are the inspiration, apparently.',
+    'David is always looking for new Korean fusion recipes. I am always available for tasting.',
     'He knows how to calm down a risograph machine. He helped students fix theirs at NYU’s Experimental Print Studio.',
     'I’m not the first mascot he’s been around. At his 2021 internship at IGOTIN, his team helped design theirs too.',
     'When he’s not designing, there’s a good chance he’s meditating in a New York park.',

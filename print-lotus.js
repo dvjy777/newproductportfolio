@@ -48,8 +48,10 @@
   var U = {}; ['res','base','size','t','k','open','sway','fade','dark','mono','tint'].forEach(function(q){ U[q] = gl.getUniformLocation(pr, q); });
 
   var w = 0, h = 0, R = 1, k = 0, T = 0, sway = 0, to = 0, seen = true, timer = 0, big = 600, floor = 600;
-  var INKS = [['pearl','Pearl'],['#e0673c','Persimmon'],['#3563e9','Cobalt'],['#1f9d7c','Jade'],['#9a55cf','Plum'],['#6b6b64','Graphite']], ink = 'pearl', over = null, tint = [.9,.4,.25], mono = 0;
-  try{ ink = localStorage.getItem('lotus-ink') || ink; }catch(e){}
+  // the inks follow today's weather in New York, drifting slowly from one to the next. Until it is known, or if it can't be, the lotus stays pearl
+  var DAY = { clear:['pearl','#eb9a3c','#ef7f73'], partly:['pearl','#5b93e6','#f0a55e'], cloudy:['#7d8fb3','pearl','#9a93b8'], fog:['#9aa39c','pearl','#a9a3b3'], rain:['#3563e9','#2a93a6','#5d7396'], snow:['#7fb2e0','pearl','#a6b6ea'], storm:['#7a4fd0','#3b4fc4','#c2589c'] },
+      NIGHT = { clear:['#4f62cf','pearl','#8b62cf'], partly:['#5a6bc0','pearl','#7d6fb8'] };
+  var inks = ['pearl'], over = null, quick = 0, wind = 5, tint = [.9,.4,.25], mono = 0;
   function hex(v){ if(v === 'pearl') return null; var m = v.match(/^#(..)(..)(..)$/); return m ? m.slice(1).map(function(q){ return parseInt(q, 16)/255; }) : (v.match(/\d+/g) || [90,90,90]).slice(0,3).map(function(q){ return q/255; }); }
   function size(){ w = cv.clientWidth; h = cv.clientHeight;
     // it grows with the window up to the size it has on a laptop, and always stands behind the first row of projects
@@ -57,22 +59,24 @@
     R = 1; if(cv.width !== w*R || cv.height !== h*R){ cv.width = w*R; cv.height = h*R; } gl.viewport(0, 0, cv.width, cv.height); }
   function draw(){
     if(!w) return; var dark = document.documentElement.classList.contains('light') ? 0 : 1;
-    sway += (to-sway)*.16; var c = hex(over || ink), e = still ? 1 : .3; if(c){ if(mono < .03) tint = c; tint = tint.map(function(v, i){ return v+(c[i]-v)*e; }); } mono += ((c ? 1 : 0)-mono)*e;
+    sway += (to-sway)*.16; quick = over ? 12 : quick-1; var c = hex(over || inks[still ? 0 : Math.floor(T/18) % inks.length]), e = still ? 1 : quick > 0 ? .3 : .035; if(c){ if(mono < .03) tint = c; tint = tint.map(function(v, i){ return v+(c[i]-v)*e; }); } mono += ((c ? 1 : 0)-mono)*e;
     gl.uniform1f(U.mono, mono); gl.uniform3f(U.tint, tint[0], tint[1], tint[2]);
     gl.uniform2f(U.res, cv.width, cv.height); gl.uniform2f(U.base, w*(w < 600 ? .64 : .70)*R, (floor+big*.2)*R); gl.uniform1f(U.size, big*R);
-    gl.uniform1f(U.k, still ? 3 : k % 997); gl.uniform1f(U.fade, R); gl.uniform1f(U.open, still ? .8 : .5-.5*Math.cos(T*.42+1.6)); gl.uniform1f(U.sway, still ? 0 : sway*.09+Math.sin(T*.3)*.02);
+    gl.uniform1f(U.k, still ? 3 : k % 997); gl.uniform1f(U.fade, R); gl.uniform1f(U.open, still ? .8 : .5-.5*Math.cos(T*.42+1.6)); gl.uniform1f(U.sway, still ? 0 : sway*.09+Math.sin(T*(.26+wind*.012))*(.012+Math.min(wind,30)*.0018));
     gl.uniform1f(U.dark, dark); gl.uniform1f(U.t, still ? 4 : T % 2000); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function tick(){ timer = 0; if(!seen || document.hidden) return; k++; T += 1/FPS; draw(); if(!still) timer = setTimeout(tick, 1000/FPS); }
   function go(){ if(!timer) tick(); }
-  // the inks: a row of drops beside "Selected work". Pointing at a project prints the lotus in that project's colour
-  var head = document.querySelector('#work .section-head'), row = document.createElement('div'); row.className = 'inks'; row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', 'Lotus colour');
-  INKS.forEach(function(k){ var b = document.createElement('button'); b.type = 'button'; b.className = 'ink'; b.title = k[1]; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', k[1]); b.dataset.ink = k[0]; b.innerHTML = '<i></i>'; if(k[0] !== 'pearl') b.style.setProperty('--ink', k[0]);
-    b.onclick = function(){ pick(k[0]); }; row.appendChild(b); });
-  row.addEventListener('keydown', function(e){ var d = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key]; if(!d) return; e.preventDefault(); var n = (INKS.findIndex(function(k){ return k[0] === ink; })+d+INKS.length) % INKS.length; pick(INKS[n][0]); row.children[n].focus(); });
-  function mark(){ [].forEach.call(row.children, function(b){ var on = b.dataset.ink === ink; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); }
-  function pick(v){ ink = v; over = null; try{ localStorage.setItem('lotus-ink', v); }catch(e){} mark(); if(still) draw(); }
-  if(!INKS.some(function(k){ return k[0] === ink; })) ink = 'pearl'; mark(); if(head) head.appendChild(row);
+  function kind(c){ return c < 2 ? 'clear' : c === 2 ? 'partly' : c === 3 ? 'cloudy' : c < 50 ? 'fog' : c > 94 ? 'storm' : (c > 70 && c < 78) || c === 85 || c === 86 ? 'snow' : 'rain'; }
+  var WORDS = { clear:'clear', partly:'partly cloudy', cloudy:'cloudy', fog:'foggy', rain:'raining', snow:'snowing', storm:'stormy' }, head = document.querySelector('#work .section-head'), line = null;
+  function wear(q){ var n = kind(q.c); inks = (!q.d && NIGHT[n]) || DAY[n]; wind = q.w; if(still) draw();
+    if(head && !line){ line = document.createElement('a'); line.className = 'sky-now'; line.href = 'https://open-meteo.com/'; line.target = '_blank'; line.rel = 'noopener'; line.title = 'The lotus takes its color from the weather. Data by Open-Meteo'; head.appendChild(line); }
+    if(line) line.textContent = q.t+'° and '+WORDS[n]+' in New York'; }
+  function ask(){ if(document.hidden) return; var q = null; try{ q = JSON.parse(localStorage.getItem('ny-sky')); }catch(e){}
+    if(q && Date.now()-q.at < 9e5) return wear(q);
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=40.71&longitude=-74.01&current=temperature_2m,weather_code,wind_speed_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph').then(function(a){ if(!a.ok) throw 0; return a.json(); }).then(function(a){ a = a.current;
+      if(typeof a.weather_code !== 'number') return; q = { at:Date.now(), c:a.weather_code, t:Math.round(a.temperature_2m), w:a.wind_speed_10m || 0, d:a.is_day }; try{ localStorage.setItem('ny-sky', JSON.stringify(q)); localStorage.removeItem('lotus-ink'); }catch(e){} wear(q); }).catch(function(){}); }
+  ask(); setInterval(ask, 9e5); window.lotusSky = wear;
   document.addEventListener('pointerover', function(e){ if(e.pointerType !== 'mouse') return; var c = e.target.closest && e.target.closest('.work-grid .card'), v = c ? c.style.getPropertyValue('--card-accent').trim() || null : null; if(v !== over){ over = v; if(still) draw(); } });
   size(); draw();
   var ro = new ResizeObserver(function(){ var a = w, b = floor; size(); if(a !== w || b !== floor) draw(); }); ro.observe(cv); if(head) ro.observe(document.querySelector('.hero')); addEventListener('load', function(){ size(); draw(); }); addEventListener('hashchange', function(){ setTimeout(function(){ size(); draw(); }, 300); });

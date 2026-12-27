@@ -2448,7 +2448,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=27"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=9"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=28"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <canvas class="print-lotus" id="printLotus" aria-hidden="true"></canvas>
@@ -2562,7 +2562,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     <div class="section-head"><h2 class="serif">Fun</h2></div>
     <div class="fun-grid">
       <div class="fun-tile"><div class="label">Travel &amp; Photography</div><p>Shooting and editing, sometimes.</p></div>
-      <div class="fun-tile"><div class="label">Cooking</div><p>Walking through Trader Joe's aisles for new recipes and ingredients.</p></div>
+      <div class="fun-tile"><div class="label">Cooking</div><p>Looking for new Korean fusion recipes.</p></div>
       <div class="fun-tile"><div class="label">NYC Park Enthusiast</div><p>Immersing in parks and nature, and meditating.</p></div>
     </div>
   </section>
@@ -8490,6 +8490,10 @@ function init(){
   }
   function setUp(v){ if(view !== 'explore' || fly) return; controls.enabled = false; caption(v ? 'Upstairs. Click a room to step in.' : null); acts([]); const a = v ? [new THREE.Vector3(21, 114, 72), new THREE.Vector3(-5.5, 22, 7.5)] : [new THREE.Vector3(48, 124, 170), new THREE.Vector3(-26, 5, 22)];
     flyTo(wide(a[0], a[1], 1.3), a[1], 1300, () => { controls.enabled = true; exploreActs(); setTimeout(() => { if(view === 'explore') caption(null); }, 3500); }, () => { upMode = v; }); }
+  // the pencil drawing over the house, worked out once the page has settled
+  let pencil = null, pencilAt = 0, overHouse = false;
+  renderer.domElement.addEventListener('pointerenter', e => { overHouse = e.pointerType === 'mouse'; }); renderer.domElement.addEventListener('pointerleave', () => { overHouse = false; });
+  setTimeout(() => import('./house-sketch.js?v=5').then(m => m.sketch(THREE, [...pieces, old], { small, still })).then(p => { pencil = p; pencilAt = performance.now(); }).catch(() => {}), 1200 + pieces.length * 110);
   let on = true, last = 0;
   new IntersectionObserver(es => { on = es[0].isIntersecting; if(on) requestAnimationFrame(loop); }).observe(box);
   let loopAt = -1; function loop(now){
@@ -8533,7 +8537,8 @@ function init(){
     }
     syncUpper(); stepUpper(t); wingSay(); stepMap(); if(!still && (view === 'spot' ? spotNow === SPOTS.wing : view !== 'room')) swim(t);
     pace(now); if(upDirty){ upDirty = false; renderer.shadowMap.needsUpdate = true; }
-    renderer.render(scene, camera);
+    const drawn = pencil && (view === 'room' || view === 'explore' || (fly && old.visible)); if(drawn) pencil.show(renderer, now, Math.min((now - pencilAt) / 2600, (now - t0 - 500 - pieces.length * 110) / 2600), now - movedAt < 400 || overHouse, view === 'room' ? null : isNight());
+    renderer.render(scene, camera); if(drawn) pencil.hide();
     requestAnimationFrame(loop);
   }
   document.addEventListener('visibilitychange', () => { if(!document.hidden && on) requestAnimationFrame(loop); });
@@ -8541,5 +8546,5 @@ function init(){
 }
 </script>
 <script defer src="portrait.js?v=7"></script>
-<script defer src="print-lotus.js?v=5"></script>
+<script defer src="print-lotus.js?v=6"></script>
 <script defer src="/_vercel/insights/script.js"></script>

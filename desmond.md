@@ -57,7 +57,7 @@ Tools: Figma, Claude Code, Python, HTML, CSS, Adobe Suite, Gemini, Flora, Autode
 8. Neuropal: coming soon. Translating your signals into a live interface. Nothing more is public yet.
 
 ### For fun
-Travel and photography, cooking (walking Trader Joe's aisles for new recipes), and NYC parks, where he meditates.
+Travel and photography, cooking (looking for new Korean fusion recipes), and NYC parks, where he meditates.
 
 ### Contact
 The email, LinkedIn, GitHub and resume links are at the bottom of the page.
@@ -160,7 +160,7 @@ David built it solo in web AR so nobody needs a headset. It took five versions i
 
 <!-- What "Tell me something random" picks from. One line each. -->
 
-- David walks the aisles of Trader Joe’s looking for new recipes. The aisles are the inspiration, apparently.
+- David is always looking for new Korean fusion recipes. I am always available for tasting.
 - He knows how to calm down a risograph machine. He helped students fix theirs at NYU’s Experimental Print Studio.
 - I’m not the first mascot he’s been around. At his 2021 internship at IGOTIN, his team helped design theirs too.
 - When he’s not designing, there’s a good chance he’s meditating in a New York park.
