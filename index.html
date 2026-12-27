@@ -14,9 +14,6 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="David Jinho Yang, Product Designer, beside a 3D model of David's house">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/GeistMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/GeneralSans-Medium.woff" as="font" type="font/woff" crossorigin>
 <script>
 /* theme: light, dark, or time (default). Time follows the visitor's clock: white by day, warming toward cream
    in the late afternoon, then a dusk slate that deepens into night. The text flips once, at dusk, so it never
@@ -49,6 +46,7 @@
   window.__applyTheme = apply; apply(); setInterval(apply, 60000);
 })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&text=Neuropal&display=swap">
 <style>
   /* Geist + Geist Mono, self-hosted (SIL Open Font License 1.1) — the same
@@ -1064,7 +1062,7 @@
   .aw-cover *{ font-style:normal; }
   /* the real Apple Watch hardware (from Apple's watchOS kit, via the project's Figma file), drawn over the animated screen; its screen is a transparent cutout */
   .aw-cover{ position:relative; display:block; width:14.3em; height:22.45em; }
-  .aw-cover::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw@2x.png') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1.4em 1.6em rgba(40,30,40,.28)); }
+  .aw-cover::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw@2x.webp') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1.4em 1.6em rgba(40,30,40,.28)); }
   .aw-band{ display:none; }
   .aw-case{ position:absolute; left:12.86%; top:21.82%; width:74.29%; height:56.36%; display:block; }
   .aw-crown{ position:absolute; z-index:3; left:calc(100% + .62em); top:2.05em; width:1em; height:2.5em; border-radius:.45em; animation:awCrown 9s infinite; }
@@ -1862,7 +1860,7 @@
   /* Apple Watch case: How might we on a watch screen */
   .aw-hmw{ display:grid; place-items:center; margin:40px 0; padding:clamp(28px,4vw,48px) 16px; border-radius:24px; background:radial-gradient(ellipse 50% 60% at 50% 55%, rgba(94,92,230,.16), rgba(94,92,230,0) 70%), #f7f7fa; }
   .aw-hmw-w{ position:relative; width:min(340px, 78vw); aspect-ratio:280/440; }
-  .aw-hmw-w::after{ content:''; position:absolute; inset:0; background:url('images/apple-watch/watch-hw@2x.png') 0 0/100% 100% no-repeat; filter:drop-shadow(0 18px 22px rgba(40,30,40,.25)); pointer-events:none; }
+  .aw-hmw-w::after{ content:''; position:absolute; inset:0; background:url('images/apple-watch/watch-hw@2x.webp') 0 0/100% 100% no-repeat; filter:drop-shadow(0 18px 22px rgba(40,30,40,.25)); pointer-events:none; }
   .aw-hmw-scr{ position:absolute; left:12.86%; top:21.82%; width:74.29%; height:56.36%; border-radius:16%/13%; background:#000; color:#fff; padding:9% 9% 8%; box-sizing:border-box;
     font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'SF Pro Text', 'Helvetica Neue', sans-serif; display:flex; flex-direction:column; }
   .aw-hmw-t{ align-self:flex-end; font-size:clamp(12px,3.6vw,15px); font-weight:600; }
@@ -1902,7 +1900,7 @@
   .aws-i span{ font-size:12.5px; color:#6e6e73; }
   .aws-i em{ font-style:normal; font-weight:600; color:#1d1d1f; }
   .aws-w{ position:relative; width:11.4em; height:17.9em; font-size:15px; }
-  .aws-w::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw@2x.png') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1em 1.2em rgba(40,30,40,.2)); }
+  .aws-w::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw@2x.webp') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1em 1.2em rgba(40,30,40,.2)); }
   .aws-scr{ position:absolute; left:12.86%; top:21.82%; width:74.29%; height:56.36%; z-index:1; border-radius:2.1em; background:radial-gradient(circle at 50% 50%, rgba(229,19,43,.5), rgba(229,19,43,0) 65%), #000; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
   .aws-scr b{ font-size:2.1em; font-weight:700; line-height:1; }
   .aws-scr small{ margin-top:.3em; font-size:.65em; font-weight:600; opacity:.8; }
@@ -1936,7 +1934,7 @@
   .awl-tag{ align-self:flex-start; font-size:12.5px; font-weight:600; padding:5px 11px; border-radius:99px; background:#8e8e93; color:#fff; }
   .awl.after .awl-tag{ background:#5E5CE6; }
   .awl-w{ position:relative; width:14.3em; height:22.45em; font-size:clamp(12px,1.2vw,15px); font-family:-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height:1.15; }
-  .awl-w::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw@2x.png') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1.2em 1.4em rgba(40,30,40,.22)); }
+  .awl-w::after{ content:''; position:absolute; inset:0; z-index:2; pointer-events:none; background:url('images/apple-watch/watch-hw@2x.webp') 0 0/100% 100% no-repeat; filter:drop-shadow(0 1.2em 1.4em rgba(40,30,40,.22)); }
   .awl-case{ position:absolute; left:12.86%; top:21.82%; width:74.29%; height:56.36%; }
   .awl-scr{ position:absolute; inset:-.1em; z-index:1; border-radius:2.6em; background:#000; overflow:hidden; color:#fff; }
   .awl-s{ position:absolute; inset:0; display:flex; flex-direction:column; padding:1.05em .95em; opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s .3s; }
@@ -2448,7 +2446,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=29"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=33"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <canvas class="print-lotus" id="printLotus" aria-hidden="true"></canvas>
@@ -3640,9 +3638,9 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     a.className = 'card' + (p.locked ? ' locked' : ''); if(!p.locked) a.href = '#work/'+p.slug; else a.setAttribute('aria-disabled', 'true');
     a.dataset.slug = p.slug;
     if(p.accent) a.style.setProperty('--card-accent', p.accent);
-    var devices = p.cardMotion ? '<iframe class="card-motion" src="'+p.cardMotion+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>' : p.cardFloat ? floatCardsHtml(p.cardFloat) : p.cardPhone ? phoneMockHtml({phone:p.cardPhone.src, poster:p.cardPhone.poster, alt:p.cardPhone.alt, bare:p.cardPhone.bare}) :
-      p.cardDemo ? (p.cardDesktop ? '<div class="card-duo"><div class="mac-mock"><div class="lid"><div class="proto-screen mac-scr"><iframe src="'+p.cardDesktop+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div></div><div class="base"></div></div>' : '') +
-        '<div class="proto-screen card-demo"><iframe src="'+p.cardDemo+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div>' + (p.cardDesktop ? '</div>' : '') : heroDevicesHtml(p);
+    var devices = p.cardMotion ? '<iframe class="card-motion" data-src="'+p.cardMotion+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>' : p.cardFloat ? floatCardsHtml(p.cardFloat) : p.cardPhone ? phoneMockHtml({phone:p.cardPhone.src, poster:p.cardPhone.poster, alt:p.cardPhone.alt, bare:p.cardPhone.bare}) :
+      p.cardDemo ? (p.cardDesktop ? '<div class="card-duo"><div class="mac-mock"><div class="lid"><div class="proto-screen mac-scr"><iframe data-src="'+p.cardDesktop+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div></div><div class="base"></div></div>' : '') +
+        '<div class="proto-screen card-demo"><iframe data-src="'+p.cardDemo+'" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe></div>' + (p.cardDesktop ? '</div>' : '') : heroDevicesHtml(p);
     var bg = p.cardMotion ? (p.cardBg || '#eef0f8') : devices ? heroBackground(p) : (p.coverBg || p.gradient);
     a.innerHTML =
       '<div class="thumb'+(devices ? ' has-devices' : '')+(heroGlow(p) ? ' has-glow' : '')+(p.cover ? ' has-cover' : '')+(p.coverDark ? ' dark' : '')+(p.coverLight ? ' light' : '')+'" style="background:'+bg+'">'+
@@ -4622,6 +4620,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     var card = hero.closest('.card');
     function frame(){
       if(!document.body.contains(hero)) return;          // project page was left
+      if(video.paused){ setTimeout(function(){ requestAnimationFrame(frame); }, 400); return; }   // off screen
       var t = video.currentTime, i = 0;
       while(i + 1 < ks.length && ks[i + 1].t <= t) i++;
       var k = ks[i], prev = ks[i - 1] || k;
@@ -6209,18 +6208,14 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
 <script type="module">
 // the hero brick lab in real 3D: our own toy bricks and hooded figure; drag to look around, click to rebuild.
 // if WebGL or the library can't load, the flat drawing stays.
-import { hallWing } from './hallwing.js';
-import { broom, ride } from './broom.js';
-import { towerOutside, dungeonOutside } from './castle.js';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+let hallWing, broom, ride, towerOutside, dungeonOutside, THREE, OrbitControls, RoundedBoxGeometry, mergeGeometries, RoomEnvironment;
+const parts = async () => { const [a, b, c, t, o, g, u, e] = await Promise.all(['./hallwing.js', './broom.js', './castle.js', 'three', 'three/addons/controls/OrbitControls.js', 'three/addons/geometries/RoundedBoxGeometry.js', 'three/addons/utils/BufferGeometryUtils.js', 'three/addons/environments/RoomEnvironment.js'].map(p => import(p)));
+  ({ hallWing } = a); ({ broom, ride } = b); ({ towerOutside, dungeonOutside } = c); THREE = t; ({ OrbitControls } = o); ({ RoundedBoxGeometry } = g); ({ mergeGeometries } = u); ({ RoomEnvironment } = e); };
 const box = document.getElementById('heroBricks');
-let booted = false; const wideMq = matchMedia('(min-width:960px)'), boot = () => { if(booted) return; booted = true; try{ init(); }catch(e){ console.warn('brick lab: staying flat', e); } };
-// the house now sits below the work, so it waits until the page has loaded and settled, then builds before you reach it
-const bootSoon = () => { const go = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(boot, { timeout:2000 }) : boot(), 700); if(document.readyState === 'complete') go(); else addEventListener('load', go, { once:true }); };
+let booted = null; const wideMq = matchMedia('(min-width:960px)'), boot = () => booted || (booted = parts().then(() => init()).catch(e => { console.warn('brick lab: staying flat', e); }));
+// a still picture holds the house's place. The real one loads and builds once you scroll towards it
+const poster = box && new Image(); if(box){ poster.className = 'hb-poster'; poster.alt = ''; poster.width = 1290; poster.height = 1083; poster.loading = 'lazy'; poster.src = 'images/house/poster.webp'; box.appendChild(poster); }
+const bootSoon = () => { const watch = () => { const io = new IntersectionObserver(es => { if(!es.some(e => e.isIntersecting)) return; io.disconnect(); window.requestIdleCallback ? requestIdleCallback(boot, { timeout:600 }) : boot(); }, { rootMargin:'900px 0px' }); io.observe(box); }; if(document.readyState === 'complete') watch(); else addEventListener('load', watch, { once:true }); };
 if(box){ if(wideMq.matches) bootSoon(); else { const later = () => { if(wideMq.matches){ wideMq.removeEventListener('change', later); boot(); } }; wideMq.addEventListener('change', later); } }
 // small screens: the house isn't built until you step in, then it fills the screen
 const stepIn = document.getElementById('stepIn');
@@ -6235,10 +6230,10 @@ const openHall = async (spot, o) => { const m = await import('./mansion.js'); wi
   openCase:slug => setTimeout(() => { location.hash = '#work/' + slug; }, document.querySelector('.hero-bricks.zoomed') ? 950 : 0),
   door:id => toHouse(id),
   fade:fn => cross(fn),
-  fly:() => cross(async () => { const h = window.hbHall; boot(); await rest(30); if(!window.hbFly){ h.say('The broom is asleep. Try again in a moment.'); return; } const o = h.state(); h.leave(); wakeHouse(); await window.hbFly(o); }),
-  plan:host => { if(window.hbPlan) window.hbPlan(host); else cross(async () => { boot(); await rest(60); if(window.hbPlan) window.hbPlan(host); }); } }); };
+  fly:() => cross(async () => { const h = window.hbHall; await boot(); await rest(30); if(!window.hbFly){ h.say('The broom is asleep. Try again in a moment.'); return; } const o = h.state(); h.leave(); wakeHouse(); await window.hbFly(o); }),
+  plan:host => { if(window.hbPlan) window.hbPlan(host); else cross(async () => { await boot(); await rest(60); if(window.hbPlan) window.hbPlan(host); }); } }); };
 const toHall = (spot, o) => cross(() => openHall(spot, o));
-const toHouse = q => cross(async () => { const h = window.hbHall; boot(); await rest(30); if(!window.hbWalkTo){ h.say('That door is stuck. Try again in a moment.'); return; } const o = h.state(); h.leave(); wakeHouse(); await window.hbWalkTo(q, o); });
+const toHouse = q => cross(async () => { const h = window.hbHall; await boot(); await rest(30); if(!window.hbWalkTo){ h.say('That door is stuck. Try again in a moment.'); return; } const o = h.state(); h.leave(); wakeHouse(); await window.hbWalkTo(q, o); });
 if(stepIn) stepIn.addEventListener('click', () => { stepIn.disabled = true; stepIn.textContent = 'Opening the door…'; let ok = true; cross(() => openHall('front').catch(() => { ok = false; })).then(() => { stepIn.disabled = false; stepIn.textContent = ok ? 'Step into my house' : 'The house needs a newer browser'; }); });
    // also when a narrow window is widened
 function init(){
@@ -6924,8 +6919,8 @@ function init(){
     mesh(new THREE.CylinderGeometry(.9, .75, 1.6, 24), mat('#6b4a2e', { roughness:.6 }), -22.6, 1.2, 20.9, g);
     [[0, 3.4, 0, 1.3], [-.6, 2.9, .4, 1], [.6, 3.0, -.3, 1]].forEach((q, i) => mesh(sph(q[3], 16, 12), i ? leafMat : mat('#3f6b3a'), -22.6 + q[0], q[1], 20.9 + q[2], g));
     // the gallery: each frame is a project, click it to open the case study
-    const W = [['claude', 'Claude', 'images/claude/desktop-side-chat.jpg'], ['chance-ai', 'Chance AI', 'images/chance/chance-demo-glass-poster.jpg'], ['netflix', 'Netflix Watch Together', 'images/netflix/netflix-grid.jpg'],
-               ['apple-watch-consent', 'Apple Watch', 'images/apple-watch/consent-flow.jpg'], ['inyun', 'Inyun', 'images/inyun/inyun-lobby-poster.jpg'], ['ekpyrosis', 'Ekpyrosis', 'images/ekpyrosis/ekpyrosis-demo-poster.jpg'], ['animi', 'Animi', 'images/animi/animi-desktop-poster.jpg']];
+    const W = [['claude', 'Claude', 'images/house/walls/claude-desktop-side-chat.webp'], ['chance-ai', 'Chance AI', 'images/chance/chance-demo-glass-poster.jpg'], ['netflix', 'Netflix Watch Together', 'images/house/walls/netflix-netflix-grid.webp'],
+               ['apple-watch-consent', 'Apple Watch', 'images/house/walls/apple-watch-consent-flow.webp'], ['inyun', 'Inyun', 'images/inyun/inyun-lobby-poster.jpg'], ['ekpyrosis', 'Ekpyrosis', 'images/ekpyrosis/ekpyrosis-demo-poster.jpg'], ['animi', 'Animi', 'images/animi/animi-desktop-poster.jpg']];
     const slots = [[8.6, 18.4], [8.6, 16.9], [8.6, 15.4], [8.6, 13.9], [6.6, 17.65], [6.6, 16.15], [6.6, 14.65]], loader = new THREE.TextureLoader(), FW = 1.3, FH = .95;
     W.forEach((w, i) => {
       const t = loader.load(w[2], tx => { const a = tx.image.width / tx.image.height, r = FW / FH; if(a > r){ tx.repeat.set(r / a, 1); tx.offset.set((1 - r / a) / 2, 0); } else { tx.repeat.set(1, a / r); tx.offset.set(0, (1 - a / r) / 2); } tx.needsUpdate = true; });
@@ -7308,7 +7303,7 @@ function init(){
     mesh(rbox(5.4, .7, 2.4), walnutDk, -10.7, 7.75, 50.7, g); mesh(rbox(5.2, .5, 2.2), cream, -10.7, 8.35, 50.7, g); mesh(rbox(1.1, .4, 1.8), mat('#b5552f', { roughness:.95 }), -12.6, 8.75, 50.7, g);
     [[-21.8, 56.7, 1.1], [-8, 57.3, .95]].forEach(q => { mesh(new THREE.CylinderGeometry(.9, .7, 1.2, 4).rotateY(Math.PI / 4), black, q[0], 8, q[1], g); airy(g, q[0], 8.5, q[1], q[2], '#8ea644'); });
     // the work, hung large along the two hallways. The pictures load the first time someone looks around
-    [['claude', 'Claude', 'images/claude/desktop-collapse.jpg', -12.7, 8.3, 32.11], ['netflix', 'Netflix Watch Together', 'images/netflix/flow/tv-short.jpg', -6.9, 8.3, 32.11], ['inyun', 'Inyun', 'images/inyun/inyun-lobby-poster.jpg', -2.2, 8.3, 32.11, 1],
+    [['claude', 'Claude', 'images/house/walls/claude-desktop-collapse.webp', -12.7, 8.3, 32.11], ['netflix', 'Netflix Watch Together', 'images/netflix/flow/tv-short.jpg', -6.9, 8.3, 32.11], ['inyun', 'Inyun', 'images/inyun/inyun-lobby-poster.jpg', -2.2, 8.3, 32.11, 1],
      ['ekpyrosis', 'Ekpyrosis', 'images/ekpyrosis/ekpyrosis-demo-poster.jpg', -2.6, 12.4, 51.25, 1], ['animi', 'Animi', 'images/animi/animi-desktop-poster.jpg', 4, 12.4, 51.25]].forEach(w => {
       const PW = w[6] ? 1.85 : 4.6, PH = w[6] ? 4 : 2.75, fr = mesh(new THREE.BoxGeometry(PW + .5, PH + .5, .12), walnutDk, w[3], w[4], w[5] + .06, g); mesh(new THREE.BoxGeometry(PW + .34, PH + .34, .02), mat('#efe6d6'), w[3], w[4], w[5] + .13, g);
       const m = new THREE.MeshBasicMaterial({ color:'#3a332c' }), pic = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), m); pic.position.set(w[3], w[4], w[5] + .16); g.add(pic); live.push(pic);
@@ -7352,10 +7347,10 @@ function init(){
     const g = at(G, -13, 6), al = mat('#b9babd', { metalness:.6, roughness:.35 });
     mesh(rbox(1.1, .06, 1.3), al, .25, 3.89, 0, g); mesh(rbox(.14, 1.2, .5), al, -.14, 4.5, 0, g);
     mesh(rbox(.14, 2.5, 3.72), mat('#101012', { roughness:.25 }), 0, 5.62, 0, g);
-    clBig = new THREE.Mesh(new THREE.PlaneGeometry(3.56, 2.324), lit(picLoad('images/claude/desktop-side-chat.jpg'))); clBig.position.set(.073, 5.64, 0); clBig.rotation.y = Math.PI / 2; g.add(clBig);
+    clBig = new THREE.Mesh(new THREE.PlaneGeometry(3.56, 2.324), lit(picLoad('images/house/walls/claude-desktop-side-chat.webp'))); clBig.position.set(.073, 5.64, 0); clBig.rotation.y = Math.PI / 2; g.add(clBig);
     mesh(rbox(.62, .05, 1.8), al, 1.15, 3.88, -.2, g); mesh(new THREE.BoxGeometry(.5, .02, 1.66), mat('#f1f1f2', { roughness:.6 }), 1.15, 3.91, -.2, g); mesh(sph(.16, 18, 12), mat('#f1f1f2', { roughness:.3 }), 1.15, 3.88, 1.05, g).scale.set(1.5, .5, .95);
     const ph = new THREE.Group(); ph.position.set(.75, 4.78, 2.28); ph.rotation.set(0, Math.PI / 2 + .22, 0); g.add(ph); const tl = new THREE.Group(); tl.rotation.x = -.12; ph.add(tl);
-    mesh(new RoundedBoxGeometry(.86, 1.8, .09, 4, .04), mat('#1b1b1e', { metalness:.6, roughness:.3 }), 0, 0, 0, tl); clPh = new THREE.Mesh(new THREE.PlaneGeometry(.79, 1.7126), lit(picLoad('images/claude/final-select.jpg'))); clPh.position.z = .0475; tl.add(clPh);
+    mesh(new RoundedBoxGeometry(.86, 1.8, .09, 4, .04), mat('#1b1b1e', { metalness:.6, roughness:.3 }), 0, 0, 0, tl); clPh = new THREE.Mesh(new THREE.PlaneGeometry(.79, 1.7126), lit(picLoad('images/house/walls/claude-final-select.webp'))); clPh.position.z = .0475; tl.add(clPh);
     mesh(new THREE.CylinderGeometry(.34, .38, .06, 28), al, 0, -.9, -.05, ph); mesh(new THREE.BoxGeometry(.3, .9, .05), al, 0, -.48, -.16, ph);
     const sl = new THREE.PointLight('#ffd9c0', 2.4, 6, 2); sl.position.set(1.8, 5.6, .4); g.add(sl);
     tag('claude', g);
@@ -7389,10 +7384,10 @@ function init(){
     bx(5.6, .3, 5, mat('#0f0c12', { roughness:.14 }), cx, Y0 - .15, cz); bx(5.6, .3, 5, ink, cx, Y1 + .15, cz); bx(.3, 7.5, 5, ink, X0 - .15, 5.2, cz); bx(.3, 7.5, 5, ink, X1 + .15, 5.2, cz); bx(5.8, 7.5, .3, ink, cx, 5.2, Z1 - .15);
     [[cx, Z1 + .06, 5.1, .05], [X0 + .06, cz, .05, 4.6], [X1 - .06, cz, .05, 4.6]].forEach(q => bx(q[2], .05, q[3], glowMat('#8fd8e8', 1.5), q[0], Y0 + .06, q[1]));
     const art = (u, crop, w, h, x, y, z, ry, slug) => { const t = picLoad(u); t.repeat.set(crop[2], crop[3]); t.offset.set(crop[0], 1 - crop[1] - crop[3]); const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; secret.add(g); const f = mesh(new THREE.BoxGeometry(w + .1, h + .1, .06), brass, 0, 0, -.035, g); f.castShadow = false; const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:t, color:'#dcd6d0', toneMapped:false })); g.add(p); glowDecal(g, 0, 0, -.02, w * 2, h * 1.7, .28); p.userData.art = slug; artHits.push(p); };
-    art('images/animi/meshy-model.jpg', [.12, .155, .8, .765], 1.75, 1.66, X0 + 1.08, 5.7, Z1 + .06, 0, 'animi');
+    art('images/house/walls/animi-meshy-model.webp', [.12, .155, .8, .765], 1.75, 1.66, X0 + 1.08, 5.7, Z1 + .06, 0, 'animi');
     art('images/ekpyrosis/slide-03.jpg', [.667, .046, .28, .88], 1.5, 2.65, X1 - .98, 5.7, Z1 + .06, 0, 'ekpyrosis');
     art('images/ekpyrosis/slide-04.jpg', [.055, .37, .9, .52], 3.1, 1.01, X0 + .06, 5.7, cz - .4, Math.PI / 2, 'ekpyrosis');
-    art('images/inyun/collab-2.jpg', [.06, .16, .88, .72], 1.25, 2.17, X1 - .06, 5.7, cz - .6, -Math.PI / 2, 'inyun');
+    art('images/house/walls/inyun-collab-2.webp', [.06, .16, .88, .72], 1.25, 2.17, X1 - .06, 5.7, cz - .6, -Math.PI / 2, 'inyun');
     const oc = document.createElement('canvas'); oc.width = oc.height = 256; orbTex = new THREE.CanvasTexture(oc); orbTex.colorSpace = THREE.SRGBColorSpace; orbTex.wrapS = THREE.MirroredRepeatWrapping; orbTex.repeat.x = 2;
     orb = new THREE.Mesh(sph(.62, 40, 30), new THREE.MeshBasicMaterial({ map:orbTex, toneMapped:false })); orb.position.set(cx, 5.05, Z1 + 1.7); secret.add(orb); artHits.push(orb); orb.userData.art = 'orb';
     orbHalo = glowDecal(secret, cx, 5.05, Z1 + .9, 4.6, 4.6, .5); mesh(new THREE.CylinderGeometry(.42, .5, 2.2, 32), mat('#241d2b', { roughness:.3 }), cx, 2.7, Z1 + 1.7, secret); mesh(new THREE.TorusGeometry(.44, .025, 8, 40), brass, cx, 3.82, Z1 + 1.7, secret).rotation.x = Math.PI / 2; }
@@ -7454,6 +7449,7 @@ function init(){
 
   box.dataset.three = '1'; box.classList.add('three');
   box.appendChild(renderer.domElement);
+  if(!small && poster.isConnected){ requestAnimationFrame(() => { t0 = -1e9; requestAnimationFrame(() => requestAnimationFrame(() => { poster.style.opacity = 0; setTimeout(() => poster.remove(), 700); })); }); } else poster.remove();
   const hint = document.createElement('span'); hint.className = 'hb-hint'; hint.textContent = 'Drag to look around · click things to visit them: the books are my case studies'; box.appendChild(hint);
   box.title = '';
 
@@ -7647,7 +7643,7 @@ function init(){
   function tvShow(i){ loadFlow(); tvI = i % FLOW.length; tvT = performance.now(); tvScreen.material.map = flowTex[tvI][0]; phScreen.material.map = flowTex[tvI][1]; if(spotNow === SPOTS.tv) caption(tvText()); }
   function tvNext(){ tvShow(tvI + 1); tick(); }
   const clText = () => 'Claude, ' + (clI + 1) + ' of 4: ' + CLAUDE[clI][2] + '.';
-  function clShow(i){ if(!clTex) clTex = CLAUDE.map(f => [picLoad('images/claude/final-' + f[0] + '.jpg'), f[1] === 'collapse' ? picLoad('images/claude/desktop-collapse.jpg') : clBig.material.map]); clI = i % 4; clT = performance.now(); clPh.material.map = clTex[clI][0]; clBig.material.map = clTex[clI][1]; if(spotNow === SPOTS.claude) caption(clText()); }
+  function clShow(i){ if(!clTex) clTex = CLAUDE.map(f => [picLoad('images/claude/final-' + f[0] + '.jpg'), f[1] === 'collapse' ? picLoad('images/house/walls/claude-desktop-collapse.webp') : clBig.material.map]); clI = i % 4; clT = performance.now(); clPh.material.map = clTex[clI][0]; clBig.material.map = clTex[clI][1]; if(spotNow === SPOTS.claude) caption(clText()); }
   function clNext(){ clShow(clI + 1); tick(); }
   const FEEL = [['#9aa3ad', 0], ['#78909C', 7.4], ['#69FF47', 20.9], ['#00E5FF', 34.3], ['#78909C', 39.7], ['#00E5FF', 50.2]]; let feel = new THREE.Color('#9aa3ad');      // the colours and times come from the recording itself
   function drawEk(t){ const c = ekCv.getContext('2d'), vt = ekVid.readyState > 1 ? ekVid.currentTime : t % 59; let cl = FEEL[0][0]; FEEL.forEach(f => { if(vt >= f[1]) cl = f[0]; }); feel.lerp(new THREE.Color(cl), .06); const h = '#' + feel.getHexString(), q = 1 + .07 * Math.sin(t * .9);
@@ -8493,7 +8489,7 @@ function init(){
   // the pencil drawing over the house, worked out once the page has settled
   let pencil = null, pencilAt = 0, overHouse = false;
   renderer.domElement.addEventListener('pointerenter', e => { overHouse = e.pointerType === 'mouse'; }); renderer.domElement.addEventListener('pointerleave', () => { overHouse = false; });
-  setTimeout(() => import('./house-sketch.js?v=5').then(m => m.sketch(THREE, [...pieces, old], { small, still })).then(p => { pencil = p; pencilAt = performance.now(); }).catch(() => {}), 1200 + pieces.length * 110);
+  setTimeout(() => import('./house-sketch.js?v=5').then(m => m.sketch(THREE, [...pieces, old], { small, still })).then(p => { pencil = p; pencilAt = performance.now(); }).catch(() => {}), 1200);
   let on = true, last = 0;
   new IntersectionObserver(es => { on = es[0].isIntersecting; if(on) requestAnimationFrame(loop); }).observe(box);
   let loopAt = -1; function loop(now){
@@ -8545,7 +8541,17 @@ function init(){
   requestAnimationFrame(loop);
 }
 </script>
-<script defer src="portrait.js?v=7"></script>
-<script defer src="print-lotus.js?v=6"></script>
-<script defer src="tiger.js?v=6"></script>
+<script>
+// the animations inside the project cards start one at a time, once the page itself is up and only when they are close to the screen
+(function(){
+  var line = [], busy = false; function next(){ var f = line.shift(); if(!f){ busy = false; return; } busy = true; f.addEventListener('load', function(){ f.style.opacity = 1; }, { once:true }); f.src = f.dataset.src; f.removeAttribute('data-src'); setTimeout(next, 350); }
+  function start(){ var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; io.unobserve(e.target); line.push(e.target); }); if(!busy) next(); }, { rootMargin:'300px 0px' });
+    document.querySelectorAll('.work-grid iframe[data-src]').forEach(function(f){ f.style.opacity = 0; f.style.transition = 'opacity .6s ease'; f.removeAttribute('loading'); io.observe(f); }); }
+  if(document.readyState === 'complete') start(); else addEventListener('load', function(){ setTimeout(start, 150); });
+})();
+</script>
+<script defer src="portrait.js?v=8"></script>
+<script defer src="print-lotus.js?v=8"></script>
+<script defer src="wish.js?v=4"></script>
+<script defer src="tiger.js?v=7"></script>
 <script defer src="/_vercel/insights/script.js"></script>

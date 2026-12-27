@@ -109,7 +109,8 @@
     new ResizeObserver(function(){ size(); if(still) go(); else if(count) draw(T, 0); }).observe(cv);
     new MutationObserver(function(){ theme(); setTimeout(function(){ theme(); go(); }, 400); go(); }).observe(document.documentElement, { attributes:true, attributeFilter:['class','style'] });
   }); };
-  img.src = 'images/portrait-map.png?v=2';
+  // loads when the About section is on its way
+  var near = new IntersectionObserver(function(es){ if(es.some(function(e){ return e.isIntersecting; })){ near.disconnect(); img.src = 'images/portrait-map.webp'; } }, { rootMargin:'1200px 0px' }); near.observe(cv);
 
   if(!still){
     addEventListener('pointermove', function(e){

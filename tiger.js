@@ -122,7 +122,7 @@
   function home(){ if(!last) return null; var r = last.getBoundingClientRect(), grid = last.closest('.work-grid'), c = [].filter.call(grid.children, function(q){ return !q.contains(last); })[0]; if(!c || !c.lastElementChild) return null;
     var q = c.lastElementChild.getBoundingClientRect(), space = r.bottom-q.bottom; if(q.left < r.right || space < 150) return null; var s = Math.min((space-46)/134, q.width/292, 3); return { id:'home', x:q.left+(panther ? q.width-108*s : 98*s), y:r.bottom-2, s:s, face:panther ? -1 : 1 }; }      // the two sit facing each other, tails out
   function top(c, i){ var r = c.getBoundingClientRect(), s = innerWidth < 900 ? .56 : innerWidth < 1200 ? .74 : .92; var x = r.left+r.width*(i%2 ? .7 : .76), y = r.top-(innerWidth < 900 ? 17 : 30);
-    var sky = document.querySelector('.sky-now'), w = sky && sky.getBoundingClientRect(); if(w && w.width && innerWidth > 700 && w.bottom > y-155*s && w.top < y && w.left < x+100*s && w.right > x-100*s) x = w.left-110*s > r.left+30*s ? w.left-110*s : x;      // keep off the weather line
+    var sky = document.querySelector('.lotus-side'), w = sky && sky.getBoundingClientRect(); if(w && w.width && innerWidth > 700 && w.bottom > y-155*s && w.top < y && w.left < x+100*s && w.right > x-100*s) x = w.left-110*s > r.left+30*s ? w.left-110*s : x;      // keep off the weather line
     return { id:i, x:x, y:y, s:s }; }
   function spot(id){ return id === 'home' ? home() : top(cards[id], id); }
   function seen(p, m){ return p && p.y > 96 && p.y < innerHeight-(m || 10); }
@@ -151,7 +151,7 @@
     pose = p; bed.style.display = far ? 'none' : ''; if(!far){ var want = aim && !jump ? [Math.max(-1, Math.min(1, (aim[0]-x)/420))*face, Math.max(-1, Math.min(1, (aim[1]-y+95*s)/420))] : [.2,0]; look = [mix(look[0], want[0], 1-Math.exp(-dt*6)), mix(look[1], want[1], 1-Math.exp(-dt*6))];
       if(T > blinkAt+.26) blinkAt = T+2.4+Math.random()*4; show(x, y, s, p, turn, face, T > blinkAt ? Math.sin((T-blinkAt)/.26*Math.PI) : 0); }
     next(); }
-  function next(){ if(jump) raf = requestAnimationFrame(frame); else timer = setTimeout(function(){ raf = requestAnimationFrame(frame); }, 75); }       // printed frames: it only runs smoothly in the air
+  function next(){ if(jump) raf = requestAnimationFrame(frame); else timer = setTimeout(function(){ raf = requestAnimationFrame(frame); }, 125); }       // printed frames: it only runs smoothly in the air
   function show(x, y, s, p, turn, f, blink){
     var big = jump ? Math.max(s, spot(jump.to).s) : s; if(Math.abs(big-size) > .01){ size = big; var d = Math.min(devicePixelRatio || 1, 2); box = d; cv.width = Math.ceil(290*size*d); cv.height = Math.ceil(210*size*d); cv.style.width = 290*size+'px'; cv.style.height = 210*size+'px'; }
     if(T-boilAt > .16){ boilAt = T; boil++; } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.translate(cv.width/2, 165*size*box); g.scale(s*box*f, s*box); g.translate(0, -50); g.rotate(turn); g.translate(0, 50);
@@ -159,7 +159,7 @@
     cv.style.transform = 'translate('+(x+scrollX-145*size).toFixed(1)+'px,'+(y+scrollY-165*size).toFixed(1)+'px)'; }
   function wake(){ if(!raf && !timer){ prev = 0; raf = requestAnimationFrame(frame); } }
   document.addEventListener('visibilitychange', wake); addEventListener('hashchange', function(){ setTimeout(wake, 400); }); if(still) addEventListener('scroll', wake, { passive:true });
-  addEventListener('load', function(){ setTimeout(wake, 1400); }); cats.push(me); }
+  addEventListener('load', function(){ setTimeout(wake, 2400); }); cats.push(me); }
   addEventListener('pointermove', function(e){ if(e.pointerType === 'mouse') aim = [e.clientX, e.clientY]; }, { passive:true });
   document.addEventListener('pointerover', function(e){ if(e.pointerType !== 'mouse') return; var c = e.target.closest && e.target.closest('.work-grid .card'), i = c ? cards.indexOf(c) : -1; over = i < 0 ? null : i; });
   cat(false); cat(true);

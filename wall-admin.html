@@ -18,7 +18,7 @@
   button.go{ background:#2a2520; color:#fff; }
   button.no{ background:rgba(200,69,47,.12); color:#a0331f; }
   .tabs{ display:flex; gap:8px; margin-bottom:20px; }
-  .tabs button[aria-pressed="true"]{ background:#2a2520; color:#fff; }
+  .tabs[hidden]{ display:none; } .tabs button[aria-pressed="true"]{ background:#2a2520; color:#fff; }
   .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:18px; }
   .card{ background:rgba(42,37,32,.045); border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:8px; }
   .card img{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; background:#e8e1d5; }
@@ -31,40 +31,42 @@
 <body>
 <main>
   <h1>Visitor wall</h1>
-  <p class="sub">Photos people sent from the brick room. Nothing shows on the site until you approve it.</p>
+  <p class="sub">Photos from the brick room and wishes from the lotus. Nothing shows on the site until you approve it.</p>
   <form class="key" id="keyForm"><input type="password" id="key" placeholder="Wall password" autocomplete="current-password"><button class="go">Open</button></form>
+  <div class="tabs" hidden id="kinds"><button data-kind="wall" aria-pressed="true">Photos</button><button data-kind="wishes" aria-pressed="false">Wishes</button></div>
   <div class="tabs" hidden id="tabs"><button data-tab="pending" aria-pressed="true">Waiting</button><button data-tab="approved" aria-pressed="false">On the wall</button></div>
   <p class="msg" id="msg"></p>
   <div class="grid" id="grid"></div>
 </main>
 <script>
-var key = sessionStorage.getItem('wallKey') || '', tab = 'pending', grid = document.getElementById('grid'), msg = document.getElementById('msg');
+var key = sessionStorage.getItem('wallKey') || '', tab = 'pending', kind = 'wall', grid = document.getElementById('grid'), msg = document.getElementById('msg');
 function api(path, opts){ opts = opts || {}; opts.headers = Object.assign({ 'x-wall-key': key }, opts.headers || {}); return fetch(path, opts); }
 function esc(s){ return String(s || '').replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 async function load(){
   grid.innerHTML = ''; msg.textContent = 'Loading…';
-  var r = await api('/api/wall-admin?list=' + tab);
+  var r = await api('/api/wall-admin?list=' + tab + '&kind=' + kind);
   if(r.status === 401){ msg.textContent = 'That password did not work.'; sessionStorage.removeItem('wallKey'); return; }
   if(r.status === 503){ msg.textContent = 'The wall is not set up yet: connect a Blob store and add WALL_ADMIN_KEY in Vercel.'; return; }
   if(!r.ok){ msg.textContent = 'Could not load (' + r.status + ').'; return; }
-  sessionStorage.setItem('wallKey', key); document.getElementById('tabs').hidden = false;
+  sessionStorage.setItem('wallKey', key); document.getElementById('tabs').hidden = document.getElementById('kinds').hidden = false;
   var pins = (await r.json()).pins || [];
-  msg.textContent = pins.length ? '' : (tab === 'pending' ? 'Nothing waiting.' : 'Nothing on the wall yet.');
+  msg.textContent = pins.length ? '' : (tab === 'pending' ? 'Nothing waiting.' : 'Nothing showing yet.');
   for(const p of pins){
     var c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<img alt=""><b>' + esc(p.name) + '</b><span>' + esc(p.note) + '</span><small>' + new Date(p.at).toLocaleString() + '</small><div class="acts">' +
+    c.innerHTML = (kind === 'wishes' ? '<b>' + esc(p.t) + '</b><span>' + esc(p.c) + ' lotus</span>' : '<img alt=""><b>' + esc(p.name) + '</b><span>' + esc(p.note) + '</span>') + '<small>' + new Date(p.at).toLocaleString() + '</small><div class="acts">' +
       (tab === 'pending' ? '<button class="go" data-a="approve">Approve</button><button class="no" data-a="reject">Reject</button>' : '<button class="no" data-a="remove">Take down</button>') + '</div>';
     grid.appendChild(c);
-    api('/api/wall-admin?img=' + p.id + '&from=' + tab).then(function(r){ return r.ok ? r.blob() : null; }).then((function(img){ return function(b){ if(b) img.src = URL.createObjectURL(b); }; })(c.querySelector('img')));
+    if(kind === 'wall') api('/api/wall-admin?img=' + p.id + '&from=' + tab).then(function(r){ return r.ok ? r.blob() : null; }).then((function(img){ return function(b){ if(b) img.src = URL.createObjectURL(b); }; })(c.querySelector('img')));
     c.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = async function(){
       b.disabled = true;
-      var r = await api('/api/wall-admin', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id:p.id, action:b.dataset.a }) });
+      var r = await api('/api/wall-admin', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id:p.id, action:b.dataset.a, kind:kind }) });
       if(r.ok) c.remove(); else { b.disabled = false; alert('That did not work (' + r.status + ').'); }
     }; });
   }
 }
 document.getElementById('keyForm').onsubmit = function(e){ e.preventDefault(); key = document.getElementById('key').value; load(); };
 document.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick = function(){ tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); load(); }; });
+document.querySelectorAll('[data-kind]').forEach(function(b){ b.onclick = function(){ kind = b.dataset.kind; document.querySelectorAll('[data-kind]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); load(); }; });
 if(key) load();
 </script>
 </body>

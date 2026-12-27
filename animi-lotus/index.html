@@ -125,13 +125,16 @@ function pose(now){
 // ?t= freezes one moment (ms into the loop), for checking frames
 const freeze = q.has('t') ? +q.get('t') : null;
 const t0 = performance.now();
+let seen = true, raf = 0;
 function frame(){
+  raf = 0;
   const now = freeze!=null ? freeze : performance.now()-t0;
   lotus.rotation.y = now*.00003;
   pose(now);
   renderer.render(scene,camera);
-  if (freeze==null) requestAnimationFrame(frame);
+  if (freeze==null && seen && !raf) raf = requestAnimationFrame(frame);
 }
+new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; if (seen && !raf && freeze==null) raf = requestAnimationFrame(frame); }).observe(document.getElementById('stage'));   // rests while off screen
 frame();
 </script>
 </body>

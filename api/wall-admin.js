@@ -8,7 +8,8 @@ const crypto = require('node:crypto');
 const { list, get, copy, del } = require('@vercel/blob');
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const FOLDERS = { pending: 'wall/pending/', approved: 'wall/approved/' };
+const WALL = { pending: 'wall/pending/', approved: 'wall/approved/' };
+const WISHES = { pending: 'wishes/pending/', approved: 'wishes/approved/' };   // same queue for lotus wishes: add ?kind=wishes, or kind:'wishes' when posting
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -42,7 +43,7 @@ module.exports = async (req, res) => {
   const q = new URL(req.url, 'http://local').searchParams;
   try {
     if (req.method === 'GET') {
-      const from = FOLDERS[q.get('from') || q.get('list')];
+      const from = (q.get('kind') === 'wishes' ? WISHES : WALL)[q.get('from') || q.get('list')];
       if (!from) return send(res, 400, { error: 'bad-request' });
       const img = q.get('img');
       if (img) {
@@ -61,10 +62,11 @@ module.exports = async (req, res) => {
       let body; try { body = JSON.parse(await readBody(req)); } catch (e) { return send(res, 400, { error: 'bad-request' }); }
       const { id, action } = body || {};
       if (!ID.test(String(id))) return send(res, 400, { error: 'bad-request' });
+      const wish = body.kind === 'wishes', FOLDERS = wish ? WISHES : WALL;
       if (action === 'approve') {
         const src = await urlsFor(FOLDERS.pending, id);
-        if (src.length < 2) return send(res, 404, { error: 'not-found' });
-        await copy(FOLDERS.pending + id + '.jpg', FOLDERS.approved + id + '.jpg', { access: 'private', contentType: 'image/jpeg' });
+        if (src.length < (wish ? 1 : 2)) return send(res, 404, { error: 'not-found' });
+        if (!wish) await copy(FOLDERS.pending + id + '.jpg', FOLDERS.approved + id + '.jpg', { access: 'private', contentType: 'image/jpeg' });
         await copy(FOLDERS.pending + id + '.json', FOLDERS.approved + id + '.json', { access: 'private', contentType: 'application/json' });
         await del(src.map(b => b.url));
         return send(res, 200, { ok: true });

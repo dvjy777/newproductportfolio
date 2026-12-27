@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const X = 25, Z0 = -34, Z1 = 26, Z2 = -83, RC = 8, TOP = 30, G = 12, CH = 23.4, EYE = 4.8, DEG = Math.PI / 180;           // the room, its corners, its height, the gallery floor
 const ST = { r0:13.5, r1:20.5, a0:-20, a1:62, n:24 };                                                // the stairs, as rings round the fountain
-const WORK = [['netflix', 'Netflix Watch Together', 'images/netflix/netflix-grid.jpg'], ['chance-ai', 'Chance AI', 'images/chance/chance-demo-glass-poster.jpg'], ['claude', 'Claude', 'images/claude/desktop-side-chat.jpg'], ['apple-watch-consent', 'Apple Watch', 'images/apple-watch/consent-flow.jpg'], ['ekpyrosis', 'Ekpyrosis', 'images/ekpyrosis/ekpyrosis-demo-poster.jpg', .24], ['inyun', 'Inyun', 'images/inyun/inyun-lobby-poster.jpg'], ['animi', 'Animi', 'images/animi/animi-desktop-poster.jpg']];
+const WORK = [['netflix', 'Netflix Watch Together', 'images/house/walls/netflix-netflix-grid.webp'], ['chance-ai', 'Chance AI', 'images/chance/chance-demo-glass-poster.jpg'], ['claude', 'Claude', 'images/claude/desktop-side-chat.jpg'], ['apple-watch-consent', 'Apple Watch', 'images/apple-watch/consent-flow.jpg'], ['ekpyrosis', 'Ekpyrosis', 'images/ekpyrosis/ekpyrosis-demo-poster.jpg', .24], ['inyun', 'Inyun', 'images/inyun/inyun-lobby-poster.jpg'], ['animi', 'Animi', 'images/animi/animi-desktop-poster.jpg']];
 let hall = null;
 export function open(o){ hall ||= build(); hall.open(o); return hall; }
 
