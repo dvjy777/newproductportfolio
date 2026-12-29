@@ -5,6 +5,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
 <style>
 /* Everything is sized in em, and 1em = 1% of the card's width, so it stays sharp at any size. */
+/* phones enlarge text in wide layouts; here every box is sized to its words, so keep the text as drawn */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#eef0f8}
 #stage{position:absolute;inset:0;overflow:hidden;perspective:120em;font-family:Inter,-apple-system,"Segoe UI",sans-serif;color:#0b0b0d;-webkit-font-smoothing:antialiased;user-select:none}
@@ -38,7 +40,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-line
 
 .glass{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.74));box-shadow:0 2.6em 5em -2.6em rgba(20,24,110,.5),inset 0 1.4em 2em -1.4em #fff}
 .step{width:40.5em;height:10.4em;border-radius:3.2em;display:flex;align-items:center;gap:1.8em;padding:0 2em}
-.step b{font:600 2.5em/1.1 Inter,sans-serif;letter-spacing:-.015em;white-space:nowrap}
+.step b{font:600 2.35em/1.1 Inter,sans-serif;letter-spacing:-.015em;white-space:nowrap}
 .dot{position:relative;flex:none;width:5.2em;height:5.2em}
 .dot i{position:absolute;inset:0;border-radius:50%;border:.55em solid rgba(36,64,255,.18);border-top-color:#2440ff}
 .dot em{position:absolute;inset:0;border-radius:50%;background:#0b0b0d;display:grid;place-items:center;color:#fff}.dot svg{width:58%}
@@ -82,8 +84,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-line
 .who{position:absolute;left:1.3em;top:1.3em;display:flex;align-items:center;gap:.5em;padding:.35em .9em .35em .35em;border-radius:9em;font:600 1.9em/1 Inter,sans-serif;background:rgba(255,255,255,.86)}
 .who i{width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 .8em/1 Inter,sans-serif}
 .tray{position:absolute;left:1.3em;right:1.3em;bottom:1.3em;height:9.6em;border-radius:2.6em;display:flex;align-items:center;gap:1.3em;padding:0 1.3em;background:rgba(255,255,255,.9)}
-.photo .tray img{position:static;width:6.2em;height:6.2em;border-radius:50%;flex:none}
-.tray b{display:block;font:600 1.95em/1.1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.photo .tray img{position:static;width:5.6em;height:5.6em;border-radius:50%;flex:none}
+.tray b{display:block;font:600 1.72em/1.1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
 .like{position:relative;display:flex;align-items:center;gap:.7em;margin-top:.9em}.like svg{width:2.1em;height:2.1em;color:#5b5752}.like em{font:600 1.8em/1 Inter,sans-serif;color:#45454d;font-variant-numeric:tabular-nums}
 .spark{position:absolute;left:.75em;top:.75em;width:.6em;height:.6em;border-radius:50%;background:#ff2d55}
 .tabs{width:72em;height:16em;border-radius:8em;display:flex;align-items:center;padding:0 2em}.tabs span{flex:1;display:grid;place-items:center;position:relative}.tabs svg{width:6.6em}
@@ -150,7 +152,7 @@ const hero = add('photo', '<img src="img/coat.jpg" alt=""><span class="shine"></
   [0, TILE], [1.42, { x: -12, y: 2 }, 'soft'], [1.56, { s: .93 }, 'soft'], [1.95, { s: 1.06 }, 'pop'],
   [2.6, { x: 0, y: -4, rz: 0, s: 1.3, z: 4 }], [3.45, { x: -34, y: -13.6, z: 2, s: 1, w: 16, h: 16, r: 3 }], [6.05, {}], [6.75, { y: -88, z: -20 }], [7.9, {}],
   [8.54, { x: -22, y: -96, z: -12, w: 46, h: 50, ry: 16, r: 4 }, 'soft'], [9.25, { x: -24, y: 0, ry: 12 }, 'pop'], [11.45, { x: -23, ry: 8 }, 'soft'],
-  [12.35, { x: 0, y: -15.2, z: 1.4, ry: 0, w: 50, h: 28, r: 3.4, oy: 26 }], [13.45, {}], [14.45, { x: -17, y: 3, z: -16, w: 168, h: 126, r: 0, oy: 50 }],
+  [12.35, { x: 0, y: -15.2, z: 1.4, ry: 0, w: 50, h: 28, r: 3.4, oy: 26 }], [13.45, {}], [14.45, { x: -17, y: 3, z: -16, w: 200, h: 150, r: 0, oy: 50 }],
   [17.35, { x: -22 }, 'soft'], [18.35, { x: 0, y: 1, z: 0, w: 30, h: 42, r: 3.2 }], [21.3, {}], [22.5, TILE], [T0, {}]
 ], { tick(t, el, v){
   el.style.width = v.w + 'em'; el.style.height = v.h + 'em'; el.style.borderRadius = v.r + 'em'; el.firstChild.style.objectPosition = '50% ' + v.oy + '%';
@@ -235,7 +237,7 @@ add('glass res', '<div class="rg"><svg viewBox="0 0 100 100"><defs><linearGradie
 
 /* the community tab: the bar's highlight slides over, and the photo falls into place among everyone else's skills */
 add('glass tabs', '<s></s>' + [HOME, CAM, GRID, USER].map(x => '<span>' + x + '</span>').join(''), [
-  [16.35, { x: 0, y: 62, z: 22, rx: -30, ry: 0, rz: 0, s: 1, o: 1 }], [16.95, { y: 22, rx: 0 }, 'pop'], [17.3, {}], [17.42, { s: .96 }, 'soft'], [17.7, { s: 1 }, 'pop'], [17.8, {}], [18.4, { y: 62 }, 'in'], [T0, {}]
+  [16.35, { x: 0, y: 62, z: 22, rx: -30, ry: 0, rz: 0, s: 1, o: 1 }], [16.95, { y: 19.5, rx: 0 }, 'pop'], [17.3, {}], [17.42, { s: .96 }, 'soft'], [17.7, { s: 1 }, 'pop'], [17.8, {}], [18.4, { y: 62 }, 'in'], [T0, {}]
 ], { tick(t, el){ const a = ramp(t, 17.35, 17.75, 'io'), st = Math.sin(Math.PI * clamp((t - 17.35) / .4)); $('s', el).style.transform = 'translateX(' + (17 + a * 17) + 'em) scale(' + (1 + .45 * st) + ',' + (1 - .12 * st) + ')'; } });
 [['chair', 'lena.home', 'L', '#b23535', 'Design Has Reasons', 310, -33, -19, 36, -4], ['sneakers', 'dani.fits', 'D', '#5b5752', 'Outfit Remixer', 176, -33, 22, 40, -4],
  ['coffee', 'jun.eats', 'J', '#0b0b0d', 'Taste Notes', 193, 33, -25, 38, -4], ['art', 'sora.draws', 'S', '#9a7700', 'Dot Your Photo', 121, 33, 15, 36, -4], ['tarot', 'rio.walks', 'R', '#1631f3', 'Daily Tarot', 88, 0, -41, 36, 0],
@@ -286,21 +288,21 @@ const ring = (rad, y, size, dir, off, tilt) => SUBJECTS.forEach((_, i) => {
   };
   it.tick = (t, el) => { const f = it.front; if (f === it.was) return; it.was = f; el.firstChild.style.opacity = f; el.lastChild.style.color = f > .5 ? '#2440ff' : '#fff'; };
 });
-ring(74, -32, 1.28, -1, 5, -4); ring(74, 32, 1.28, -1, 11, 4); ring(70, 0, 2.05, 1, 0, 0);
+ring(74, -32, 1.28, -1, 5, -4); ring(74, 32, 1.28, -1, 11, 4); ring(82, 0, 2.05, 1, 0, 0);
 
 /* the finger */
 const touch = add('touch', '<u></u><i></i>', [
   [.75, { x: 30, y: 46, z: 12, s: 1, o: 0 }], [1.4, { x: -8, y: 5, o: 1 }], [1.56, { s: .72 }, 'soft'], [1.8, { s: 1 }, 'out'], [2.2, { x: -4, y: 14, o: 0 }, 'soft'],
   [6.8, { x: 34, y: 40 }], [7.45, { x: 14, y: 5, o: 1 }], [7.66, { s: .72 }, 'soft'], [7.9, { s: 1 }, 'out'], [8.1, { o: 0 }, 'soft'],
   [12.6, { x: 22, y: 46 }], [13.2, { x: -9, y: 23, o: 1 }], [13.37, { s: .72 }, 'soft'], [13.6, { s: 1 }, 'out'], [13.8, { o: 0 }, 'soft'],
-  [16.7, { x: 30, y: 50, z: 26 }], [17.2, { x: 8.5, y: 23, o: 1 }], [17.38, { s: .72 }, 'soft'], [17.6, { s: 1 }, 'out'], [17.85, { o: 0 }, 'soft'],
+  [16.7, { x: 30, y: 50, z: 26 }], [17.2, { x: 8.5, y: 20.5, o: 1 }], [17.38, { s: .72 }, 'soft'], [17.6, { s: 1 }, 'out'], [17.85, { o: 0 }, 'soft'],
   [19.6, { x: 14, y: 38, z: 5, s: .6 }], [20.15, { x: -2.6, y: 18.8, o: 1 }], [20.35, { s: .44 }, 'soft'], [20.62, { x: 5, y: 28, s: .6, o: 0 }, 'soft'], [T0, { s: 1 }]
 ], { tick(t, el){ let r = 0; [1.56, 7.66, 13.37, 17.38].forEach(k => { if (t > k && t < k + .6) r = (t - k) / .6; }); $('u', el).style.cssText = 'transform:scale(' + (1 + 2.6 * E.out(r)) + ');opacity:' + (r ? 1 - r : 0); } });
 
 /* one camera for everything: it drifts, pushes in on the pick, dips to the button, circles the card */
 const C0 = { x: 0, y: 0, z: 0, rx: 3, ry: -7 };
 const cam = track([[0, C0], [1.4, { z: 8, ry: 2, rx: 0 }, 'soft'], [2.6, { z: 14, ry: 0 }],
-  [3.5, { x: 17, y: 2, z: 26, ry: 5, rx: 2 }], [4.4, { x: -8, ry: -3 }, 'soft'], [4.75, { x: 11, y: -2, ry: 4 }, 'soft'], [5.55, { x: -10, ry: -4 }, 'soft'], [6.05, { x: 0, y: 0, z: 0, ry: 0, rx: 0 }, 'soft'],
+  [3.5, { x: 17, y: 2, z: 26, ry: 5, rx: 2 }], [4.5, { x: 2, y: 0, z: 8, ry: -2, rx: 1 }, 'soft'], [5.55, { x: 0, y: -1, z: 5, ry: 2 }, 'soft'], [6.05, { x: 0, y: 0, z: 0, ry: 0, rx: 0 }, 'soft'],
   [6.9, { z: 10 }, 'soft'], [7.7, { z: 4 }, 'soft'], [8.9, { z: 0, ry: -5 }, 'out'], [11.5, { z: 5, ry: 6, rx: -2 }, 'soft'],
   [12.5, { z: 0, ry: -13, rx: 4 }], [13.4, { z: 2, ry: 7, rx: 1 }, 'soft'], [14.4, { z: 0, ry: 0, rx: 0 }], [17.35, { ry: 0 }, 'soft'],
   [18.5, { ry: -15, rx: 9, z: -6 }], [19.2, { ry: -11 }, 'soft'], [20.1, { ry: 3, rx: 0, z: 46, y: -14, x: 1 }], [21, { ry: 6 }, 'soft'], [22.6, C0], [T0, C0]]);
@@ -323,7 +325,8 @@ function draw(rt){
   const f = ramp(t, 7.7, 8.55, 'io'); flood.style.clipPath = `circle(${f * 80}% at 50% 50%)`; flood.style.opacity = f ? 1 - ramp(t, 11.7, 12.6, 'soft') : 0;
 }
 
-function size(){ stage.style.fontSize = stage.clientWidth / 100 + 'px'; }
+/* on a short card (phones) everything draws a little smaller, so nothing is cut at the top or bottom */
+function size(){ stage.style.fontSize = Math.min(stage.clientWidth / 100, stage.clientHeight / 72) + 'px'; }
 size(); addEventListener('resize', size);
 
 /* plays only while it can be seen; with reduced motion it rests on the finished skill */
