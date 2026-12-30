@@ -1,0 +1,27 @@
+/* V6 FLUTED GLASS: sits on editorial.css and v3.css. The page stays calm paper and type; colour only ever arrives behind glass.
+   Three places: the pane beside the headline, a strip on every project in that project's colour, and a pane that closes the page.
+   Glass is a material, not a finish: no shadow, no border, no white outline, and words never sit on it. Names match the Figma page "v6 fluted glass". */
+html.ed{ --flute:76px; --slab:19px; --flute-s:44px; --slab-s:11px; --strip:44px; --strip-top:72px; --gap:40px; --r-sheet:16px; --frost:88%; }
+.glass-pane{ display:none; } .fg{ display:block; width:100%; background:color-mix(in srgb,var(--text) 10%,var(--bg)); }
+/* the pane beside the headline */
+html.ed .glass-pane{ display:block; padding:0; border:0; background:none; border-radius:var(--r-sheet); overflow:hidden; cursor:pointer; transition:transform var(--t-sheet) var(--ease); }
+html.ed .glass-pane .fg{ height:100%; } html.ed .glass-pane:active{ transform:scale(.992); } html.ed .glass-pane:focus-visible{ outline:2px solid var(--text); outline-offset:3px; }
+@media(min-width:1024px){ html.ed .hero-row{ position:relative; } html.ed .hero-text{ grid-area:1 / 1 / 2 / 3; padding-right:var(--s4); } html.ed .hero h1{ max-width:none; } html.ed .hero{ padding-top:var(--s5); } html.ed .hero + #work{ padding-top:var(--s6); } html.ed #work .section-head{ margin-bottom:var(--s4); }
+  html.ed .glass-pane{ position:absolute; top:0; right:0; width:calc(50% - var(--gap)/2); height:400px; z-index:1; } }
+@media(max-width:1023px){ html.ed .hero .hero-row{ display:flex; flex-direction:column; } html.ed .hero-text{ order:1; } html.ed .glass-pane{ order:2; width:100%; height:min(52vw,340px); margin-top:var(--s3); } }
+@media(max-width:899px){ html.ed{ --flute:52px; --slab:15px; --strip:36px; --strip-top:48px; } }
+/* no WebGL: the headline takes the full width back */
+html.ed.no-glass .glass-pane{ display:none; } html.ed.no-glass .hero-text{ grid-column:1 / 5; }
+/* projects: glass, picture, words, one sheet */
+html.ed .work-grid, html.ed .work-grid.two, html.ed .work-col{ gap:var(--gap); } html.ed .card .fg-strip{ height:var(--strip); }
+html.ed .card, html.ed .card .card-cap{ background:var(--near); } html.ed .card .thumb{ animation:none; } html.ed .card .thumb > *{ animation:none; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference){ html.ed .card:hover{ background:var(--near); } }
+/* case studies: the strip and the picture are one piece */
+html.ed #case-view .fg-top{ height:var(--strip-top); margin-top:var(--s5); border-radius:var(--r-sheet) var(--r-sheet) 0 0; }
+html.ed #case-view .fg-top + .case-hero{ margin-top:0; border-radius:0 0 var(--r-sheet) var(--r-sheet); }
+html.ed #case-view .fg-end{ height:clamp(160px,18vw,260px); margin:clamp(var(--s6),8vw,var(--s7)) 0 var(--s4); border-radius:var(--r-sheet); }
+/* the foot of the page */
+html.ed footer .fg-foot{ height:clamp(180px,24vw,380px); margin-top:var(--s6); border-radius:var(--r-sheet); } html.ed .footer-cta h2{ margin-bottom:40px; }
+/* what floats over the page is frosted, so words stay readable over anything */
+html.ed body .side-nav, html.ed .ed-bar{ background:color-mix(in srgb,color-mix(in srgb,var(--text) 9%,var(--bg)) var(--frost),transparent) !important; backdrop-filter:blur(22px) saturate(1.7); -webkit-backdrop-filter:blur(22px) saturate(1.7); }
+html.ed .footer-mail{ display:inline-block; padding:16px 24px; border-radius:var(--r-near); background:var(--near); }

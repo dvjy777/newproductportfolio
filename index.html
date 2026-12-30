@@ -49,6 +49,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&text=Neuropal&display=swap">
 <style>
+  .glass-pane{ display:none; }
   html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   /* Geist + Geist Mono, self-hosted (SIL Open Font License 1.1) — the same
      typefaces the reference site uses, embedded directly since they are not
@@ -2448,10 +2449,9 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=36"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="v4.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="v4.js?v=10"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=37"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="glass.css?v=1"><script defer src="editorial.js?v=16"><\/script><script defer src="glass.js?v=1"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
-<canvas class="print-lotus" id="printLotus" aria-hidden="true"></canvas>
 <header class="site">
   <a class="brand" id="homeLink" href="#" aria-label="David Jinho Yang, home">
     <div class="name">DAVID JINHO YANG</div>
@@ -2492,6 +2492,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
         <h1 class="serif rot" id="heroTitle" aria-label="I'm David, a product designer who makes complex systems simple, across AI, health and entertainment."><span class="hl on">I'm David, a product designer who makes complex systems <em>simple,</em> across AI, health and entertainment.</span></h1>
         <button type="button" class="step-in" id="stepIn">Step into my house</button>
       </div>
+      <button type="button" class="glass-pane" id="heroGlass" aria-label="Change the color of the glass" title="Press to change the glass"></button>
       <div class="hero-bricks wait" id="heroBricks" aria-hidden="true" title="Click to rebuild"></div>
     </div>
     <!-- the bar motif from the branding site: its colors follow the time in New York, shift to a project when you
@@ -8556,8 +8557,4 @@ function init(){
 })();
 </script>
 <script defer src="portrait.js?v=8"></script>
-<script defer src="print-lotus.js?v=8"></script>
-<script defer src="wish.js?v=5"></script>
-<script defer src="tiger.js?v=7"></script>
-<script defer src="folk.js?v=4"></script>
 <script defer src="/_vercel/insights/script.js"></script>
