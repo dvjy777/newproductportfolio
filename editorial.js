@@ -138,10 +138,10 @@ function edPlate(nav, links, moved, signal){
     'Taste never dies', 'I built this house to showcase my latest interests and projects', 'Feel free to look around'], BOARD = 'Feel free to look around and leave your pictures on the bulletin board';
   var box = document.createElement('div'); box.className = 'ed-welcome';
   box.innerHTML = '<p class="ed-full"></p><button type="button" aria-label="Play the welcome again"></button>';
-  // the work comes right after the intro, so the house, its welcome and the music bar get their own section after it
-  var full = box.firstChild, btn = box.lastChild, home = document.createElement('section'), bar = document.querySelector('.lb-wrap');
-  home.className = 'section ed-home'; home.setAttribute('aria-label', 'My house'); (document.querySelector('.ed-now') || document.getElementById('work')).after(home);
-  home.appendChild(box); home.appendChild(bricks); if(bar) home.appendChild(bar);
+  // the work comes right after the intro, so the house and its welcome get their own section, as the last stop after all the projects
+  var full = box.firstChild, btn = box.lastChild, home = document.createElement('section');
+  home.className = 'section ed-home'; home.setAttribute('aria-label', 'My house'); (document.getElementById('spatial') || document.getElementById('work')).after(home);
+  home.appendChild(box); home.appendChild(bricks);
   if(step){   // phones: a picture of the house is the way in, with the button under it
     var pic = document.createElement('img'); pic.className = 'ed-house'; pic.src = 'images/house/house-4.webp'; pic.width = 1200; pic.height = 938; pic.alt = ''; pic.loading = 'lazy';
     pic.addEventListener('click', function(){ step.click(); }); box.appendChild(pic); box.appendChild(step);

@@ -37,7 +37,8 @@
     // two lines of words near each other add up, so no scraps of colour are left between them
     'float calm=smoothstep(0.,.92,near);calm=max(calm,.86*smoothstep(Z.x-20.,Z.x+20.,yc)*(1.-smoothstep(Z.y-40.,Z.y+160.,yc+j*2.)));',
     // towards a flat band the slabs go one by one, so glass and paper read as one surface
-    'vec2 bd=max(E.xz-yc,yc-E.yw);float edge=1.-smoothstep(10.,84.,min(max(bd.x,0.),max(bd.y,0.))+(h1(id*5.3+c*3.)-.5)*64.);edge*=edge*(3.-2.*edge);calm=max(calm,edge);',
+    // measured from the slab's nearest side, so a tall slab never reaches the band with colour left in it
+    'vec2 bd=max(E.xz-yc,yc-E.yw);float edge=1.-smoothstep(10.,96.,min(max(bd.x,0.),max(bd.y,0.))-C.y*.5/max(slope,.12)-h1(id*5.3+c*3.)*56.);edge*=edge*(3.-2.*edge);calm=max(calm,edge);',
     'vec3 pg=B*(1.-(1.-edge)*(.022*f*hard+.035*lip*smoothstep(.3,.95,f)*smoothstep(.45,.85,slope)+.03*smoothstep(.95,1.,au)));col=mix(col,pg,calm);}',
     'col+=(h2(gl_FragCoord.xy+fract(S))-.5)*.045;gl_FragColor=vec4(col,1.);}'].join('\n');
   var glc = document.createElement('canvas'), gl = glc.getContext('webgl', { antialias:false, preserveDrawingBuffer:true, powerPreference:'low-power' }), U = {}, ok = !!gl;
@@ -66,10 +67,10 @@
   var cv = document.createElement('canvas'); cv.className = 'glass-ground'; cv.setAttribute('aria-hidden', 'true'); document.body.insertBefore(cv, document.body.firstChild);
   var p = Pane(cv, { set:SETS[now()], seed:SEED, col:px('--flute'), slab:px('--slab'), reach:340, sharp:1.5 }); p.holes = new Float32Array(96);
   // everything made of words, or that needs a quiet ground
-  var QUIET = 'header.site, .hero h1, #home-view .section:not(#work):not(#spatial):not(.ed-now) .section-head, .ed-now, .ed-welcome > *, .hero-bricks, .ed-house, .live-bar, .timeline-row, .ethos > *, .about-body, .stack-row, .type-portrait, .fun-grid, .footer-cta h2, .footer-mail, .footer-links';
+  var QUIET = 'header.site, .hero h1, #home-view .section:not(#work):not(#spatial):not(.ed-now) .section-head, .ed-now, .ed-welcome > *, .hero-bricks, .ed-house, .timeline-row, .ethos > *, .about-body, .stack-row, .type-portrait, .fun-grid, .footer-cta h2, .footer-mail, .footer-links';
   var words = [], range = document.createRange(); function gather(){ words = [].slice.call(document.querySelectorAll(QUIET)).filter(function(e){ return !e.closest('#case-view'); }); fresh = true; wake(); }
   function paper(){ var c = getComputedStyle(document.body).getPropertyValue('--bg').trim(); if(/^#[0-9a-f]{6}$/i.test(c)) p.paper = rgb(c); }
-  function clear(){ var n = 0, H = innerHeight; for(var i = 0; i < words.length && n < 24; i++){ var e = words[i], r; if(e.tagName === 'CANVAS' || e.tagName === 'HEADER' || e.matches('.hero-bricks,.ed-house,.live-bar,.type-portrait')) r = e.getBoundingClientRect(); else { range.selectNodeContents(e); r = range.getBoundingClientRect(); }
+  function clear(){ var n = 0, H = innerHeight; for(var i = 0; i < words.length && n < 24; i++){ var e = words[i], r; if(e.tagName === 'CANVAS' || e.tagName === 'HEADER' || e.matches('.hero-bricks,.ed-house,.type-portrait')) r = e.getBoundingClientRect(); else { range.selectNodeContents(e); r = range.getBoundingClientRect(); }
       if(!r.width || !r.height || r.bottom < -160 || r.top > H+160) continue; p.holes.set([(r.left+r.right)/2, (r.top+r.bottom)/2, r.width/2, r.height/2+(e.tagName === 'HEADER' ? 24 : 0)], n*4); n++; } p.n = Math.max(n, 1); if(!n) p.holes.set([-1e4,-1e4,0,0], 0);
     bands.forEach(function(e, i){ var b = e.getBoundingClientRect(); p.edges[i*2] = b.top; p.edges[i*2+1] = b.bottom; }); p.calm = [bands[0].getBoundingClientRect().top, foot ? foot.getBoundingClientRect().top : 1e5]; }
   function wake(){ if(!raf) raf = requestAnimationFrame(frame); }

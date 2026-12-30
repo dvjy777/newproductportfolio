@@ -70,7 +70,7 @@
   function size(){
     var cw = cv.clientWidth; if(!cw || (cw === w && dpr === Math.min(2, devicePixelRatio || 1))) return;
     w = cw; h = w*ASPECT; dpr = Math.min(2, devicePixelRatio || 1); cv.width = w*dpr; cv.height = h*dpr; gl.viewport(0, 0, cv.width, cv.height);
-    var cols = Math.round(Math.max(104, Math.min(130, w/3.85))), cell = w/cols, rows = Math.floor(h/(cell*1.12)), d = [], n = 0;
+    var cols = Math.round(Math.max(76, Math.min(130, w/3.85))), cell = w/cols, rows = Math.floor(h/(cell*1.12)), d = [], n = 0;
     for(var r = 0; r < rows; r++) for(var c = 0; c < cols; c++){
       var ch = ABC.indexOf(WORDS[n++ % WORDS.length]); if(ch < 0) ch = 27;
       d.push((c+.5)/cols, (r+.5)/rows, ch, Math.random());

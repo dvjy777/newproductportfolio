@@ -2449,7 +2449,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=37"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="glass.css?v=3"><script defer src="editorial.js?v=16"><\/script><script defer src="glass.js?v=3"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=38"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="glass.css?v=4"><script defer src="editorial.js?v=17"><\/script><script defer src="glass.js?v=4"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -4881,7 +4881,8 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     }
     function dayProg(n){ prog.style.width = ((n.h * 60 + n.m) / 1440 * 100).toFixed(2) + '%'; }   // how far through the day, like a song
     function timePalette(h){ var t = TIMES[TIMES.length - 1]; TIMES.forEach(function(x){ if(h >= x[0]) t = x; }); if(h < 5) t = TIMES[TIMES.length - 1]; return t; }
-    function paint(c){ [document.documentElement].forEach(function(el){ el.style.setProperty('--lb1', c[0]); el.style.setProperty('--lb2', c[1]); el.style.setProperty('--lb3', c[2]); }); }
+    var BAR = !document.documentElement.classList.contains('ed');   // the editorial look has no music bar: the record player in the house starts the music, and only the small player shows
+    function paint(c){ if(!BAR) return; [document.documentElement].forEach(function(el){ el.style.setProperty('--lb1', c[0]); el.style.setProperty('--lb2', c[1]); el.style.setProperty('--lb3', c[2]); }); }
     var hovering = null, period = 'night';
     // one color at a time: each color becomes a single-hue set (itself, a lighter and a deeper shade),
     // and the bar drifts slowly from one color to the next
@@ -4892,7 +4893,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     var cycleTimer = null, restKey = null, cycleMotion = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function fade(sec){ document.documentElement.style.setProperty('--lb-t', sec + 's'); }
     function cycle(list, ms){
-      clearInterval(cycleTimer); var i = 0; fade(ms / 1000); paint(list[0]);
+      clearInterval(cycleTimer); if(!BAR) return; var i = 0; fade(ms / 1000); paint(list[0]);
       if(cycleMotion && list.length > 1) cycleTimer = setInterval(function(){ i = (i + 1) % list.length; paint(list[i]); }, ms);
     }
     var albumCols = null;
@@ -5014,7 +5015,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       bar.appendChild(deck);
       mini = document.createElement('div'); mini.className = 'lb-mini'; mini.setAttribute('role', 'group'); mini.setAttribute('aria-label', 'Music');
       mini.innerHTML = '<span class="lb-mini-bg" aria-hidden="true"><span class="lb-mini-flow"></span></span>' +
-        '<div class="lb-mini-top"><img class="lb-mini-cov" alt=""><div class="lb-mini-info" aria-live="polite"><b></b><span></span></div></div>' +
+        '<div class="lb-mini-top"><img class="lb-mini-cov" alt=""><div class="lb-mini-info" aria-live="polite"><b>Finding a song</b><span></span></div></div>' +
         '<div class="lb-mini-row">' +
           '<div class="lb-mini-btns"><button type="button" class="lb-mini-prev" aria-label="Previous song">' + ICON.prev + '</button>' +
             '<button type="button" class="lb-mini-pp" aria-label="Pause">' + ICON.pause + '</button>' +
@@ -5031,7 +5032,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       mini.querySelector('.lb-mini-pp').addEventListener('click', function(){ if(!current) return; audio.paused ? audio.play() : audio.pause(); });
       mini.querySelector('.lb-mini-prev').addEventListener('click', function(){ step(-1); });
       mini.querySelector('.lb-mini-next').addEventListener('click', function(){ step(1); });
-      mini.querySelector('.lb-mini-x').addEventListener('click', function(){ stop(); });
+      mini.querySelector('.lb-mini-x').addEventListener('click', function(){ stop(); var rec = document.querySelector('.hb-you [data-act="record"]'); if(rec && rec.offsetParent) rec.focus({ preventScroll:true }); });
       var mIn = mini.querySelector('.lb-mini-q input'), mRes = mini.querySelector('.lb-results');
       function closeMini(quiet){ mRes.hidden = true; mIn.value = ''; mini.classList.remove('searching'); if(!quiet && document.activeElement === mIn) mIn.blur(); }
       mini.querySelector('.lb-mini-s').addEventListener('click', function(){ mini.classList.add('searching'); setTimeout(function(){ mIn.focus(); if(mIn.plBack) mIn.plBack(); }, 30); });
@@ -5158,7 +5159,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     }
     function setTrack(tr, autoplay){
       if(!tr) return; current = tr;
-      coverColors(tr.art).then(function(c){ if(!c || current !== tr || !playing) return; albumCols = [c[1], c[0], c[2]]; rest(); });   // the main color sits in the middle, where the light is brightest
+      if(BAR) coverColors(tr.art).then(function(c){ if(!c || current !== tr || !playing) return; albumCols = [c[1], c[0], c[2]]; rest(); });   // the main color sits in the middle, where the light is brightest
       if(ui){ ui.title.textContent = tr.name; ui.artist.textContent = ' · ' + tr.artist; if(tr.link) ui.link.href = tr.link;
         deck.querySelector('.lb-cov').src = tr.art; deck.querySelector('.lb-info b').textContent = tr.name; deck.querySelector('.lb-info span').textContent = tr.artist;
         mini.querySelector('.lb-mini-cov').src = tr.art; mini.querySelector('.lb-mini-info b').textContent = tr.name; mini.querySelector('.lb-mini-info span').textContent = tr.artist; if(tr.link) mini.querySelector('.lb-mini-am').href = tr.link; } if(playing) prog.style.width = '0%';
@@ -5180,7 +5181,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
           tr.art = hit.artworkUrl100.replace('100x100bb', '160x160bb');
           if(current !== tr || !ui) return;
           deck.querySelector('.lb-cov').src = tr.art; mini.querySelector('.lb-mini-cov').src = tr.art;
-          coverColors(tr.art).then(function(c){ if(!c || current !== tr || !playing) return; albumCols = [c[1], c[0], c[2]]; rest(); });
+          if(BAR) coverColors(tr.art).then(function(c){ if(!c || current !== tr || !playing) return; albumCols = [c[1], c[0], c[2]]; rest(); });
         }).catch(function(){});
     }
     function step(d){ if(!tracks.length) return; songIdx = (songIdx + d + tracks.length) % tracks.length; setTrack(tracks[songIdx], playing); }
@@ -5419,7 +5420,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     // instead, up or down, turns the flat wave into the ring and back.
     (function(){
       var SEC = 8, drag = null, dragEnd = 0;
-      function live(){ return playing && audio && document.body.classList.contains('wave-sphere') && !document.querySelector('#case-view.active'); }
+      function live(){ return BAR && playing && audio && document.body.classList.contains('wave-sphere') && !document.querySelector('#case-view.active'); }
       // the nearest spike within reach, as its outward direction
       function near(x, y){
         if(!live() || ringHit.length < 6) return null;
@@ -5492,11 +5493,11 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
       bar.setAttribute('role', 'group'); bar.removeAttribute('aria-pressed'); bar.removeAttribute('tabindex'); bar.setAttribute('aria-label', 'Music player');
       Array.prototype.forEach.call(deck.querySelectorAll('input, button, a'), function(el){ el.removeAttribute('tabindex'); });
       document.body.classList.add('listening'); ctrlT.textContent = 'Close';
-      fitAura(); energy = 0; cancelAnimationFrame(meterRaf); if(motionOk) meter();
+      fitAura(); energy = 0; cancelAnimationFrame(meterRaf); if(motionOk && BAR) meter();
       if(current){ var pr = audio.play(); if(pr && pr.catch) pr.catch(function(){}); return; }
       var pr0 = audio.play(); if(pr0 && pr0.catch) pr0.catch(function(){});   // unlock audio while we still have the click
       loadPlaylist().then(function(list){ if(list.length && playing && !current) setTrack(list[songIdx], true); })
-        .catch(function(){ if(ui){ ui.title.textContent = 'Couldn’t reach Apple Music'; ui.artist.textContent = ' · try searching for a song'; } });
+        .catch(function(){ if(ui){ ui.title.textContent = 'Couldn’t reach Apple Music'; ui.artist.textContent = ' · try searching for a song'; mini.querySelector('.lb-mini-info b').textContent = 'Couldn’t reach Apple Music'; mini.querySelector('.lb-mini-info span').textContent = 'Try searching for a song'; } });
     }
     function stop(){
       if(audio) audio.pause();
@@ -7457,7 +7458,7 @@ function init(){
 
   // put yourself in: a selfie or a dropped photo. The picture is read here in the browser and never sent anywhere.
   const ui = document.createElement('div'); ui.className = 'hb-you';
-  ui.innerHTML = '<button type="button" class="hb-btn" data-act="explore">Explore the room</button><button type="button" class="hb-btn" data-act="fly">Fly over the house</button><button type="button" class="hb-btn" data-act="open">Put yourself in</button>' +
+  ui.innerHTML = '<button type="button" class="hb-btn" data-act="explore">Explore the room</button><button type="button" class="hb-btn" data-act="fly">Fly over the house</button><button type="button" class="hb-btn" data-act="record">Put a record on</button><button type="button" class="hb-btn" data-act="open">Put yourself in</button>' +
     '<span class="hb-pick"><button type="button" class="hb-btn" data-act="cam">Take a photo</button><button type="button" class="hb-btn" data-act="file">Choose a photo</button></span>' +
     '<button type="button" class="hb-btn" data-act="reset" hidden>Back to the designer</button>' +
     '<input type="file" accept="image/*" hidden><small>Your photo stays on your device.</small>';
@@ -7473,6 +7474,7 @@ function init(){
     const act = b.dataset.act;
     if(act === 'explore') openWall(explore);
     if(act === 'fly') openWall(flyNow);
+    if(act === 'record'){ if(music() && !isPlaying()) music().play(); openWall(() => lookAtSpot(SPOTS.record)); }   // play inside the click, so the browser allows sound
     if(act === 'open') ui.classList.toggle('open');
     if(act === 'file') fileIn.click();
     if(act === 'reset') becomeDesigner();
@@ -8556,5 +8558,5 @@ function init(){
   if(document.readyState === 'complete') start(); else addEventListener('load', function(){ setTimeout(start, 150); });
 })();
 </script>
-<script defer src="portrait.js?v=8"></script>
+<script defer src="portrait.js?v=9"></script>
 <script defer src="/_vercel/insights/script.js"></script>
