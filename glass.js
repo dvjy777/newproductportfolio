@@ -22,7 +22,7 @@
     'vec2 m=vec2((q.x-M.x)*.55,(q.y-M.y)/K*2.4);n+=M.z*.34*exp(-dot(m,m));return ramp(smoothstep(.16,.84,n));}',
     'void main(){vec2 p=gl_FragCoord.xy/D;p.y=R.y-p.y;float o=mod(R.x,C.x)*.5;float xx=(p.x-o)/C.x,c=floor(xx),u=fract(xx)*2.-1.;',
     // slabs of uneven height, different in every column. Some have a crisp lip, others melt into the next
-    'float s=p.y/C.y+h1(c)*7.,w=h1(c+9.)*40.;float e0=1.5*(n2(vec2(s*.5,w))-.5)+.6*(n2(vec2(s*.17,w+5.))-.5);float v=s+e0,id=floor(v),f=fract(v)*2.-1.;float hard=.12+.88*pow(h1(id*2.3+c*5.),1.6);',
+    'float s=p.y/C.y+h1(c)*7.,w=h1(c+9.)*40.;float e0=1.5*(n2(vec2(s*.5,w))-.5)+.6*(n2(vec2(s*.17,w+5.))-.5);float s1=s+1./C.y,e1=1.5*(n2(vec2(s1*.5,w))-.5)+.6*(n2(vec2(s1*.17,w+5.))-.5),slope=(1./C.y+e1-e0)*C.y;float v=s+e0,id=floor(v),f=fract(v)*2.-1.;float hard=.12+.88*pow(h1(id*2.3+c*5.),1.6);',
     'vec2 hb=vec2(C.x*.5-C.x*.02,C.y*.5);float r=min(hb.y,C.x*.17);vec2 q=vec2(u*C.x*.5,f*C.y*.5);vec2 a=max(abs(q)-(hb-r),0.);float e=length(a)/r;float ins=smoothstep(1.12,.96,e);e=min(e,1.);',
     'float yc=p.y-f*C.y*.5;float jit=(h1(id*1.7+c*13.)-.5)*K*.16;float bend=pow(e,2.6)*mix(.35,1.,hard);float au=abs(u);',
     // towards the edge of a flute the glass turns away, so everything stretches into fine upright lines
@@ -38,7 +38,7 @@
     'float calm=smoothstep(0.,.92,near);calm=max(calm,.86*smoothstep(Z.x-20.,Z.x+20.,yc)*(1.-smoothstep(Z.y-40.,Z.y+160.,yc+j*2.)));',
     // towards a flat band the slabs go one by one, so glass and paper read as one surface
     'vec2 bd=max(E.xz-yc,yc-E.yw);float edge=1.-smoothstep(10.,84.,min(max(bd.x,0.),max(bd.y,0.))+(h1(id*5.3+c*3.)-.5)*64.);edge*=edge*(3.-2.*edge);calm=max(calm,edge);',
-    'vec3 pg=B*(1.-(1.-edge)*(.022*f*hard+.035*lip*smoothstep(.3,.95,f)+.03*smoothstep(.95,1.,au)));col=mix(col,pg,calm);}',
+    'vec3 pg=B*(1.-(1.-edge)*(.022*f*hard+.035*lip*smoothstep(.3,.95,f)*smoothstep(.45,.85,slope)+.03*smoothstep(.95,1.,au)));col=mix(col,pg,calm);}',
     'col+=(h2(gl_FragCoord.xy+fract(S))-.5)*.045;gl_FragColor=vec4(col,1.);}'].join('\n');
   var glc = document.createElement('canvas'), gl = glc.getContext('webgl', { antialias:false, preserveDrawingBuffer:true, powerPreference:'low-power' }), U = {}, ok = !!gl;
   function boot(){ var pr = gl.createProgram(); [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function(x){ var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(pr, s); });
