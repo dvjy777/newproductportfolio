@@ -71,12 +71,15 @@ html.ed .card-cap .sl{ display:none; }
 html.ed .card-cap .mt{ color:var(--text-muted); }
 
 /* experience: year, place, what I did */
-html.ed #timeline{ padding:0; max-width:none; gap:44px; }
+html.ed #timeline{ padding:0; max-width:none; gap:28px; }
 html.ed #timeline::before, html.ed .tl-mark{ display:none; }
 html.ed .timeline-row{ padding:0; }
 html.ed .timeline-row .year{ font-size:16px; line-height:1.1; margin:0; color:var(--text-muted) !important; }
 html.ed .timeline-row .company{ font-size:24px; line-height:1; font-weight:600; letter-spacing:-.03em; }
-html.ed .timeline-row .role{ font-size:16px; line-height:1.15; margin-top:6px; }
+html.ed .timeline-row .role{ font-size:clamp(20px,1.67vw,24px); line-height:1.15; letter-spacing:-.025em; margin-top:4px; color:var(--text); text-wrap:pretty; }
+html.ed .timeline-row .role-case{ display:inline-block; margin-left:.5em; font-size:16px; letter-spacing:-.01em; color:var(--text-muted); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.25em; transition:color .2s ease; }
+html.ed .timeline-row .role-case:hover{ color:var(--text); }
+html.ed .timeline-row .role-case:focus-visible{ outline:2px solid var(--text); outline-offset:4px; border-radius:2px; }
 html.ed .timeline-row .role-desc{ font-size:20px; line-height:1.15; letter-spacing:-.015em; margin:0; color:var(--text); max-width:none; }
 html.ed .exp-layout{ gap:clamp(90px,11vw,170px); }
 html.ed .ethos{ max-width:none; text-align:center; }
@@ -155,8 +158,8 @@ html.ed .ed-bar{ display:none; }
   html.ed .hero h1{ max-width:18em; }
   html.ed .ed-welcome{ position:relative; z-index:1; }
   html.ed .hero-bricks:not(.zoomed){ width:min(860px,64vw); margin:-50px auto 24px; }
-  html.ed .timeline-row{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 var(--g); }
-  html.ed .timeline-row{ align-items:baseline; } html.ed .timeline-row .year{ grid-area:1 / 1; } html.ed .timeline-row .company{ grid-area:1 / 2; padding-right:24px; } html.ed .timeline-row .role{ grid-area:1 / 3 / 2 / 5; margin-top:0; } html.ed .timeline-row > :is(.role-desc,.timeline-card){ grid-column:3 / 5; grid-row:1 / 4; }
+  html.ed .timeline-row{ display:grid; grid-template-columns:clamp(96px,9vw,150px) minmax(0,28fr) minmax(0,58fr); gap:0 clamp(16px,2vw,32px); }
+  html.ed .timeline-row{ align-items:baseline; } html.ed .timeline-row .year{ grid-area:1 / 1; } html.ed .timeline-row .company{ grid-area:1 / 2; } html.ed .timeline-row .role{ grid-area:1 / 3; margin-top:0; } 
   html.ed .ed-now{ display:grid; grid-template-columns:1fr 1fr; gap:0 var(--g); } html.ed .ed-now .section-head{ margin:0; } html.ed .ed-now dl{ padding-top:6px; }
   html.ed .hero + #work{ padding-top:clamp(64px,6vw,100px); }
   html.ed #about{ display:grid; grid-template-columns:1fr 1fr; gap:0 var(--g); } html.ed #about > *{ grid-column:2; } html.ed #about .section-head{ grid-column:1; grid-row:1 / 9; }
@@ -206,6 +209,7 @@ html.ed .ed-bar{ display:none; }
   html.ed .ed-welcome .step-in{ align-self:center; margin:20px 0 0; padding:13px 18px; border-radius:10px; background:var(--text); color:var(--bg); font:500 16px/1 var(--sans); letter-spacing:-.01em; }
   html.ed #case-view .case-links{ flex-wrap:wrap; }
   html.ed .timeline-row :is(.company,.role-desc){ margin-top:8px; }
+  html.ed .timeline-row .role-case{ display:block; width:max-content; margin:0; padding:9px 0; }
 }
 /* the hold line and the centred links need this much room to sit side by side */
 @media(min-width:1024px) and (max-width:1279px){ html.ed body:has(.side-nav) .hold-hint{ display:none; } }

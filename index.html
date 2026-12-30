@@ -949,6 +949,7 @@
   .timeline-row.now .year{ color:var(--accent); }
   .timeline-row .company{ font-weight:600; font-size:clamp(18px, 1.8vw, 21px); letter-spacing:-.01em; }
   .timeline-row .role{ color:var(--text-muted); font-size:14.5px; margin-top:3px; }
+  .timeline-row .role-case{ color:var(--text); text-decoration:underline; text-underline-offset:3px; margin-left:8px; }
   .timeline-row .role-desc{ margin:10px 0 0; font-size:15px; line-height:1.65; color:color-mix(in srgb, var(--text) 82%, transparent); max-width:60ch; }
   @media (prefers-reduced-motion: reduce){ .timeline-row.now .tl-mark{ animation:none; } }
 
@@ -2449,7 +2450,7 @@
 
 <!-- EDITORIAL LOOK (the default). ?look=original shows the earlier design; the switch only appears when ?look= is in the URL -->
 <script>(function(){var LOOK='editorial',q=/[?&]look=(editorial|original)/.exec(location.search),on=q?q[1]:LOOK;
-if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=38"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="glass.css?v=4"><script defer src="editorial.js?v=17"><\/script><script defer src="glass.js?v=4"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
+if(on==='editorial'){document.documentElement.classList.add('ed');document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="editorial.css?v=39"><link rel="stylesheet" href="v3.css?v=2"><link rel="stylesheet" href="glass.css?v=4"><script defer src="editorial.js?v=17"><\/script><script defer src="glass.js?v=4"><\/script><link rel="stylesheet" href="mascot.css?v=11"><script defer src="mascot.js?v=10"><\/script>');}
 if(q)addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='ed-switch';d.innerHTML='<style>.ed-switch{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;padding:4px;border-radius:10px;background:rgb(226 226 223 / .9);font:500 14px/1 "Helvetica Neue",Arial,sans-serif}.ed-switch a{padding:9px 13px;border-radius:7px;text-decoration:none;color:rgb(0 0 0 / .62)}.ed-switch a.on{background:#f7f7f7;color:#000}body:has(.hero-bricks.zoomed) .ed-switch{visibility:hidden}@media(max-width:1023px){.ed-switch{right:auto;left:20px}}</style><a href="#">Original</a><a href="#">Editorial</a>';
 d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(k===on)a.className='on';a.onclick=function(e){e.preventDefault();if(k!==on)location.href=location.pathname+'?look='+k+location.hash;};});document.body.appendChild(d);});})();</script>
 <header class="site">
@@ -2594,7 +2595,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
   var timeline = [
     { year:'Present', company:'New York University', role:'M.S. Candidate, Integrated Design & Media (Tandon School of Engineering)',
       desc:'I\'m concentrating in Human-Computer Interaction and Brand Strategy, working with emerging media such as AI and AR to explore how they serve as media for sentiment expression. I\'m currently working on my thesis :) I <3 IDM' },
-    { year:'2026', company:'Chance AI x AStudio', role:'Design Lead, AStudio mentorship',
+    { year:'2026', company:'Chance AI x AStudio', role:'Design Lead, AStudio mentorship', slug:'chance-ai',
       desc:'I worked with an amazing team at NYU Tisch AStudio, alongside mentees, to help redesign the visual AI agent at Chance AI.' },
     { year:'2025', company:'Point Off View', role:'Web & Creative Designer',
       desc:'Researched the sustainable fashion landscape and companies, and collaborated with the creative director and design team to refine the identity for the web portfolio and media assets.' },
@@ -3591,7 +3592,7 @@ d.querySelectorAll('a').forEach(function(a,i){var k=i?'editorial':'original';if(
     el.innerHTML =
       '<span class="tl-mark" aria-hidden="true"></span>'+
       '<div class="year">'+row.year+'</div>'+
-      '<div class="company">'+row.company+'</div><div class="role">'+row.role+'</div>';
+      '<div class="company">'+row.company+'</div><div class="role">'+row.role+(row.slug ? ' <a class="role-case" href="#work/'+row.slug+'" aria-label="Read the '+row.company+' case study">Read the case study</a>' : '')+'</div>';
     timelineEl.appendChild(el);
   });
 
