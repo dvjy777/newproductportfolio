@@ -1,4 +1,4 @@
 <!doctype html><html class="ed"><meta charset="utf-8"><title>Fluted glass, on its own</title><body style="margin:20px;background:#f1f1ee;display:flex;flex-wrap:wrap;gap:16px"><script src="../glass.js"></script><script>
 var G=FlutedGlass;function add(w,h,o){var c=document.createElement('canvas');c.style.cssText='border-radius:16px;width:'+w+'px;height:'+h+'px';document.body.append(c);G.Pane(c,o).draw()}
 G.ORDER.forEach((k,i)=>add(330,410,{set:G.SETS[k],col:47,slab:11,seed:i+1,reach:170}));add(608,410,{set:G.SETS.harbor,col:76,slab:19,seed:1,reach:260});add(608,410,{set:G.SETS.night,col:76,slab:19,seed:4,reach:260});
-Object.keys(G.OWN).forEach((k,i)=>add(440,44,{set:G.OWN[k],col:44,slab:9,seed:i+1,reach:90}));document.title='ready'</script>
+Object.keys((G.OWN||{})).forEach((k,i)=>add(440,44,{set:(G.OWN||{})[k],col:44,slab:9,seed:i+1,reach:90}));document.title='ready'</script>
