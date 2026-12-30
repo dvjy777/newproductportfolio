@@ -7,15 +7,16 @@ html.ed{ --flute:76px; --slab:19px; --frost:88%; }
 html.ed .glass-ground{ display:block; position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; opacity:0; transition:opacity .5s ease; }
 html.ed .glass-ground.lit{ opacity:1; } html.ed .glass-ground[hidden]{ display:none; }
 /* the first screen is mostly open glass, and all of it can be pressed */
-html.ed .hero{ position:relative; min-height:min(76vh,820px); padding-top:var(--s5); }
-html.ed .hero > *{ position:relative; z-index:1; } html.ed #spatial{ margin-top:clamp(220px,22vw,340px); } html.ed :is(#experience,.ed-now){ padding-top:clamp(220px,20vw,320px); }
+html.ed .hero{ position:relative; min-height:min(56vh,600px); padding-top:var(--s5); } html.ed .hero h1{ max-width:12.6em; }
+@media(max-width:1023px){ html.ed .hero{ min-height:min(58vh,520px); } }
+html.ed .hero > *{ position:relative; z-index:1; } html.ed #spatial{ margin-top:var(--s7); }
 @media(max-width:1023px){ html.ed .footer-cta{ padding-bottom:300px; } } html.ed .hero-row, html.ed .hero-text{ pointer-events:none; } html.ed .hero-text *{ pointer-events:auto; }
 html.ed .hero .hero-row{ position:static; }
 html.ed .glass-pane{ display:block; position:absolute; z-index:0; inset:0 calc(-1*var(--m)); width:auto; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
 html.ed .glass-pane:focus-visible{ outline:2px solid var(--text); outline-offset:-6px; } html.ed .hero-text{ position:relative; z-index:1; }
 html.ed.no-glass .hero{ min-height:0; } html.ed.no-glass .glass-pane{ display:none; }
 /* projects: a flat band of paper, edge to edge, with the original cards */
-html.ed :is(#work,#spatial){ position:relative; margin-inline:calc(-1*var(--m)); padding:clamp(56px,6vw,96px) var(--m) clamp(72px,8vw,128px) !important; background:var(--bg); }
+html.ed :is(#work,#spatial){ position:relative; margin-inline:calc(-1*var(--m)); padding:clamp(28px,2.6vw,44px) var(--m) clamp(72px,8vw,128px) !important; background:var(--bg); }
 html.ed :is(#work,#spatial) .work-grid.two{ gap:var(--g); } html.ed :is(#work,#spatial) .work-col{ gap:40px; margin-top:0 !important; }
 html.ed :is(#work,#spatial) .card{ overflow:visible; border-radius:0; background:none; } html.ed :is(#work,#spatial) .card .thumb > *{ animation:none; }
 html.ed :is(#work,#spatial) .card-cap{ margin-top:10px; padding:0; background:none; }
@@ -24,3 +25,4 @@ html.ed #case-view .case-hero{ border-radius:0; }
 /* what floats over the page is frosted, so words stay readable over anything */
 html.ed body .side-nav, html.ed .ed-bar{ background:color-mix(in srgb,color-mix(in srgb,var(--text) 9%,var(--bg)) var(--frost),transparent) !important; backdrop-filter:blur(22px) saturate(1.7); -webkit-backdrop-filter:blur(22px) saturate(1.7); }
 html.ed .footer-mail{ display:inline-block; padding:16px 24px; border-radius:var(--r-near); background:var(--near); }
+html.ed :is(#work,#spatial) .section-head{ margin-bottom:var(--s4); }
